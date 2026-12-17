@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KROVEX | پیام‌رسان هوشمند</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f7;color:#172a25;font-family:'Vazirmatn',sans-serif}
+button,input{font:inherit}
+.app{max-width:520px;min-height:100vh;margin:auto;background:#fff;position:relative;padding-bottom:82px;box-shadow:0 0 35px #173d2b0b}
+header{padding:22px 20px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf2ef}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:43px;height:43px;border-radius:15px;background:#087d58;color:white;display:grid;place-items:center;font-size:25px;font-weight:800}
+.brand h1{font-size:21px;letter-spacing:1px;margin:0;font-weight:800}
+.brand small{display:block;color:#8a9b94;font-size:10px;letter-spacing:1px}
+.header-btn{border:0;background:#f0f8f4;color:#087d58;width:42px;height:42px;border-radius:14px;font-size:20px}
+.search{margin:18px 18px 12px;background:#f4f7f6;border:1px solid #edf1ef;border-radius:14px;padding:12px 15px;display:flex;gap:9px}
+.search input{border:0;outline:0;background:transparent;width:100%;font-size:13px}
+.tabs{display:flex;gap:8px;padding:0 18px 16px;overflow:auto}
+.tab{border:0;border-radius:20px;padding:8px 16px;background:#f2f5f4;color:#74827c;white-space:nowrap;font-size:12px}
+.tab.active{background:#087d58;color:white}
+.section-title{padding:5px 20px 10px;font-size:13px;font-weight:700;color:#73847c}
+.chat-list{padding:0 12px}
+.chat{width:100%;display:flex;align-items:center;gap:12px;padding:13px 8px;border:0;border-bottom:1px solid #f0f3f1;background:white;text-align:right;cursor:pointer}
+.avatar{width:49px;height:49px;flex-shrink:0;border-radius:17px;background:#e4f4ed;color:#087d58;display:grid;place-items:center;font-size:20px;font-weight:700}
+.chat-info{flex:1;min-width:0}
+.chat-info strong{font-size:13px;display:block;margin-bottom:5px}
+.chat-info p{margin:0;color:#91a098;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-meta{font-size:10px;color:#a0ada6;text-align:left}
+.badge{background:#087d58;color:white;border-radius:20px;padding:3px 7px;margin-top:7px;display:inline-block}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;border-top:1px solid #edf1ef;display:flex;justify-content:space-around;padding:11px 5px max(11px,env(safe-area-inset-bottom));z-index:5}
+.nav{border:0;background:transparent;color:#9aa8a1;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:65px}
+.nav span{font-size:21px}
+.nav.active{color:#087d58;font-weight:700}
+.page{display:none}
+.page.active{display:block}
+.empty{text-align:center;padding:65px 25px;color:#899a91;font-size:13px}
+.empty b{display:block;font-size:35px;margin-bottom:12px}
+.primary{border:0;border-radius:13px;background:#087d58;color:white;padding:12px 18px;font-size:13px;margin-top:14px}
+.profile{margin:20px;padding:22px;border-radius:20px;background:#f0f8f4;text-align:center}
+.profile .avatar{margin:auto;width:70px;height:70px;font-size:27px}
+.profile h3{margin:12px 0 4px}
+.profile p{font-size:11px;color:#84938b}
+.setting{padding:17px 20px;border-bottom:1px solid #eff2f0;font-size:13px}
+.chat-screen{display:none;position:fixed;inset:0;max-width:520px;margin:auto;background:#f5f8f7;z-index:10;flex-direction:column}
+.chat-screen.open{display:flex}
+.chat-head{background:#fff;padding:14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #edf1ef}
+.back{border:0;background:#f0f6f3;color:#087d58;border-radius:12px;padding:9px 13px}
+.chat-head strong{font-size:14px}
+.chat-head small{display:block;color:#92a098;font-size:10px}
+.messages{flex:1;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:80%;padding:11px 14px;border-radius:16px;background:#fff;font-size:13px;align-self:flex-start;box-shadow:0 2px 8px #00000006}
+.bubble.mine{background:#dff5e9;align-self:flex-end}
+.send-area{display:flex;gap:8px;padding:12px;background:white}
+.send-area input{flex:1;min-width:0;border:1px solid #edf1ef;border-radius:14px;padding:12px;outline:none}
+.send-area button{border:0;background:#087d58;color:white;border-radius:13px;padding:0 18px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo">K</div>
+  <div><h1>KROVEX</h1><small>SMART MESSAGING</small></div>
+ </div>
+ <button class="header-btn" onclick="alert('به‌زودی در KROVEX')">＋</button>
+</header>
+
+<main id="chats" class="page active">
+ <div class="search">⌕ <input id="search" placeholder="جست‌وجوی گفتگوها..." oninput="filterChats()"></div>
+ <div class="tabs">
+  <button class="tab active" onclick="filterType('all',this)">همه</button>
+  <button class="tab" onclick="filterType('group',this)">گروه‌ها</button>
+  <button class="tab" onclick="filterType('channel',this)">کانال‌ها</button>
+  <button class="tab" onclick="filterType('person',this)">شخصی</button>
+ </div>
+ <div class="section-title">گفتگوهای اخیر</div>
+ <div class="chat-list" id="chatList">
+  <button class="chat" data-type="person" onclick="openChat('گفتگوی آزمایشی','👤')">
+   <div class="avatar">A</div><div class="chat-info"><strong>گفتگوی آزمایشی</strong><p>به KROVEX خوش آمدی!</p></div><div class="chat-meta">۱۴:۲۰</div>
+  </button>
+  <button class="chat" data-type="group" onclick="openChat('گروه دوستان','👥')">
+   <div class="avatar">👥</div><div class="chat-info"><strong>گروه دوستان</strong><p>یک گروه نمونه در KROVEX</p></div><div class="chat-meta">دیروز</div>
+  </button>
+  <button class="chat" data-type="channel" onclick="openChat('کانال KROVEX','📢')">
+   <div class="avatar">K</div><div class="chat-info"><strong>کانال KROVEX</strong><p>اخبار و اطلاعیه‌های ما</p></div><div class="chat-meta">۱۲:۰۰</div>
+  </button>
+ </div>
+</main>
+
+<main id="contacts" class="page">
+ <div class="section-title" style="padding-top:22px">مخاطبین</div>
+ <div class="empty"><b>♙</b>مخاطبی برای نمایش وجود ندارد.<br>این بخش در نسخه‌های بعدی کامل می‌شود.</div>
+</main>
+
+<main id="groups" class="page">
+ <div class="section-title" style="padding-top:22px">گروه‌ها و کانال‌ها</div>
+ <div class="empty"><b>♧</b>فضای اختصاصی ساخت گروه و کانال</div>
+</main>
+
+<main id="settings" class="page">
+ <div class="profile"><div class="avatar">K</div><h3>کاربر KROVEX</h3><p>به دنیای ارتباط هوشمند خوش آمدی</p></div>
+ <div class="setting">👤　حساب کاربری</div>
+ <div class="setting">🔔　اعلان‌ها</div>
+ <div class="setting">🔒　حریم خصوصی و امنیت</div>
+ <div class="setting">🌐　زبان برنامه: فارسی</div>
+ <div class="setting">ℹ️　درباره KROVEX</div>
+</main>
+
+<nav class="bottom">
+ <button class="nav active" onclick="showPage('chats',this)"><span>▤</span>گفتگوها</button>
+ <button class="nav" onclick="showPage('contacts',this)"><span>♙</span>مخاطبین</button>
+ <button class="nav" onclick="showPage('groups',this)"><span>♧</span>گروه‌ها</button>
+ <button class="nav" onclick="showPage('settings',this)"><span>⚙</span>تنظیمات</button>
+</nav>
+</div>
+
+<div class="chat-screen" id="chatScreen">
+ <div class="chat-head">
+  <button class="back" onclick="closeChat()">→</button>
+  <div class="avatar" id="chatAvatar">K</div>
+  <div><strong id="chatName">گفتگو</strong><small>گفتگوی آزمایشی</small></div>
+ </div>
+ <div class="messages" id="messages">
+  <div class="bubble">سلام! به نسخه آزمایشی KROVEX خوش آمدی 👋</div>
+ </div>
+ <div class="send-area">
+  <input id="messageInput" placeholder="پیامت را بنویس..." onkeydown="if(event.key==='Enter')sendMessage()">
+  <button onclick="sendMessage()">ارسال</button>
+ </div>
+</div>
+
+<script>
+let currentType='all';
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ btn.classList.add('active');
+}
+function filterType(type,btn){
+ currentType=type;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ btn.classList.add('active');
+ filterChats();
+}
+function filterChats(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.chat').forEach(c=>{
+  const matchType=currentType==='all'||c.dataset.type===currentType;
+  c.style.display=matchType&&c.innerText.toLowerCase().includes(q)?'flex':'none';
+ });
+}
+function openChat(name,avatar){
+ document.getElementById('chatName').innerText=name;
+ document.getElementById('chatAvatar').innerText=avatar;
+ document.getElementById('chatScreen').classList.add('open');
+}
+function closeChat(){document.getElementById('chatScreen').classList.remove('open')}
+function sendMessage(){
+ const input=document.getElementById('messageInput');
+ const value=input.value.trim();
+ if(!value)return;
+ const bubble=document.createElement('div');
+ bubble.className='bubble mine';
+ bubble.textContent=value;
+ document.getElementById('messages').appendChild(bubble);
+ input.value='';
+ document.getElementById('messages').scrollTop=999999;
+}
+</script>
+</body>
+</html>
