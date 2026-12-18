@@ -32,4 +32,4 @@ check("user_metadata" not in APP and "raw_user_meta_data" not in APP, "User-edit
 if failures:
     print(f"\\nFAILED: {len(failures)} authentication check(s)")
     sys.exit(1)
-print("\\nAll KROVEX Phase 2 authentication static checks passed.")
+print("\nAll KROVEX Phase 2 authentication static checks passed.")
