@@ -408,3 +408,150 @@ Workflow: [50383051204](https://github.com/moienvx27-hash/krovex/actions/runs/50
 - 81 FAIL_SAMPLED و 204 PASS_SAMPLED: **غربالگری، نه حکم قطعی**؛ نیازمند triage عنصر به عنصر.
 - 17 NAME_REVIEW و آزمون Screen Reader: **باز**.
 - مرحله 14 و انطباق کامل WCAG: **تأیید نمی‌شود**.
+
+
+## بازبینی مستقل ۸۱ مورد پیکسلی و ۱۷ نام دسترس‌پذیر — 2026-12-19
+
+### مبنا و روش
+
+- Artifact خام مبنا: [17265736507](https://github.com/moienvx27-hash/krovex/actions/runs/50384331597/artifacts/17265736507)، اجرای [50384331597](https://github.com/moienvx27-hash/krovex/actions/runs/50384331597)، 28 صفحه.
+- 302 رکورد اولیه: 81 FAIL_SAMPLED، 204 PASS_SAMPLED و 17 NAME_REVIEW.
+- روش: تصویر دوم background-only؛ متن و text-shadow شفاف شده‌اند، layout و پس‌زمینه باقی مانده و 25 نقطه در هر DOM Range line box نمونه‌برداری شده است.
+- این روش غربالگری است، نه گواهی نهایی؛ نقاط نمونه لزوماً تمام سطح glyph، alpha، blend mode و overlay پیچیده را پوشش نمی‌دهند. CCA اجرا نشده است.
+
+### تعیین تکلیف 81 مورد
+
+- FIXED_IN_CSS: 12 (7 چیپ فعال و 5 دکمه ارسال)
+- EXEMPT_DECORATIVE: 69 (15 لوگو/نشان، 32 حرف آواتار، 16 نماد برنامه، 6 نماد تنظیمات)
+- PASS_AFTER_REVIEW: 0
+- FAIL_CONFIRMED: 0
+
+نسبت اولیه در جدول، حداقل نسبت نمونه‌برداری‌شده است، نه نسبت قطعی هر پیکسل glyph. برای کنترل‌های اصلاح‌شده، نسبت جدید سفید روی #5B4BD6 طبق فرمول WCAG برابر **6.14:1** است. رنگ قبلی #6C5CE7 به‌تنهایی 4.86:1 بود، اما گرادیان تا #00CEC9 افت می‌کرد. همه 69 مورد تزئینی در متن مجاور/لوگوتایپ بررسی و با aria-hidden=true از درخت دسترس‌پذیری پنهان شدند.
+
+| # | صفحه | selector | نماد/متن | نسبت اولیه | دسته | وضعیت | اقدام/دلیل |
+|---:|---|---|---|---:|---|---|---|
+| 1 | 01-conversations-mobile-light.html | `.brand > .mark[aria-hidden="true"]` | K | 2.74:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 2 | 01-conversations-mobile-light.html | `.active` | همه | 2.84:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 3 | 01-conversations-mobile-light.html | `.online` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 4 | 01-conversations-mobile-light.html | `.item:nth-child(5) > .avatar[aria-hidden="true"]` | ت | 2.76:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 5 | 01-conversations-mobile-light.html | `.item:nth-child(6) > .avatar[aria-hidden="true"]` | پ | 2.76:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 6 | 01-conversations-mobile-light.html | `.item:nth-child(7) > .avatar[aria-hidden="true"]` | س | 2.71:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 7 | 01-conversations-mobile-light.html | `.item:nth-child(8) > .avatar[aria-hidden="true"]` | گ | 2.81:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 8 | 01-conversations-mobile-light.html | `.center > div > .mark[aria-hidden="true"]` | K | 2.88:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 9 | 02-conversations-mobile-dark.html | `.brand` | K | 2.71:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 10 | 02-conversations-mobile-dark.html | `.brand > .mark[aria-hidden="true"]` | K | 2.71:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 11 | 02-conversations-mobile-dark.html | `.active` | همه | 2.80:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 12 | 02-conversations-mobile-dark.html | `.online` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 13 | 02-conversations-mobile-dark.html | `.item:nth-child(5) > .avatar[aria-hidden="true"]` | ت | 2.76:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 14 | 02-conversations-mobile-dark.html | `.item:nth-child(6) > .avatar[aria-hidden="true"]` | پ | 2.76:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 15 | 02-conversations-mobile-dark.html | `.item:nth-child(7) > .avatar[aria-hidden="true"]` | س | 2.71:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 16 | 02-conversations-mobile-dark.html | `.item:nth-child(8) > .avatar[aria-hidden="true"]` | گ | 2.81:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 17 | 02-conversations-mobile-dark.html | `.center > div > .mark[aria-hidden="true"]` | K | 2.90:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 18 | 03-chat-mobile-light.html | `.avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 19 | 03-chat-mobile-light.html | `.primary` | ➤ | 2.93:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 20 | 04-chat-mobile-dark.html | `.avatar` | آ | 2.91:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 21 | 04-chat-mobile-dark.html | `.primary` | ➤ | 2.96:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 22 | 05-chat-desktop-light.html | `.mark` | K | 2.74:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 23 | 05-chat-desktop-light.html | `.active` | همه | 2.84:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 24 | 05-chat-desktop-light.html | `.item:nth-child(4) > .avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 25 | 05-chat-desktop-light.html | `.item:nth-child(5) > .avatar` | م | 2.80:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 26 | 05-chat-desktop-light.html | `.item:nth-child(6) > .avatar` | K | 2.81:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 27 | 05-chat-desktop-light.html | `.item:nth-child(7) > .avatar` | س | 2.71:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 28 | 05-chat-desktop-light.html | `header > .avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 29 | 05-chat-desktop-light.html | `.primary` | ارسال | 2.69:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 30 | 06-chat-desktop-dark.html | `.brand` | K | 2.73:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 31 | 06-chat-desktop-dark.html | `.mark` | K | 2.73:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 32 | 06-chat-desktop-dark.html | `.active` | همه | 2.80:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 33 | 06-chat-desktop-dark.html | `.item:nth-child(4) > .avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 34 | 06-chat-desktop-dark.html | `.item:nth-child(5) > .avatar` | م | 2.84:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 35 | 06-chat-desktop-dark.html | `.item:nth-child(6) > .avatar` | K | 2.78:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 36 | 06-chat-desktop-dark.html | `.item:nth-child(7) > .avatar` | س | 2.68:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 37 | 06-chat-desktop-dark.html | `header > .avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 38 | 06-chat-desktop-dark.html | `.primary` | ارسال | 2.69:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 39 | 09-profile-panel-desktop.html | `.avatar` | آ | 3.06:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 40 | 10-group-info-drawer.html | `.avatar` | آ | 3.06:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 41 | 11-settings-light.html | `.settings-mark` | K | 2.78:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 42 | 11-settings-light.html | `.icon-account` | ♙ | 3.16:1 | نماد تنظیمات تزئینی | EXEMPT_DECORATIVE | عنوان تنظیم مجاور؛ aria-hidden=true |
+| 43 | 11-settings-light.html | `.icon-privacy` | ▣ | 2.93:1 | نماد تنظیمات تزئینی | EXEMPT_DECORATIVE | عنوان تنظیم مجاور؛ aria-hidden=true |
+| 44 | 11-settings-light.html | `.icon-appearance` | ✧ | 3.78:1 | نماد تنظیمات تزئینی | EXEMPT_DECORATIVE | عنوان تنظیم مجاور؛ aria-hidden=true |
+| 45 | 12-settings-dark.html | `.settings-mark` | K | 2.78:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 46 | 12-settings-dark.html | `.icon-account` | ♙ | 3.77:1 | نماد تنظیمات تزئینی | EXEMPT_DECORATIVE | عنوان تنظیم مجاور؛ aria-hidden=true |
+| 47 | 12-settings-dark.html | `.icon-privacy` | ▣ | 4.07:1 | نماد تنظیمات تزئینی | EXEMPT_DECORATIVE | عنوان تنظیم مجاور؛ aria-hidden=true |
+| 48 | 12-settings-dark.html | `.icon-appearance` | ✧ | 3.19:1 | نماد تنظیمات تزئینی | EXEMPT_DECORATIVE | عنوان تنظیم مجاور؛ aria-hidden=true |
+| 49 | 14-state-empty.html | `.mark` | K | 2.88:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 50 | 23-desktop-three-column-light.html | `.mark` | K | 2.71:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 51 | 23-desktop-three-column-light.html | `.active` | همه | 2.80:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 52 | 23-desktop-three-column-light.html | `.item:nth-child(4) > .avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 53 | 23-desktop-three-column-light.html | `.item:nth-child(5) > .avatar` | م | 2.80:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 54 | 23-desktop-three-column-light.html | `.item:nth-child(6) > .avatar` | K | 2.81:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 55 | 23-desktop-three-column-light.html | `header > .avatar` | آ | 2.88:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 56 | 23-desktop-three-column-light.html | `button` | ارسال | 2.69:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 57 | 23-desktop-three-column-light.html | `.center > div > .avatar` | آ | 3.04:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 58 | 24-apps-mobile-light.html | `.mark` | K | 2.71:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 59 | 24-apps-mobile-light.html | `.active` | همه | 2.78:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 60 | 24-apps-mobile-light.html | `article:nth-child(1) > .app-icon` | ✦ | 2.78:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 61 | 24-apps-mobile-light.html | `article:nth-child(2) > .app-icon` | ▦ | 2.76:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 62 | 24-apps-mobile-light.html | `article:nth-child(3) > .app-icon` | ♫ | 2.78:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 63 | 24-apps-mobile-light.html | `article:nth-child(4) > .app-icon` | ⌁ | 2.83:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 64 | 24-apps-mobile-light.html | `.apps-section:nth-child(6) > .apps-grid > .app-mini:nth-child(1) > .app-icon` | ✦ | 2.73:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 65 | 24-apps-mobile-light.html | `.apps-section:nth-child(6) > .apps-grid > .app-mini:nth-child(2) > .app-icon` | ⌁ | 2.78:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 66 | 24-apps-mobile-light.html | `.apps-section:nth-child(7) > .apps-grid > .app-mini:nth-child(1) > .app-icon` | ▦ | 2.66:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 67 | 24-apps-mobile-light.html | `.apps-section:nth-child(7) > .apps-grid > .app-mini:nth-child(2) > .app-icon` | ♫ | 2.71:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 68 | 25-apps-mobile-dark.html | `.brand` | K | 2.71:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 69 | 25-apps-mobile-dark.html | `.mark` | K | 2.71:1 | لوگو/نشان برند | EXEMPT_DECORATIVE | نشان/لوگوتایپ؛ استثنای لوگو در معیار متن؛ aria-hidden=true. |
+| 70 | 25-apps-mobile-dark.html | `.active` | همه | 2.78:1 | متن کاربردی | FIXED_IN_CSS | پس‌زمینه ثابت #5B4BD6، متن سفید؛ نسبت جدید 6.14:1 |
+| 71 | 25-apps-mobile-dark.html | `article:nth-child(1) > .app-icon` | ✦ | 2.78:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 72 | 25-apps-mobile-dark.html | `article:nth-child(2) > .app-icon` | ▦ | 2.76:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 73 | 25-apps-mobile-dark.html | `article:nth-child(3) > .app-icon` | ♫ | 2.78:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 74 | 25-apps-mobile-dark.html | `article:nth-child(4) > .app-icon` | ⌁ | 2.83:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 75 | 25-apps-mobile-dark.html | `.apps-section:nth-child(6) > .apps-grid > .app-mini:nth-child(1) > .app-icon` | ✦ | 2.74:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 76 | 25-apps-mobile-dark.html | `.apps-section:nth-child(6) > .apps-grid > .app-mini:nth-child(2) > .app-icon` | ⌁ | 2.78:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 77 | 25-apps-mobile-dark.html | `.apps-section:nth-child(7) > .apps-grid > .app-mini:nth-child(1) > .app-icon` | ▦ | 2.66:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 78 | 25-apps-mobile-dark.html | `.apps-section:nth-child(7) > .apps-grid > .app-mini:nth-child(2) > .app-icon` | ♫ | 2.71:1 | نماد برنامه تزئینی | EXEMPT_DECORATIVE | نام برنامه مجاور؛ aria-hidden=true |
+| 79 | 26-own-profile-mobile-light.html | `.avatar` | V | 2.91:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 80 | 27-channel-mobile-light.html | `.avatar` | K | 2.81:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+| 81 | 28-channel-mobile-dark.html | `.avatar` | K | 2.81:1 | حروف آواتار تزئینی | EXEMPT_DECORATIVE | نام کامل مجاور؛ حروف آواتار صرفاً بصری؛ aria-hidden=true. |
+
+### تعیین تکلیف 17 NAME_REVIEW
+
+هر 17 مورد در HTML بررسی شد؛ نام دسترس‌پذیر عمل کنترل را توصیف می‌کند و تعارض معنایی با متن/نماد قابل مشاهده ندارد. این نتیجه HTML_REVIEWED_ACCEPTABLE است، نه آزمون عملی Screen Reader.
+
+| # | صفحه | کنترل | متن قابل مشاهده | نام دسترس‌پذیر | نتیجه HTML |
+|---:|---|---|---|---|---|
+| 1 | 01-conversations-mobile-light.html | `button` | + | گفتگوی جدید | HTML_REVIEWED_ACCEPTABLE |
+| 2 | 02-conversations-mobile-dark.html | `button` | + | گفتگوی جدید | HTML_REVIEWED_ACCEPTABLE |
+| 3 | 03-chat-mobile-light.html | `button[aria-label="پیوست غیرفعال"]` | 📎 | پیوست غیرفعال | HTML_REVIEWED_ACCEPTABLE |
+| 4 | 03-chat-mobile-light.html | `button[aria-label="ایموجی"]` | 😊 | ایموجی | HTML_REVIEWED_ACCEPTABLE |
+| 5 | 03-chat-mobile-light.html | `button[aria-label="ضبط صدا"]` | 🎤 | ضبط صدا | HTML_REVIEWED_ACCEPTABLE |
+| 6 | 03-chat-mobile-light.html | `.primary` | ➤ | ارسال پیام | HTML_REVIEWED_ACCEPTABLE |
+| 7 | 04-chat-mobile-dark.html | `.back-button` | ‹ | بازگشت | HTML_REVIEWED_ACCEPTABLE |
+| 8 | 04-chat-mobile-dark.html | `button[aria-label="گزینه‌های گفتگو"]` | ⋮ | گزینه‌های گفتگو | HTML_REVIEWED_ACCEPTABLE |
+| 9 | 04-chat-mobile-dark.html | `button[aria-label="پیوست — به‌زودی"]` | 📎 | پیوست — به‌زودی | HTML_REVIEWED_ACCEPTABLE |
+| 10 | 04-chat-mobile-dark.html | `button[aria-label="ایموجی — به‌زودی"]` | 😊 | ایموجی — به‌زودی | HTML_REVIEWED_ACCEPTABLE |
+| 11 | 04-chat-mobile-dark.html | `button[aria-label="ضبط صدا — به‌زودی"]` | 🎤 | ضبط صدا — به‌زودی | HTML_REVIEWED_ACCEPTABLE |
+| 12 | 04-chat-mobile-dark.html | `.primary` | ➤ | ارسال پیام — نمونه نمایشی | HTML_REVIEWED_ACCEPTABLE |
+| 13 | 05-chat-desktop-light.html | `.disabled` | ＋ | پیوست غیرفعال | HTML_REVIEWED_ACCEPTABLE |
+| 14 | 06-chat-desktop-dark.html | `.disabled` | ＋ | پیوست غیرفعال | HTML_REVIEWED_ACCEPTABLE |
+| 15 | 26-own-profile-mobile-light.html | `button` | 📷 | تغییر تصویر نمایشی پروفایل | HTML_REVIEWED_ACCEPTABLE |
+| 16 | 27-channel-mobile-light.html | `button[aria-label="گزینه‌های کانال"]` | ⋮ گزینه‌های کانال | گزینه‌های کانال | HTML_REVIEWED_ACCEPTABLE |
+| 17 | 28-channel-mobile-dark.html | `button[aria-label="گزینه‌های کانال"]` | ⋮ گزینه‌های کانال | گزینه‌های کانال | HTML_REVIEWED_ACCEPTABLE |
+
+### تصمیم TalkBack — گزینه ب
+
+«آزمون عملی Screen Reader و Voice Control در محیط اجرای فعلی انجام نشده است. بررسی ساختاری HTML و نام‌های دسترس‌پذیر انجام شده، اما تأیید نهایی این موارد به آزمون با ابزار کمکی واقعی روی دستگاه یا مرورگر نیاز دارد. تصمیم مدیر پروژه: تعویق رسمی آزمون TalkBack تا زمان اتصال UI واقعی (گزینه ب).»
+
+تاریخ تصمیم ثبت‌شده: 2026-12-19؛ مرجع: مدیر پروژه.
+
+### اصلاح CSS و PNG
+
+- Commit CSS: [4295123](https://github.com/moienvx27-hash/krovex/commit/429512327a7de33eb32c4154bf62c132eedfdfc0) — `.chip.active` و `button.primary` از گرادیان به #5B4BD6 ثابت تغییر کردند.
+- Commitهای aria-hidden: `f0bf5a3`, `5a444b8`, `755e974`, `016d688`, `9bad2a7`.
+- PNGهای 28 صفحه در Artifact [17267541738](https://github.com/moienvx27-hash/krovex/actions/runs/50388133207/artifacts/17267541738) تولید شدند؛ PNG صفحه فهرست قبل و بعد از تغییر aria-hidden از نظر بصری یکسان است.
+- نسبت محاسبه‌شده سفید روی #5B4BD6 برابر 6.14:1 است؛ CCA اجرا نشده است.
+
+### محدودیت‌ها
+
+- CCA یا WebAIM Contrast Checker اجرا نشده است.
+- TalkBack و Voice Control تا اتصال UI واقعی به تعویق افتاده‌اند.
+- مقایسه تصویری با ایتا هنوز انجام نشده؛ پنج تصویر مرجع دریافت نشده‌اند.
+- صفر violation در axe و Lighthouse 100/100 به‌تنهایی گواهی انطباق کامل WCAG نیست.
