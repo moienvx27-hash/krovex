@@ -26,9 +26,12 @@ check("password!==$('confirmPassword').value" in APP, "Password confirmation is 
 check("password.length<10" in APP, "Client enforces the published 10-character minimum")
 check("اگر حسابی با این ایمیل وجود داشته باشد" in APP, "Reset response avoids account enumeration")
 check("scope:'local'" in APP, "Sign-out is explicitly scoped to the current session")
-check("auth.onAuthStateChange" in APP and "auth.getSession" in APP, "Auth event listener and persisted-session restore remain wired")
+check("auth.onAuthStateChange" in APP and "auth.getUser()" in APP, "Auth event listener and server-verified session restore remain wired")
 check(not re.search(r"service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY", HTML + APP, re.I), "No server-side Supabase secret is present in public auth assets")
 check("user_metadata" not in APP and "raw_user_meta_data" not in APP, "User-editable metadata is not used as an authorization claim")
+check("safeAuthError" in APP and "user already registered" in APP, "Auth errors avoid revealing whether an email is registered")
+check("signupMode||recoveryMode" in APP, "Signup and recovery both require password confirmation")
+check("novalidate" not in HTML, "Native browser email validation is enabled")
 if failures:
     print(f"\\nFAILED: {len(failures)} authentication check(s)")
     sys.exit(1)
