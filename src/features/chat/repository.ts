@@ -25,9 +25,11 @@ export async function listMyConversations(): Promise<Conversation[]> {
     });
 }
 
+export interface MessageCursor { createdAt: string; id: string; }
+
 export async function listMessages(
   conversationId: string,
-  before?: string,
+  before?: MessageCursor,
 ): Promise<Message[]> {
   const query = supabase
     .from('messages')
@@ -37,7 +39,9 @@ export async function listMessages(
     .order('id', { ascending: false })
     .limit(PAGE_SIZE);
 
-  const { data, error } = before ? await query.lt('created_at', before) : await query;
+  const { data, error } = before
+    ? await query.or(`created_at.lt.${before.createdAt},and(created_at.eq.${before.createdAt},id.lt.${before.id})`)
+    : await query;
   if (error) throw error;
   return (data ?? []).reverse() as Message[];
 }
@@ -119,4 +123,67 @@ export async function createConversation(
   }
 
   return conversation.id as string;
+}
+
+export async function markMessageRead(messageId: string): Promise<void> {
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError) throw authError;
+  if (!authData.user) throw new Error('AUTH_REQUIRED');
+
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from('message_receipts')
+    .upsert(
+      { message_id: messageId, user_id: authData.user.id, delivered_at: now, read_at: now },
+      { onConflict: 'message_id,user_id' },
+    );
+  if (error) throw error;
+}
+
+export async function editMessage(messageId: string, body: string): Promise<void> {
+  const normalized = body.trim();
+  if (!normalized || normalized.length > 20000) throw new Error('MESSAGE_LENGTH_INVALID');
+  const { error } = await supabase
+    .from('messages')
+    .update({ body: normalized })
+    .eq('id', messageId);
+  if (error) throw error;
+}
+
+export async function deleteMessageForEveryone(messageId: string): Promise<void> {
+  const { error } = await supabase
+    .from('messages')
+    .update({ body: '', deleted_at: new Date().toISOString() })
+    .eq('id', messageId);
+  if (error) throw error;
+}
+
+export async function addConversationMembers(
+  conversationId: string,
+  userIds: string[],
+): Promise<void> {
+  const uniqueIds = [...new Set(userIds)];
+  if (uniqueIds.length === 0 || uniqueIds.length > 199) {
+    throw new Error('INVALID_MEMBER_COUNT');
+  }
+  const { error } = await supabase
+    .from('conversation_members')
+    .insert(uniqueIds.map((userId) => ({
+      conversation_id: conversationId,
+      user_id: userId,
+      role: 'member',
+    })));
+  if (error) throw error;
+}
+
+export async function removeConversationMember(
+  conversationId: string,
+  userId: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from('conversation_members')
+    .delete()
+    .eq('conversation_id', conversationId)
+    .eq('user_id', userId);
+  if (error) throw error;
 }
