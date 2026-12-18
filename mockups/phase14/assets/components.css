@@ -195,3 +195,11 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
 .bottomnav .nav-item .nav-icon{display:block;font-size:19px;line-height:1.2;font-family:system-ui,sans-serif}
 .bottomnav .nav-item .nav-icon::before,.bottomnav .nav-item .nav-icon::after{content:none!important;display:none!important}
 .bottomnav .nav-item[aria-current="page"]::after{content:"";display:block}
+
+/* Phase 14 v11 — use one legacy-compatible icon glyph per tab; hide duplicate HTML glyph */
+.bottomnav .nav-item .nav-icon{display:none!important}
+.bottomnav .nav-item::before{display:block!important;content:""!important;font-size:19px;line-height:1.2}
+.bottomnav .nav-item:nth-child(1)::before{content:"▣"!important}
+.bottomnav .nav-item:nth-child(2)::before{content:"✦"!important}
+.bottomnav .nav-item:nth-child(3)::before{content:"⌕"!important}
+.bottomnav .nav-item:nth-child(4)::before{content:"⚙"!important}
