@@ -1,0 +1,27 @@
+name: Phase 1 message core tests
+
+on:
+  push:
+    branches: [feature/phase1-message-core]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  message-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser module syntax
+        run: |
+          cp app.js /tmp/krovex-app.mjs
+          node --check /tmp/krovex-app.mjs
+      - name: Run phase 1 regression assertions
+        run: node --test tests/phase1-message-core.test.mjs
