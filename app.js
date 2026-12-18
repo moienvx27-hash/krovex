@@ -57,7 +57,9 @@ $('authForm').addEventListener('submit',async e=>{
   const password=$('password').value;
   if(password.length<10) throw new Error('رمز عبور باید حداقل ۱۰ نویسه داشته باشد.');
   if(recoveryMode||signupMode){
-   if(password!==$('confirmPassword').value) throw new Error('تکرار رمز عبور با رمز جدید یکسان نیست.');
+   if(password!==$('confirmPassword').value) throw new Error('تکرار رمز عبور با رمز واردشده یکسان نیست.');
+  }
+  if(recoveryMode){
    result=await db.auth.updateUser({password});
    if(result.error) throw result.error;
    await db.auth.signOut({scope:'local'}); setAuthMode('login');
