@@ -20,6 +20,7 @@ globalThis.__KROVEX_MOCK_STATE__ = mockState;
 
 let authListener = null;
 let currentSession = null;
+let mockMessageSequence = 0;
 
 function projectRows(rows, fields) {
   if (!fields || fields.trim() === '*') return rows.map(row => ({ ...row }));
@@ -35,10 +36,12 @@ class QueryBuilder {
     this.ordering = [];
     this.limitCount = null;
     this.selectedFields = '*';
+    this.returning = false;
   }
 
   select(fields = '*') {
     this.selectedFields = fields;
+    if (this.operation === 'insert') this.returning = true;
     return this;
   }
 
@@ -76,6 +79,7 @@ class QueryBuilder {
   insert(values) {
     this.operation = 'insert';
     this.insertValues = Array.isArray(values) ? values : [values];
+    this.returning = false;
     return this;
   }
 
@@ -91,8 +95,49 @@ class QueryBuilder {
   }
 
   async execute(singleMode = null) {
+    if (this.operation === 'insert') {
+      if (this.table !== 'messages') {
+        return { data: null, error: { message: 'Only message inserts are enabled in the M3 browser mock.' } };
+      }
+
+      const insertedRows = this.insertValues.map(value => {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+          throw new TypeError('Mock message insert expects an object or an array of objects.');
+        }
+        if (!value.conversation_id || !value.sender_id || typeof value.body !== 'string') {
+          throw new TypeError('Mock message insert requires conversation_id, sender_id, and body.');
+        }
+        const row = {
+          id: value.id || `mock-message-${++mockMessageSequence}`,
+          created_at: value.created_at || new Date().toISOString(),
+          kind: value.kind || 'text',
+          metadata: value.metadata ?? null,
+          deleted_at: value.deleted_at ?? null,
+          ...clone(value)
+        };
+        mockState.messages.push(row);
+        return row;
+      });
+
+      if (!this.returning) return { data: null, error: null };
+      const projectedInserted = projectRows(insertedRows, this.selectedFields);
+      if (singleMode === 'single') {
+        if (projectedInserted.length !== 1) {
+          return { data: null, error: { message: 'Expected exactly one inserted row in M3 mock.' } };
+        }
+        return { data: projectedInserted[0], error: null };
+      }
+      if (singleMode === 'maybeSingle') {
+        if (projectedInserted.length > 1) {
+          return { data: null, error: { message: 'JSON object requested, multiple (or no) rows returned', code: 'PGRST116' } };
+        }
+        return { data: projectedInserted[0] || null, error: null };
+      }
+      return { data: projectedInserted, error: null };
+    }
+
     if (this.operation !== 'select') {
-      return { data: null, error: { message: 'Mutation operations are not enabled in the M2 browser mock.' } };
+      return { data: null, error: { message: 'Update and delete operations are not enabled in the M3 browser mock.' } };
     }
 
     let rows = Array.isArray(mockState[this.table]) ? [...mockState[this.table]] : [];
