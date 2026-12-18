@@ -39,18 +39,18 @@ $('addMemberBtn').addEventListener('click',async()=>{if(!active||active.kind==='
 function renderConversations(){const q=$('searchBox').value.trim().toLowerCase();const rows=conversations.filter(c=>(c.title||c.peer?.full_name||c.peer?.username||'گفتگو').toLowerCase().includes(q));$('conversationList').innerHTML=rows.length?rows.map(c=>'<button class="conv '+(active?.id===c.id?'active':'')+'" data-id="'+c.id+'"><div class="avatar">'+escapeHtml((c.title||c.peer?.full_name||c.peer?.username||'K').slice(0,1).toUpperCase())+'</div><div><b>'+escapeHtml(c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی')+'</b><small>'+(c.kind==='direct'?'گفتگوی خصوصی':escapeHtml(c.kind))+'</small></div></button>').join(''):'<div class="empty">گفتگویی پیدا نشد.</div>';document.querySelectorAll('.conv').forEach(b=>b.addEventListener('click',()=>openConversation(b.dataset.id)));}
 async function loadConversations(){if(!user)return;const {data:members,error}=await db.from('conversation_members').select('conversation_id,role').eq('user_id',user.id);if(error){console.error(error);say('chatSub','خطا در دریافت گفتگوها: '+error.message);return;}const ids=(members||[]).map(x=>x.conversation_id);if(!ids.length){conversations=[];renderConversations();return;}const {data:cs,error:ce}=await db.from('conversations').select('id,kind,title,last_message_at').in('id',ids).order('last_message_at',{ascending:false,nullsFirst:false});if(ce){console.error(ce);return;}const result=[];for(const c of cs||[]){let peer=null;if(c.kind==='direct'){const {data:ms}=await db.from('conversation_members').select('user_id').eq('conversation_id',c.id).neq('user_id',user.id).limit(1);if(ms?.[0]){const {data:p}=await db.from('profiles').select('username,full_name').eq('id',ms[0].user_id).maybeSingle();peer=p;}}result.push({...c,peer});}conversations=result;renderConversations();}
 async function openConversation(id){
+  const c=conversations.find(x=>x.id===id);
+  if(!c)return;
   const switchToken=Symbol('conversation-switch');
   conversationSwitchToken=switchToken;
   const sameConversation=active?.id===id;
-  const c=conversations.find(x=>x.id===id);
-  if(!c||conversationSwitchToken!==switchToken)return;
   closeDrawer();
   say('chatTitle',c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی');
   say('chatSub','در حال اتصال…');
-  $('messageInput').disabled=false;
-  $('sendBtn').disabled=false;
-  $('fileBtn').disabled=false;
-  renderConversations();
+  // Prevent sending into the previous conversation while its channel is being switched.
+  $('messageInput').disabled=true;
+  $('sendBtn').disabled=true;
+  $('fileBtn').disabled=true;
 
   // Detach the old channel before awaiting removal so a newer switch owns channel.
   const oldChannel=channel;
@@ -68,6 +68,10 @@ async function openConversation(id){
     messageIds.clear();
     $('feed').innerHTML='';
   }
+  renderConversations();
+  $('messageInput').disabled=false;
+  $('sendBtn').disabled=false;
+  $('fileBtn').disabled=false;
 
   const newChannel=db.channel('messages-'+id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{
