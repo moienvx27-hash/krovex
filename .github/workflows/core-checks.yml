@@ -19,3 +19,5 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Web production bundle
+        run: npm run build:web
