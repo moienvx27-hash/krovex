@@ -167,3 +167,53 @@ axe-core و Lighthouse در سه اجرای مجدد و اجرای نهایی و
 
 ### نتیجه
 رفع دو تخلف قطعی قبلی در اجرای جدید تأیید شد. با این حال، 18 incomplete همچنان باز هستند و CCA هنوز اجرا نشده است. موفقیت workflow به معنی تأیید کامل WCAG نیست.
+
+
+## اجرای پنجم — Commit e070e2c — 2026-12-18 (UTC)
+
+### شواهد قطعی
+- Screenshot workflow [50372584942](https://github.com/moienvx27-hash/krovex/actions/runs/50372584942)، Artifact [17259723472](https://github.com/moienvx27-hash/krovex/actions/runs/50372584942/artifacts/17259723472).
+- Accessibility workflow [50372585007](https://github.com/moienvx27-hash/krovex/actions/runs/50372585007)، Artifact [17261052716](https://github.com/moienvx27-hash/krovex/actions/runs/50372585007/artifacts/17261052716).
+- هر دو اجرا روی SHA دقیق `e070e2c63cd411fc3ef20ee8565d1920114efc2e` انجام شده و conclusion هر دو success است.
+- axe-core 4.14.1: 23 صفحه، مجموع violationهای قطعی 0.
+- Lighthouse 13.9.0: 23 صفحه، Accessibility score در همه صفحات 1.00.
+- Incomplete: 18 مورد صفحه‌ای؛ `color-contrast` در 12 صفحه و `label-content-name-mismatch` در 6 صفحه. این‌ها تخلف قطعی نیستند و نباید به‌عنوان 18 نقض WCAG گزارش شوند.
+
+### فهرست دقیق incompleteها — color-contrast
+| صفحه | targetهای گزارش‌شده | علت/وضعیت بررسی |
+|---|---|---|
+| 01-conversations-mobile-light.html | `.brand > .mark`, `.active`, `.online`, آواتارهای `.item:nth-child(5..8)`, `.center > div > .mark` | متن تک‌حرفی/نشان کوتاه یا پس‌زمینه گرادیانی؛ axe نتوانسته کنتراست را قطعی محاسبه کند. |
+| 02-conversations-mobile-dark.html | `.brand`, `.brand > .mark`, `.active`, چیپ‌های 2 تا 5، `.online`, نام/زیرمتن آیتم‌های 4 تا 8، آواتارهای آیتم‌های 5 تا 8، چهار span در `.bottomnav` و نشان/عنوان/پاراگراف مرکز | سطوح گرادیانی، محتوای کوتاه و متن روی پنل‌های نیمه‌شفاف؛ نیازمند نمونه‌برداری واقعی/CCA. |
+| 03-chat-mobile-light.html | `.avatar`, `.pin-toggle`, پیام‌های `.self` شماره 4 و 6، `small`, `.primary` | آواتار/نماد کوتاه و حباب/دکمه با پس‌زمینه گرادیانی. |
+| 04-chat-mobile-dark.html | `.avatar`, `b`, `.muted`, `summary > span:nth-child(2)`, `.pin-toggle`, `p`, پیام‌های 3 تا 7، `small`, `input`, `.primary`, نشان صفحه جاری و spanهای ناوبری | ترکیب‌های نیمه‌شفاف/گرادیانی و چند وضعیت متن؛ نیازمند سنجش دستی روی رنگ نهایی پس‌زمینه. |
+| 05-chat-desktop-light.html | `.mark`, `.active`, آواتارهای آیتم‌های 4 تا 7، `header > .avatar`, پیام‌های `.self` شماره 4 و 6، `small`, `.primary` | نشان/آواتار کوتاه و رنگ‌های گرادیانی. |
+| 06-chat-desktop-dark.html | `.brand`, `.mark`, `.active`, چیپ 2، آواتارها و متن‌های آیتم‌های 4 تا 7، آواتار/متن header، `.pin`, پیام‌های 3 تا 7، `small`, input و `.primary` | متن روی سطوح تاریک نیمه‌شفاف و گرادیانی؛ باید با رنگ‌های واقعی rendered بررسی شود. |
+| 09-profile-panel-desktop.html | `.avatar` | حرف واحد داخل آواتار؛ axe آن را محتوای کوتاه تشخیص داده است. |
+| 10-group-info-drawer.html | `.avatar` | حرف واحد داخل آواتار؛ axe آن را محتوای کوتاه تشخیص داده است. |
+| 12-settings-dark.html | `h2`, `p:nth-child(4)`, `h3`, `span:nth-child(1)`, `span:nth-child(3)`, `a` | متن/لینک روی زمینه گرادیانی؛ باید روی رنگ واقعی سطح بررسی شود. |
+| 14-state-empty.html | `.mark` | نشان کوتاه؛ کنتراست به‌طور خودکار تعیین نشده است. |
+| 22-interaction-menu-mobile-dark.html | `#m5-reactions-note` | متن روی پنل/سطح تیره؛ سنجش رنگ واقعی لازم است. |
+| 23-desktop-three-column-light.html | `.mark`, `.active`, آواتارهای آیتم‌های 4 تا 6، `header > .avatar`, `.self`, `button`, `.center > div > .avatar` | گرادیان‌های برند و متن‌های کوتاه در آواتارها/نشان‌ها. |
+
+### فهرست دقیق incompleteها — label-content-name-mismatch
+در تمام موارد، پیام axe این است: «Unable to determine if the visible text is part of the accessible name»؛ یعنی ابزار نتوانسته تطبیق را قطعی کند، نه اینکه لزوماً نام دسترس‌پذیر غلط باشد.
+
+| صفحه | target |
+|---|---|
+| 01-conversations-mobile-light.html | `button` |
+| 02-conversations-mobile-dark.html | `button` |
+| 03-chat-mobile-light.html | `button[aria-label="پیوست غیرفعال"]`, `button[aria-label="ایموجی"]`, `button[aria-label="ضبط صدا"]`, `.primary` |
+| 04-chat-mobile-dark.html | همان سه دکمه دارای aria-label و `.primary` |
+| 05-chat-desktop-light.html | `.disabled` |
+| 06-chat-desktop-dark.html | `.disabled` |
+
+### نتیجه بررسی انسانی فعلی
+- موردهای label/name: در HTML، کنترل‌های composer دارای aria-label مشخص‌اند؛ اما نمادهای قابل مشاهده (ایموجی/فلش) با متن aria-label یکی نیستند و آزمون خودکار آن را incomplete گذاشته است. باید در دور بعد نام قابل مشاهده یا برچسب قابل مشاهده/کمکی با متن دکمه هماهنگ شود؛ فعلاً این شش مورد را **حل‌شده اعلام نمی‌کنیم**.
+- موردهای contrast: رنگ‌های پایه متن روشن/تاریک و حباب روشن قبلاً با محاسبه نسبت‌های ثابت بررسی شده‌اند، اما این محاسبات ترکیب‌های گرادیانی، نیمه‌شفاف، آواتارها و تمام targetهای فهرست بالا را پوشش نمی‌دهند. بدون سنجش پیکسل واقعی/CCA هیچ‌کدام را صرفاً بر اساس امتیاز Lighthouse بسته نمی‌کنیم.
+- فایل `axe-results.json` در Artifact، targetها و علت incomplete را برای هر عنصر ثبت می‌کند؛ `axe-summary.md` خلاصه صفحه‌به‌صفحه است.
+
+### CCA — محدودیت اجرایی
+در محیط فعلی این اجرای ChatGPT، برنامه دسکتاپ Colour Contrast Analyser (CCA) قابل نصب/اجرا و اسکرین‌شات‌گیری معتبر از رابط آن در دسترس نیست. بنابراین CCA **اجرا نشده است**؛ نسخه/تاریخ/اسکرین‌شات جعلی یا ساختگی ثبت نمی‌شود. پذیرش CCA به‌عنوان روش جایگزین پابرجاست، ولی برای اجرای واقعی و مستندسازی آن به محیط دارای رابط گرافیکی نیاز است.
+
+### محدودیت آزمون‌ها
+صفر violation axe و Lighthouse 100/100 تنها نتیجه ابزارهای خودکار همین Mockup هستند. آزمون واقعی صفحه‌کلید، Screen Reader، zoom، forced-colors و reduced-motion هنوز انجام نشده است. تأیید نهایی WCAG صادر نمی‌شود.
