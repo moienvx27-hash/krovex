@@ -555,3 +555,24 @@ Workflow: [50383051204](https://github.com/moienvx27-hash/krovex/actions/runs/50
 - TalkBack و Voice Control تا اتصال UI واقعی به تعویق افتاده‌اند.
 - مقایسه تصویری با ایتا هنوز انجام نشده؛ پنج تصویر مرجع دریافت نشده‌اند.
 - صفر violation در axe و Lighthouse 100/100 به‌تنهایی گواهی انطباق کامل WCAG نیست.
+
+
+## اجرای نهایی پس از اصلاح aria-hidden — 2026-12-19
+
+- Workflow: [50388961677](https://github.com/moienvx27-hash/krovex/actions/runs/50388961677)، نتیجه `success`، SHA اجراشده `1a073a3fba8626b17382d8bf9d98c416828d321a`، Artifact [17266823572](https://github.com/moienvx27-hash/krovex/actions/runs/50388961677/artifacts/17266823572).
+- axe-core 4.14.1: **28 صفحه، 0 violation قطعی**؛ incomplete شامل `color-contrast` در 18 صفحه و `label-content-name-mismatch` در 9 صفحه.
+- Lighthouse 13.9.0: **28/28 صفحه، 100/100**.
+- Pixel review: **292 رکورد**؛ 206 PASS_SAMPLED، 69 FAIL_SAMPLED، 17 NAME_REVIEW.
+- هر 69 مورد FAIL_SAMPLED از نظر ساختاری به 15 نشان/لوگو، 32 حرف آواتار، 16 نماد برنامه و 6 نماد تنظیمات تعلق دارند. پس از بررسی DOM و متن مجاور، این‌ها تزئینی/لوگوتایپ تشخیص داده شدند و از درخت دسترس‌پذیری پنهان شدند؛ بنابراین تخلف متن کاربردی قطعی نیستند. 12 مورد کاربردی قبلی (چیپ فعال و دکمه ارسال) پس از اصلاح CSS دیگر در FAIL_SAMPLED نیستند.
+- 17 NAME_REVIEW به‌صورت HTML_REVIEWED_ACCEPTABLE باقی ماندند؛ آزمون عملی TalkBack/Voice Control انجام نشده و طبق تصمیم مدیر پروژه (گزینه ب) تا اتصال UI واقعی به تعویق افتاده است.
+
+### ثبت شفاف ایراد میانی و اصلاح آن
+
+اجرای میانی [50388133386](https://github.com/moienvx27-hash/krovex/actions/runs/50388133386) یک تخلف Serious از نوع `aria-hidden-focus` در `.own-avatar-wrap` صفحه `26-own-profile-mobile-light.html` پیدا کرد؛ علت، پنهان‌کردن wrapper حاوی دکمه دوربین فوکوس‌پذیر بود. در commit `1a073a3fba8626b17382d8bf9d98c416828d321a`، `aria-hidden` از wrapper برداشته شد و فقط خود آواتار تزئینی پنهان ماند. اجرای نهایی بالا صفر violation را تأیید کرد.
+
+### وضعیت نهایی شواهد و محدودیت‌ها
+
+- CCA یا WebAIM Contrast Checker اجرا نشده است؛ نسبت 6.14:1 برای سفید روی #5B4BD6 محاسبه مستقل با فرمول WCAG است.
+- نمونه‌برداری 25 نقطه‌ای در DOM Range line box ابزار غربالگری است، نه جایگزین اندازه‌گیری CCA روی تمام glyphها و ترکیب‌های پیچیده.
+- مقایسه تصویری با ایتا هنوز انجام نشده است؛ پنج تصویر مرجع مدیر پروژه دریافت نشده‌اند.
+- نتیجه axe و Lighthouse به‌تنهایی گواهی انطباق کامل WCAG نیست.
