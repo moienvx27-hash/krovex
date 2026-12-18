@@ -104,7 +104,7 @@ jobs:
               pages.push({file,records});await page.close();
             }
             await browser.close();
-            fs.writeFileSync('mockups/phase14/a11y-results/pixel-contrast/dom-samples.json',JSON.stringify({method:'Text-range sampling; background samples taken immediately outside each rendered text line box, rather than around the whole target element.',viewport:'1440x900',pages},null,2));
+            fs.writeFileSync('mockups/phase14/a11y-results/pixel-contrast/dom-samples.json',JSON.stringify({method:'Background-only screenshot sampling: text glyphs and text shadows are hidden while layout and effective rendered backgrounds remain; samples are taken inside each DOM Range line box. Gradient text, alpha foreground, blend modes, and complex overlays remain manual-review cases.',viewport:'1440x900',pages},null,2));
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
           python3 <<'PY'
