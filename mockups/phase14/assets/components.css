@@ -132,3 +132,13 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
     padding:0 13px;
   }
 }
+
+/* v8 desktop conversation width and reliable keyboard focus ring */
+.chips[tabindex="0"]:focus-visible{
+  outline:3px solid #00CEC9;
+  outline-offset:3px;
+  border-radius:12px;
+}
+@media(min-width:701px){
+  .feed{padding-inline:max(42px,calc((100% - 720px)/2));}
+}
