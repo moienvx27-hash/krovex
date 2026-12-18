@@ -1,0 +1,23 @@
+name: KROVEX core checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - core/v1-foundation
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Web production bundle
+        run: npm run build:web
