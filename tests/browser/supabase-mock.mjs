@@ -120,6 +120,16 @@ class QueryBuilder {
     const projected = projectRows(rows, this.selectedFields);
 
     if (singleMode === 'maybeSingle') {
+      if (projected.length > 1) {
+        return {
+          data: null,
+          error: {
+            message: 'JSON object requested, multiple (or no) rows returned',
+            code: 'PGRST116',
+            details: `Results contain ${projected.length} rows, application/vnd.pgrst.object+json requires 1 row`
+          }
+        };
+      }
       return { data: projected[0] || null, error: null };
     }
     if (singleMode === 'single') {
