@@ -26,6 +26,7 @@ function extractFunction(name) {
 }
 const compareCode = extractFunction('compareMessages');
 const upsertCode = extractFunction('upsertActiveMessage');
+const idempotentInsertCode = extractFunction('insertMessageIdempotently');
 function makeState() {
   const context = { activeMessages: [], messageIds: new Set() };
   vm.createContext(context);
@@ -224,4 +225,81 @@ test('T21 — sign-out handler clears live account state', () => {
   assert.equal(context.activeLoadToken,null);
   assert.ok(calls.includes('renderConversations'));
   assert.ok(calls.includes('showAuth'));
+});
+
+
+test('T22 — uncertain committed send retries to the original row', async () => {
+  const rows=[];
+  let attempts=0;
+  const db={
+    from(){
+      return {
+        insert(message){
+          return {select(){return {single:async()=>{
+            attempts++;
+            if(attempts===1){
+              rows.push({...message,id:'server-row-1'});
+              return {data:null,error:{code:'FETCH_ERROR',message:'response lost'}};
+            }
+            if(rows.some(row=>row.sender_id===message.sender_id&&row.client_message_id===message.client_message_id)){
+              return {data:null,error:{code:'23505',message:'unique violation'}};
+            }
+            const row={...message,id:'server-row-2'};rows.push(row);return {data:row,error:null};
+          }}}};
+        },
+        select(){
+          const filters=[];
+          const query={
+            eq(column,value){filters.push([column,value]);return this;},
+            async maybeSingle(){
+              const row=rows.find(item=>filters.every(([column,value])=>item[column]===value));
+              return {data:row||null,error:null};
+            }
+          };
+          return query;
+        }
+      };
+    }
+  };
+  const context={db};
+  vm.createContext(context);
+  vm.runInContext('async '+idempotentInsertCode,context);
+  const message={sender_id:'u1',conversation_id:'c1',client_message_id:'client-1',body:'hello',kind:'text'};
+  const first=await context.insertMessageIdempotently(message);
+  assert.equal(first.error.code,'FETCH_ERROR');
+  const retry=await context.insertMessageIdempotently(message);
+  assert.equal(retry.error,null);
+  assert.equal(retry.replayed,true);
+  assert.equal(retry.data.id,'server-row-1');
+  assert.equal(rows.length,1);
+});
+
+test('T23 — unique conflict without exact sender/conversation/client key is not success', async () => {
+  const rows=[{id:'other-row',sender_id:'u1',conversation_id:'other-conversation',client_message_id:'client-2'}];
+  const db={
+    from(){
+      return {
+        insert(){return {select(){return {single:async()=>({data:null,error:{code:'23505',message:'unique violation'}})}}};},
+        select(){
+          const filters=[];
+          return {
+            eq(column,value){filters.push([column,value]);return this;},
+            async maybeSingle(){
+              const row=rows.find(item=>filters.every(([column,value])=>item[column]===value));
+              return {data:row||null,error:null};
+            }
+          };
+        }
+      };
+    }
+  };
+  const context={db};
+  vm.createContext(context);
+  vm.runInContext('async '+idempotentInsertCode,context);
+  const result=await context.insertMessageIdempotently({
+    sender_id:'u1',conversation_id:'requested-conversation',client_message_id:'client-2',body:'hello',kind:'text'
+  });
+  assert.equal(result.data,null);
+  assert.equal(result.error.code,'23505');
+  assert.equal(result.replayed,false);
 });
