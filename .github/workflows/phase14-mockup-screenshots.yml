@@ -1,0 +1,85 @@
+name: Phase 14 Mockup Screenshots
+on:
+  push:
+    branches: [phase-14-ui-mockup]
+    paths:
+      - 'mockups/phase14/pages/**'
+      - 'mockups/phase14/assets/**'
+      - '.github/workflows/phase14-mockup-screenshots.yml'
+concurrency:
+  group: phase14-mockup-screenshots
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: phase-14-ui-mockup
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capture actual browser screenshots
+        run: |
+          python3 -m http.server 4173 --directory mockups/phase14 >/tmp/mockup-server.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          sleep 2
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          const path = require('path');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const dir='mockups/phase14/screenshots';
+            const pages=fs.readdirSync('mockups/phase14/pages').filter(x=>x.endsWith('.html')).sort();
+            for (const file of pages) {
+              const desktop=/desktop|profile-panel|wallpaper-comparison/.test(file);
+              const theme=/dark/.test(file)?'dark':'light';
+              const folder=desktop?'desktop':(theme==='dark'?'mobile-dark':'mobile-light');
+              const viewport=desktop?{width:1440,height:900}:{width:390,height:844};
+              const page=await browser.newPage({viewport,deviceScaleFactor:1});
+              await page.goto('http://127.0.0.1:4173/pages/'+file,{waitUntil:'networkidle'});
+              const fullPage=/11-settings|12-settings|24-apps|25-apps|26-own-profile|27-channel|28-channel/.test(file);
+              await page.screenshot({path:path.join(dir,folder,file.replace('.html','.png')),fullPage});
+              await page.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Commit screenshots with concurrency-safe retry
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mockups/phase14/screenshots
+          if git diff --cached --quiet; then
+            echo "No screenshot changes to commit."
+            exit 0
+          fi
+          git commit -m "Capture Phase 14 mockup screenshots"
+          for attempt in 1 2 3; do
+            git fetch origin phase-14-ui-mockup
+            git rebase origin/phase-14-ui-mockup
+            if git push origin HEAD:refs/heads/phase-14-ui-mockup; then
+              echo "Screenshot commit pushed successfully."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying after fetching latest branch."
+            sleep $((attempt * 3))
+          done
+          echo "Unable to push screenshots after three attempts."
+          exit 1
+
+      - name: Upload PNG screenshot bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase14-mockup-screenshots
+          path: mockups/phase14/screenshots/
+          if-no-files-found: error
+          retention-days: 30
