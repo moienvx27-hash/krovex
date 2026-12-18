@@ -45,6 +45,9 @@ test('mock login opens messenger and sign-out clears the visible session', async
   await expect(page.locator('#authView')).toBeHidden();
   await expect(page.locator('#myName')).toHaveText('Browser Tester');
 
+  // The sidebar is intentionally a closed drawer until the user opens it.
+  await page.locator('#drawerToggle').click();
+  await expect(page.locator('#chatDrawer')).toHaveClass(/drawer-open/);
   await page.locator('#logoutBtn').click();
   await expect(page.locator('#authView')).toBeVisible();
   await expect(page.locator('#appView')).toBeHidden();
