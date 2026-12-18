@@ -148,3 +148,49 @@ export async function subscribeToConversation(
 
   return () => { void db.removeChannel(channel); };
 }
+
+export type ConversationSummary = {
+  id: string;
+  kind: 'direct' | 'group' | 'channel';
+  title: string | null;
+  last_message_at: string | null;
+  updated_at: string;
+};
+
+export async function listMyConversations(userId: string): Promise<ConversationSummary[]> {
+  const { data: memberships, error: membershipError } = await client()
+    .from('conversation_members')
+    .select('conversation_id')
+    .eq('user_id', userId);
+  if (membershipError) throw membershipError;
+  const ids = (memberships ?? []).map(row => row.conversation_id as string);
+  if (ids.length === 0) return [];
+  const { data, error } = await client()
+    .from('conversations')
+    .select('id,kind,title,last_message_at,updated_at')
+    .in('id', ids)
+    .order('last_message_at', { ascending: false, nullsFirst: false })
+    .limit(100);
+  if (error) throw error;
+  return (data ?? []) as ConversationSummary[];
+}
+
+export type PublicProfile = {
+  id: string;
+  username: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+  is_verified: boolean;
+};
+
+export async function findUserByUsername(username: string): Promise<PublicProfile | null> {
+  const clean = username.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,24}$/.test(clean)) return null;
+  const { data, error } = await client()
+    .from('profiles')
+    .select('id,username,full_name,avatar_url,is_verified')
+    .eq('username', clean)
+    .maybeSingle();
+  if (error) throw error;
+  return data as PublicProfile | null;
+}
