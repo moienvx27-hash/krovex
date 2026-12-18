@@ -5,6 +5,11 @@ import {
 } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/lib/supabase';
+import ChatScreen from './src/features/chat/ChatScreen';
+import {
+  createDirectConversation, findUserByUsername, listMyConversations,
+  type ConversationSummary, type PublicProfile,
+} from './src/features/chat/api';
 
 type Mode = 'login' | 'signup';
 type Tab = 'chats' | 'contacts' | 'calls' | 'stories';
@@ -20,6 +25,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [tab, setTab] = useState<Tab>('chats');
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [activeConversation, setActiveConversation] = useState<{ id: string; title: string } | null>(null);
+  const [searchUsername, setSearchUsername] = useState('');
+  const [foundUser, setFoundUser] = useState<PublicProfile | null>(null);
+  const [searchBusy, setSearchBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -29,12 +39,27 @@ export default function App() {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
-    });
+    }).catch(() => setLoading(false));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
+      if (!next) {
+        setActiveConversation(null);
+        setConversations([]);
+      }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    setBusy(true);
+    listMyConversations(session.user.id)
+      .then(rows => { if (active) setConversations(rows); })
+      .catch(error => { if (active) setNotice(error instanceof Error ? error.message : 'بارگذاری گفتگوها ناموفق بود.'); })
+      .finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
+  }, [session]);
 
   const submitAuth = async () => {
     setNotice('');
@@ -60,11 +85,7 @@ export default function App() {
           options: { data: { username: username.trim().toLowerCase(), full_name: fullName.trim() } },
         });
         if (error) throw error;
-        if (!data.session) {
-          setNotice('حساب ثبت شد. اگر تأیید ایمیل فعال باشد، صندوق ورودی خود را بررسی کنید.');
-        } else {
-          setNotice('حساب ساخته شد.');
-        }
+        setNotice(data.session ? 'حساب ساخته شد.' : 'حساب ثبت شد. اگر تأیید ایمیل فعال باشد، صندوق ورودی خود را بررسی کنید.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
@@ -82,6 +103,39 @@ export default function App() {
     const { error } = await supabase.auth.signOut();
     setBusy(false);
     setNotice(error?.message ?? 'از حساب خارج شدید.');
+  };
+
+  const searchUser = async () => {
+    setSearchBusy(true);
+    setFoundUser(null);
+    setNotice('');
+    try {
+      const result = await findUserByUsername(searchUsername);
+      setFoundUser(result);
+      if (!result) setNotice('کاربری با این نام کاربری پیدا نشد.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'جست‌وجو ناموفق بود.');
+    } finally {
+      setSearchBusy(false);
+    }
+  };
+
+  const openDirectChat = async (profile: PublicProfile) => {
+    setBusy(true);
+    setNotice('');
+    try {
+      const id = await createDirectConversation(profile.id);
+      setActiveConversation({ id, title: profile.full_name || profile.username || 'گفتگوی خصوصی' });
+      setTab('chats');
+      const rows = await listMyConversations(session!.user.id);
+      setConversations(rows);
+      setFoundUser(null);
+      setSearchUsername('');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'ساخت گفتگو ناموفق بود.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (loading) {
@@ -122,6 +176,15 @@ export default function App() {
     </SafeAreaView>;
   }
 
+  if (activeConversation) {
+    return <ChatScreen
+      conversationId={activeConversation.id}
+      userId={session.user.id}
+      title={activeConversation.title}
+      onBack={() => setActiveConversation(null)}
+    />;
+  }
+
   const tabs: { key: Tab; label: string }[] = [
     { key: 'chats', label: 'گفتگوها' },
     { key: 'contacts', label: 'مخاطبین' },
@@ -134,20 +197,51 @@ export default function App() {
       <View><Text style={styles.topBrand}>KROVEX</Text><Text style={styles.topCaption}>پیام‌رسان</Text></View>
       <Pressable onPress={signOut} style={styles.exit}><Text style={styles.exitText}>خروج</Text></Pressable>
     </View>
-    <ScrollView contentContainerStyle={styles.homeContent}>
-      <View style={styles.welcome}>
-        <Text style={styles.welcomeTitle}>خوش آمدی</Text>
-        <Text style={styles.welcomeText}>{session.user.email ?? 'حساب KROVEX'}</Text>
-      </View>
+    <ScrollView contentContainerStyle={styles.homeContent} keyboardShouldPersistTaps="handled">
       <View style={styles.tabs}>
         {tabs.map(item => <Pressable key={item.key} onPress={() => setTab(item.key)} style={[styles.tab, tab === item.key && styles.activeTab]}>
           <Text style={[styles.tabText, tab === item.key && styles.activeTabText]}>{item.label}</Text>
         </Pressable>)}
       </View>
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>{tabs.find(item => item.key === tab)?.label}</Text>
-        <Text style={styles.emptyText}>زیرساخت این بخش در حال اتصال به هسته پیام‌رسان است. هنوز گفتگوی واقعی برای نمایش وجود ندارد.</Text>
-      </View>
+
+      {tab === 'chats' && <>
+        <Text style={styles.sectionTitle}>گفتگوهای شما</Text>
+        {busy && <ActivityIndicator color="#087b69" />}
+        {conversations.map(item => <Pressable key={item.id} onPress={() => setActiveConversation({
+          id: item.id, title: item.title || (item.kind === 'direct' ? 'گفتگوی خصوصی' : item.kind === 'group' ? 'گروه KROVEX' : 'کانال KROVEX'),
+        })} style={styles.conversation}>
+          <View style={styles.avatar}><Text style={styles.avatarText}>{item.kind === 'direct' ? '↔' : item.kind === 'group' ? 'G' : 'C'}</Text></View>
+          <View style={styles.conversationInfo}>
+            <Text style={styles.conversationTitle}>{item.title || (item.kind === 'direct' ? 'گفتگوی خصوصی' : item.kind === 'group' ? 'گروه' : 'کانال')}</Text>
+            <Text style={styles.conversationMeta}>{item.last_message_at ? new Date(item.last_message_at).toLocaleString() : 'گفتگوی تازه'}</Text>
+          </View>
+        </Pressable>)}
+        {!busy && conversations.length === 0 && <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>هنوز گفتگویی نداری</Text>
+          <Text style={styles.emptyText}>از بخش مخاطبین، نام کاربری دوستت را جست‌وجو کن و گفتگو را شروع کن.</Text>
+        </View>}
+      </>}
+
+      {tab === 'contacts' && <>
+        <Text style={styles.sectionTitle}>پیدا کردن کاربر</Text>
+        <TextInput value={searchUsername} onChangeText={setSearchUsername} autoCapitalize="none" placeholder="نام کاربری دقیق (مثلاً krovex_user)" placeholderTextColor="#81939b" style={styles.input} />
+        <Pressable onPress={searchUser} disabled={searchBusy} style={[styles.primary, searchBusy && styles.disabled]}>
+          {searchBusy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>جست‌وجو</Text>}
+        </Pressable>
+        {foundUser && <View style={styles.profileResult}>
+          <View style={styles.avatar}><Text style={styles.avatarText}>K</Text></View>
+          <View style={styles.conversationInfo}>
+            <Text style={styles.conversationTitle}>{foundUser.full_name || foundUser.username}</Text>
+            <Text style={styles.conversationMeta}>@{foundUser.username}{foundUser.is_verified ? '  ✓' : ''}</Text>
+          </View>
+          <Pressable onPress={() => openDirectChat(foundUser)} style={styles.startChat}><Text style={styles.startChatText}>پیام</Text></Pressable>
+        </View>}
+        {!!notice && <Text style={styles.notice}>{notice}</Text>}
+      </>}
+
+      {tab === 'calls' && <View style={styles.empty}><Text style={styles.emptyTitle}>تماس‌ها</Text><Text style={styles.emptyText}>زیرساخت تماس صوتی و تصویری هنوز پیاده‌سازی نشده است.</Text></View>}
+      {tab === 'stories' && <View style={styles.empty}><Text style={styles.emptyTitle}>استوری‌ها</Text><Text style={styles.emptyText}>بخش استوری در مرحله توسعه است.</Text></View>}
+
       <View style={styles.aiCard}>
         <Text style={styles.aiTitle}>KROVEX AI</Text>
         <Text style={styles.aiText}>اپراتور هوشمند رسمی • در مرحله پیاده‌سازی</Text>
@@ -182,18 +276,25 @@ const styles = StyleSheet.create({
   topCaption: { color: '#8a9ba1', fontSize: 11, marginTop: 2 },
   exit: { backgroundColor: '#eef7f5', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
   exitText: { color: '#087b69', fontWeight: '800' },
-  homeContent: { padding: 18, gap: 16 },
-  welcome: { backgroundColor: '#087b69', borderRadius: 18, padding: 20 },
-  welcomeTitle: { color: '#fff', fontWeight: '900', fontSize: 22, textAlign: 'right' },
-  welcomeText: { color: '#d8f4ed', textAlign: 'right', marginTop: 5 },
+  homeContent: { padding: 18, gap: 16, paddingBottom: 36 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tab: { flexGrow: 1, padding: 12, borderRadius: 12, backgroundColor: '#e8f0ef', alignItems: 'center' },
   activeTab: { backgroundColor: '#087b69' },
   tabText: { color: '#42616a', fontWeight: '700' },
   activeTabText: { color: '#fff' },
+  sectionTitle: { color: '#17343d', fontWeight: '900', fontSize: 20, textAlign: 'right' },
+  conversation: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#e3ecea' },
+  avatar: { width: 46, height: 46, borderRadius: 16, backgroundColor: '#e5f5f1', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#087b69', fontWeight: '900', fontSize: 20 },
+  conversationInfo: { flex: 1 },
+  conversationTitle: { color: '#17343d', fontWeight: '800', textAlign: 'right', fontSize: 15 },
+  conversationMeta: { color: '#82949a', textAlign: 'right', fontSize: 12, marginTop: 4 },
   empty: { backgroundColor: '#fff', borderRadius: 18, padding: 24, borderWidth: 1, borderColor: '#e3ecea', alignItems: 'center' },
   emptyTitle: { color: '#17343d', fontWeight: '800', fontSize: 18, marginBottom: 9 },
   emptyText: { color: '#758a91', textAlign: 'center', lineHeight: 23 },
+  profileResult: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: '#e3ecea', marginTop: 12 },
+  startChat: { backgroundColor: '#087b69', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 11 },
+  startChatText: { color: '#fff', fontWeight: '800' },
   aiCard: { backgroundColor: '#e8f5f8', borderColor: '#cdebf0', borderWidth: 1, borderRadius: 18, padding: 18 },
   aiTitle: { color: '#087b9b', fontWeight: '900', fontSize: 19, textAlign: 'right' },
   aiText: { color: '#587780', textAlign: 'right', marginTop: 5 },
