@@ -1,0 +1,80 @@
+name: Phase 14 Accessibility Audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-14-ui-mockup]
+    paths:
+      - 'mockups/phase14/pages/**'
+      - 'mockups/phase14/assets/**'
+      - '.github/workflows/phase14-a11y-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: phase-14-ui-mockup
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install audit tools
+        run: |
+          npm install --no-save playwright axe-core lighthouse
+          npx playwright install --with-deps chromium
+      - name: Start static mockup server
+        run: |
+          python3 -m http.server 4173 --directory mockups/phase14 >/tmp/mockup-server.log 2>&1 &
+          echo $! > /tmp/mockup-server.pid
+          sleep 2
+      - name: Run axe-core on every HTML mockup
+        run: |
+          mkdir -p mockups/phase14/a11y-results
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          const path = require('path');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const files = fs.readdirSync('mockups/phase14/pages').filter(f=>f.endsWith('.html')).sort();
+            const results=[];
+            for (const file of files) {
+              const page=await browser.newPage({viewport:{width:1440,height:900}});
+              await page.goto('http://127.0.0.1:4173/pages/'+file,{waitUntil:'networkidle'});
+              await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+              const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
+              results.push({file,passes:result.passes.length,incomplete:result.incomplete.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+              await page.close();
+            }
+            await browser.close();
+            fs.writeFileSync('mockups/phase14/a11y-results/axe-results.json',JSON.stringify({generatedAt:new Date().toISOString(),tool:'axe-core',version:require('axe-core/package.json').version,results},null,2));
+            const total=results.reduce((a,r)=>a+r.violations.length,0);
+            fs.writeFileSync('mockups/phase14/a11y-results/axe-summary.md','# axe-core results\n\nGenerated automatically by GitHub Actions. This is automated testing only; it does not replace manual keyboard or screen-reader testing.\n\nPages: '+results.length+'\nPage-level violations (sum): '+total+'\n\n'+results.map(r=>'- '+r.file+': '+r.violations.length+' violations, '+r.incomplete+' incomplete checks').join('\n')+'\n');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Run Lighthouse accessibility on every HTML mockup
+        run: |
+          mkdir -p mockups/phase14/a11y-results/lighthouse
+          for file in mockups/phase14/pages/*.html; do
+            name=$(basename "$file" .html)
+            url="http://127.0.0.1:4173/pages/$(basename "$file")"
+            if echo "$name" | grep -Eq 'desktop|profile-panel|group-info|wallpaper-comparison'; then
+              npx lighthouse "$url" --preset=desktop --only-categories=accessibility --output=json --output-path="mockups/phase14/a11y-results/lighthouse/$name.json" --chrome-flags="--headless --no-sandbox" --quiet
+            else
+              npx lighthouse "$url" --only-categories=accessibility --output=json --output-path="mockups/phase14/a11y-results/lighthouse/$name.json" --chrome-flags="--headless --no-sandbox" --quiet
+            fi
+          done
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase14-accessibility-audit
+          path: mockups/phase14/a11y-results/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Stop static mockup server
+        if: always()
+        run: |
+          if [ -f /tmp/mockup-server.pid ]; then kill "$(cat /tmp/mockup-server.pid)" || true; fi
