@@ -96,3 +96,60 @@ axe-core و Lighthouse در سه اجرای مجدد و اجرای نهایی و
 ## آزمون‌های دستی باقی‌مانده
 
 صفحه‌کلید واقعی، Screen Reader (NVDA/JAWS/VoiceOver)، بزرگ‌نمایی ۲۰۰٪، focus-visible، forced-colors و reduced-motion باید در UI عملیاتی و با آزمون انسانی بررسی شوند. Mockup ایستا اثبات‌کننده این موارد نیست.
+
+
+## اجرای جدید روی Commit 80f4059 — 2026-12-18 (UTC)
+
+مدرک خام:
+- Playwright PNG: اجرای [50370080786](https://github.com/moienvx27-hash/krovex/actions/runs/50370080786)، Artifact [17259012295](https://github.com/moienvx27-hash/krovex/actions/runs/50370080786/artifacts/17259012295)، شامل 23 فایل PNG.
+- axe-core/Lighthouse: اجرای [50370080785](https://github.com/moienvx27-hash/krovex/actions/runs/50370080785)، Artifact [17258364759](https://github.com/moienvx27-hash/krovex/actions/runs/50370080785/artifacts/17258364759).
+- SHA اجراشده برای هر دو Workflow: `80f4059102c6085269ec8eff2439ccc03e689be1`.
+- نسخه axe-core: 4.14.1؛ نسخه Lighthouse: 13.9.0.
+- هر 23 صفحه توسط هر دو ابزار اسکن شدند.
+
+### نتیجه axe-core — دو تخلف واقعی، هر دو Serious
+
+| صفحه | قانون | هدف | توضیح |
+|---|---|---|---|
+| `01-conversations-mobile-light.html` | `scrollable-region-focusable` | `.chips` | ناحیه فیلترهای افقی دارای محتوای اسکرول‌شونده است، اما برای دسترسی با صفحه‌کلید Safari قابل فوکوس تشخیص داده نشد. |
+| `02-conversations-mobile-dark.html` | `scrollable-region-focusable` | `.chips` | همان مشکل در تم تاریک فهرست گفتگوها. |
+
+بنابراین این Workflow با وجود وضعیت سبز GitHub، **صفر تخلف نداشته است**؛ دو تخلف Serious ثبت شده‌اند و باید اصلاح شوند. موفقیت Workflow فقط به معنی اجرای موفق اسکریپت و تولید گزارش است.
+
+### Lighthouse Accessibility
+
+نسخه 13.9.0 در هر 23 صفحه امتیاز 1.00 (100/100) داده است. این امتیاز، دو یافته axe-core بالا را بی‌اثر نمی‌کند؛ خروجی دو ابزار معیارها و روش‌های متفاوتی دارند.
+
+### موارد incomplete — 18 مورد صفحه‌ای، 2 شناسه قانون یکتا
+
+این موارد تخلف قطعی نیستند؛ axe نتوانسته بعضی وضعیت‌ها را به‌طور خودکار تعیین تکلیف کند و بررسی انسانی لازم است.
+
+| شناسه قانون | صفحه | توضیح گزارش axe |
+|---|---|---|
+| `color-contrast` | `01-conversations-mobile-light.html` | کنتراست برخی عناصر به‌دلیل متن بسیار کوتاه یا پس‌زمینه گرادیانی قابل محاسبه خودکار نبود. |
+| `label-content-name-mismatch` | `01-conversations-mobile-light.html` | axe نتوانست تعیین کند متن قابل مشاهده داخل نام دسترس‌پذیر دکمه وجود دارد یا نه. |
+| `color-contrast` | `02-conversations-mobile-dark.html` | پس‌زمینه گرادیانی/پوشیده و محتوای کوتاه برخی عناصر مانع محاسبه قطعی شد. |
+| `label-content-name-mismatch` | `02-conversations-mobile-dark.html` | تطبیق متن قابل مشاهده و نام دسترس‌پذیر دکمه به بررسی انسانی نیاز دارد. |
+| `color-contrast` | `03-chat-mobile-light.html` | آواتار، نمادها و حباب‌های گرادیانی/پس‌زمینه‌دار قابل ارزیابی قطعی خودکار نبودند. |
+| `label-content-name-mismatch` | `03-chat-mobile-light.html` | دکمه‌های پیوست، ایموجی، ضبط صدا و ارسال نیازمند بررسی نام دسترس‌پذیر هستند. |
+| `color-contrast` | `04-chat-mobile-dark.html` | آواتار، بنر، متن‌ها و حباب‌های روی گرادیان/تصویر نیازمند بررسی دستی‌اند. |
+| `label-content-name-mismatch` | `04-chat-mobile-dark.html` | نام دسترس‌پذیر کنترل‌های غیرفعال باید با متن قابل مشاهده تطبیق داده شود. |
+| `color-contrast` | `05-chat-desktop-light.html` | حباب‌های گرادیانی، آواتار و برخی نمادها نیازمند بررسی دستی‌اند. |
+| `label-content-name-mismatch` | `05-chat-desktop-light.html` | نام قابل دسترس کنترل‌های غیرفعال/دکمه‌ها به‌صورت خودکار تأیید نشد. |
+| `color-contrast` | `06-chat-desktop-dark.html` | پنل‌ها، پیام‌ها، ورودی و کنترل‌های گرادیانی/تصویری نیازمند بررسی دستی‌اند. |
+| `label-content-name-mismatch` | `06-chat-desktop-dark.html` | متن قابل مشاهده کنترل غیرفعال با نام دسترس‌پذیر آن باید دستی تطبیق داده شود. |
+| `color-contrast` | `09-profile-panel-desktop.html` | محتوای کوتاه آواتار مانع ارزیابی قطعی کنتراست شد. |
+| `color-contrast` | `10-group-info-drawer.html` | محتوای کوتاه آواتار مانع ارزیابی قطعی کنتراست شد. |
+| `color-contrast` | `12-settings-dark.html` | پس‌زمینه گرادیانی چند عنوان، متن و لینک مانع محاسبه قطعی شد. |
+| `color-contrast` | `14-state-empty.html` | محتوای کوتاه نشان/لوگو قابل ارزیابی قطعی نبود. |
+| `color-contrast` | `22-interaction-menu-mobile-dark.html` | پس‌زمینه گرادیانی یادداشت محدودیت M5 مانع ارزیابی قطعی شد. |
+| `color-contrast` | `23-desktop-three-column-light.html` | عناصر دارای گرادیان و محتوای کوتاه آواتار/نشان نیازمند بررسی دستی‌اند. |
+
+توزیع: `color-contrast` در 12 صفحه و `label-content-name-mismatch` در 6 صفحه؛ در مجموع 18 مورد صفحه‌ای و دو شناسه یکتا. این اعداد با 16 مورد incomplete اجرای قبلی یکسان نیستند؛ این Artifact جدید 18 مورد را گزارش می‌کند.
+
+### محدودیت‌ها و تصمیم
+
+- WebAIM Contrast Checker یا Colour Contrast Analyser (CCA) در این اجرا استفاده نشده است.
+- CCA به‌عنوان جایگزین WebAIM قابل قبول است، اما فقط پس از اجرای واقعی ابزار، ثبت نسخه/تاریخ و نگهداری اسکرین‌شات خروجی.
+- آزمون صفحه‌کلید واقعی، Screen Reader، بزرگ‌نمایی 200٪، forced-colors و reduced-motion همچنان انجام نشده‌اند.
+- تا اصلاح دو مورد `scrollable-region-focusable` و بررسی انسانی موارد incomplete، تأیید نهایی WCAG صادر نمی‌شود.
