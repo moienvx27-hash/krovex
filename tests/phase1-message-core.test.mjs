@@ -190,7 +190,7 @@ test('T21 — sign-out handler clears live account state', () => {
   const calls=[];
   const oldChannel={old:'message-channel'},oldPresenceChannel={old:'presence-channel'};
   const context={
-    user:{id:'old-user'},conversationSwitchToken:Symbol('old'),activeLoadToken:Symbol('load'),
+    user:{id:'old-user'},pendingMessageClientIds:new Map(),conversationSwitchToken:Symbol('old'),activeLoadToken:Symbol('load'),
     channel:oldChannel,presenceChannel:oldPresenceChannel,presenceUserId:'old-user',
     active:{id:'old-conversation'},activeMessages:[{id:'m1'}],messageIds:new Set(['m1']),
     conversations:[{id:'old-conversation'}],
