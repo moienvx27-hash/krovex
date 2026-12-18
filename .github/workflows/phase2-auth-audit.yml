@@ -1,0 +1,29 @@
+name: KROVEX Phase 2 Auth Audit
+
+on:
+  push:
+    branches:
+      - security/phase2-auth-hardening
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auth-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Static authentication security audit
+        run: python3 tests/phase2_auth_audit.py
+      - name: Validate browser module syntax
+        run: |
+          cp app.js /tmp/krovex-app.mjs
+          node --check /tmp/krovex-app.mjs
