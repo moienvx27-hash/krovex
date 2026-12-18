@@ -18,7 +18,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 - Recovery callback handling through the `PASSWORD_RECOVERY` event.
 - New-password confirmation and a 10-character client-side minimum before update.
 - Password update through Supabase Auth `updateUser`, followed by local-session sign-out.
-- Explicit local sign-out for the current device, plus a separately confirmed global sign-out that revokes all active sessions.
+- Explicit local sign-out for the current device, plus a separately confirmed global sign-out request using Supabase's global scope. Refresh tokens for other sessions are revoked; already-issued access JWTs can remain valid until their expiry.
 - Accessible recovery status announcement and a dedicated static audit workflow.
 
 ## Security design notes
