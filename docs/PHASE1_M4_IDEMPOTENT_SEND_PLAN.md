@@ -1,6 +1,6 @@
 # M4 — Idempotent text sending and REST/Realtime convergence
 
-Status: Started — implementation and tests pending.
+Status: In progress — first text-send idempotency slice implemented; further review and coverage remain.
 Parent: KROVEX Phase 1, PR #9. Keep PR #9 Draft and Unmerged.
 
 ## Verified production schema facts (read-only Supabase inspection, 2026-12-18)
@@ -38,3 +38,32 @@ Parent: KROVEX Phase 1, PR #9. Keep PR #9 Draft and Unmerged.
 - No raw database details are exposed to the UI.
 - All four GitHub workflows pass on one final head SHA.
 - Independent review must inspect the exact code and tests before M4 is marked complete.
+
+
+## Implementation progress — 2026-12-18
+
+Implemented in the current branch:
+
+- Text sends now generate a client UUID and include it as `client_message_id`.
+- Pending keys are held in a per-page Map keyed by sender, conversation, and exact draft body. This keeps retries for an unchanged draft stable across conversation switches while ensuring the same body in a different conversation receives a different key.
+- A successful send removes its pending key. Sign-out clears all pending keys.
+- A `23505` response is treated as a successful retry only after a matching row is fetched using sender, conversation, and client message ID.
+- Other insert errors and duplicate conflicts without a matching row remain failures; the composer draft is preserved with a generic user-facing error.
+- The mock now enforces sender/client-message-ID uniqueness and can simulate a committed insert whose HTTP response is lost.
+- The M4 Playwright scenario verifies response-loss retry, Realtime delivery before REST retry resolution, one visible bubble, separate keys for the same body in different conversations, and a fresh key for a new body.
+
+Verified CI on SHA `1d45f033f1193e9e3197134aa34ed9ea8e815146`:
+
+- Message Core Push: SUCCESS (50349004107)
+- Message Core Pull Request: SUCCESS (50349012539)
+- Playwright Push: SUCCESS (50349004271)
+- Playwright Pull Request: SUCCESS (50349012691)
+
+## Remaining M4 work
+
+- Add a direct negative test proving a unique conflict with no matching sender/conversation/client-ID row is not treated as success.
+- Decide whether pending retry IDs should survive a full page reload. Current retention is in-memory for the active page session only; a reload starts a new pending-key map.
+- Add a real Supabase integration verification path when a separate test account and safe test environment are available. Mock CI is not production E2E.
+- Review file/media retry separately; this M4 slice covers text messages only.
+
+M4 is not yet complete. Keep PR #9 Draft and Unmerged.
