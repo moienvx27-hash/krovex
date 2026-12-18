@@ -161,16 +161,73 @@ begin
 end;
 $$;
 
-create or replace function private.normalize_message_receipt_timestamps()
+create or replace function private.stamp_conversation()
 returns trigger language plpgsql set search_path = ''
-as $$
+as $
 begin
-  if new.read_at is not null and new.delivered_at is null then
-    new.delivered_at := new.read_at;
+  if auth.uid() is not null then
+    if new.created_by is distinct from auth.uid() then
+      raise exception 'creator_must_match_authenticated_user' using errcode = '42501';
+    end if;
+    new.created_at := now(); new.updated_at := now();
+    new.last_message_at := null; new.is_archived := false;
   end if;
   return new;
 end;
-$$;
+$;
+
+create or replace function private.stamp_message()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if auth.uid() is not null then
+    new.sender_id := auth.uid(); new.created_at := now();
+    new.edited_at := null; new.deleted_at := null;
+  end if;
+  return new;
+end;
+$;
+
+create or replace function private.stamp_membership()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if auth.uid() is not null then new.joined_at := now(); end if;
+  return new;
+end;
+$;
+
+create or replace function private.stamp_attachment()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if auth.uid() is not null then
+    new.uploaded_by := auth.uid(); new.created_at := now();
+  end if;
+  return new;
+end;
+$;
+
+create or replace function private.normalize_message_receipt_timestamps()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if tg_op = 'INSERT' then
+    if new.delivered_at is not null then new.delivered_at := now(); end if;
+    if new.read_at is not null then
+      new.read_at := now(); new.delivered_at := coalesce(new.delivered_at,new.read_at);
+    end if;
+  else
+    if old.delivered_at is not null then new.delivered_at := old.delivered_at;
+    elsif new.delivered_at is not null then new.delivered_at := now(); end if;
+    if old.read_at is not null then new.read_at := old.read_at;
+    elsif new.read_at is not null then
+      new.read_at := now(); new.delivered_at := coalesce(new.delivered_at,new.read_at);
+    end if;
+  end if;
+  return new;
+end;
+$;
 
 drop trigger if exists conversations_add_creator on public.conversations;
 create trigger conversations_add_creator after insert on public.conversations
@@ -188,6 +245,22 @@ drop trigger if exists messages_protect_identity on public.messages;
 create trigger messages_protect_identity before update on public.messages
 for each row execute function private.protect_message_identity();
 
+drop trigger if exists conversations_stamp on public.conversations;
+create trigger conversations_stamp before insert on public.conversations
+for each row execute function private.stamp_conversation();
+
+drop trigger if exists messages_stamp on public.messages;
+create trigger messages_stamp before insert on public.messages
+for each row execute function private.stamp_message();
+
+drop trigger if exists conversation_members_stamp on public.conversation_members;
+create trigger conversation_members_stamp before insert on public.conversation_members
+for each row execute function private.stamp_membership();
+
+drop trigger if exists message_attachments_stamp on public.message_attachments;
+create trigger message_attachments_stamp before insert on public.message_attachments
+for each row execute function private.stamp_attachment();
+
 drop trigger if exists message_receipts_normalize_timestamps on public.message_receipts;
 create trigger message_receipts_normalize_timestamps before insert or update on public.message_receipts
 for each row execute function private.normalize_message_receipt_timestamps();
@@ -199,11 +272,14 @@ alter table public.message_receipts enable row level security;
 alter table public.message_attachments enable row level security;
 
 revoke all on public.conversations,public.conversation_members,public.messages,public.message_receipts,public.message_attachments from public,anon,authenticated;
-grant select,insert,update,delete on public.conversations to authenticated;
+grant select,insert,delete on public.conversations to authenticated;
+grant update(title,is_archived) on public.conversations to authenticated;
 grant select,insert,delete on public.conversation_members to authenticated;
-grant select,insert,update on public.messages to authenticated;
-grant select,insert,update on public.message_receipts to authenticated;
-grant select,insert,update,delete on public.message_attachments to authenticated;
+grant select,insert on public.messages to authenticated;
+grant update(body,deleted_at) on public.messages to authenticated;
+grant select,insert on public.message_receipts to authenticated;
+grant update(delivered_at,read_at) on public.message_receipts to authenticated;
+grant select,insert,delete on public.message_attachments to authenticated;
 grant all on public.conversations,public.conversation_members,public.messages,public.message_receipts,public.message_attachments to service_role;
 grant usage on schema private to authenticated;
 
@@ -213,6 +289,10 @@ revoke all on function private.add_conversation_creator() from public,anon,authe
 revoke all on function private.touch_conversation_after_message() from public,anon,authenticated,service_role;
 revoke all on function private.protect_conversation_identity() from public,anon,authenticated,service_role;
 revoke all on function private.protect_message_identity() from public,anon,authenticated,service_role;
+revoke all on function private.stamp_conversation() from public,anon,authenticated,service_role;
+revoke all on function private.stamp_message() from public,anon,authenticated,service_role;
+revoke all on function private.stamp_membership() from public,anon,authenticated,service_role;
+revoke all on function private.stamp_attachment() from public,anon,authenticated,service_role;
 revoke all on function private.normalize_message_receipt_timestamps() from public,anon,authenticated,service_role;
 grant execute on function private.is_conversation_member(uuid) to authenticated,service_role;
 grant execute on function private.is_conversation_admin(uuid) to authenticated,service_role;
@@ -296,10 +376,6 @@ with check (
   and private.is_conversation_member(conversation_id)
   and exists (select 1 from public.messages m where m.id = message_id and m.conversation_id = conversation_id and m.sender_id = (select auth.uid()))
 );
-drop policy if exists attachments_owner_update on public.message_attachments;
-create policy attachments_owner_update on public.message_attachments for update to authenticated
-using (uploaded_by = (select auth.uid()) and private.is_conversation_member(conversation_id))
-with check (uploaded_by = (select auth.uid()) and private.is_conversation_member(conversation_id));
 drop policy if exists attachments_owner_delete on public.message_attachments;
 create policy attachments_owner_delete on public.message_attachments for delete to authenticated
 using (uploaded_by = (select auth.uid()) and private.is_conversation_member(conversation_id));
