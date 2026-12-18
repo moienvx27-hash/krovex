@@ -28,9 +28,11 @@ export async function createDirectConversation(otherUserId: string): Promise<str
   return data;
 }
 
+export type MessageCursor = { createdAt: string; id: string };
+
 export async function listMessages(
   conversationId: string,
-  before?: string,
+  before?: MessageCursor,
   pageSize = 40,
 ): Promise<ChatMessage[]> {
   const boundedPageSize = Math.max(1, Math.min(pageSize, 100));
@@ -40,8 +42,13 @@ export async function listMessages(
     .eq('conversation_id', conversationId)
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .limit(boundedPageSize);
-  if (before) query = query.lt('created_at', before);
+  if (before) {
+    query = query.or(
+      `created_at.lt.${before.createdAt},and(created_at.eq.${before.createdAt},id.lt.${before.id})`,
+    );
+  }
   const { data, error } = await query;
   if (error) throw error;
   return (data ?? []).reverse() as ChatMessage[];
@@ -49,7 +56,6 @@ export async function listMessages(
 
 export async function sendTextMessage(
   conversationId: string,
-  senderId: string,
   clientMessageId: string,
   body: string,
 ): Promise<ChatMessage> {
@@ -57,7 +63,13 @@ export async function sendTextMessage(
   if (!cleanBody || cleanBody.length > 20000) {
     throw new Error('Message must contain between 1 and 20,000 characters.');
   }
-  const { data, error } = await client()
+  const db = client();
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError) throw authError;
+  if (!authData.user) throw new Error('AUTH_REQUIRED');
+  const senderId = authData.user.id;
+
+  const { data, error } = await db
     .from('messages')
     .insert({
       conversation_id: conversationId,
@@ -71,8 +83,8 @@ export async function sendTextMessage(
 
   if (!error && data) return data as ChatMessage;
 
-  // A retry with the same idempotency key returns the already-created row.
-  const { data: existing, error: lookupError } = await client()
+  // A retry with the same idempotency key returns only this authenticated user's row.
+  const { data: existing, error: lookupError } = await db
     .from('messages')
     .select('id,conversation_id,sender_id,client_message_id,kind,body,created_at,edited_at,deleted_at,reply_to_id')
     .eq('conversation_id', conversationId)
@@ -106,11 +118,15 @@ export async function createPoll(input: {
   return data;
 }
 
-export async function voteOnPoll(pollId: string, optionId: string, userId: string): Promise<void> {
-  const { error } = await client().from('poll_votes').insert({
+export async function voteOnPoll(pollId: string, optionId: string): Promise<void> {
+  const db = client();
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError) throw authError;
+  if (!authData.user) throw new Error('AUTH_REQUIRED');
+  const { error } = await db.from('poll_votes').insert({
     poll_id: pollId,
     option_id: optionId,
-    user_id: userId,
+    user_id: authData.user.id,
   });
   if (error) throw error;
 }
