@@ -185,3 +185,7 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
 [data-theme=dark] .settings-group,[data-theme=auto] .settings-group{background:rgba(255,255,255,.045);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 34px rgba(0,0,0,.2)}
 [data-theme=light] .settings-group{background:#fff;box-shadow:0 10px 30px rgba(31,41,70,.045)}
 @media(max-width:700px){.settings-app{padding:22px 14px 34px}.settings-header h1{font-size:23px}.settings-group{padding:12px 12px 7px}.setting-row{min-height:60px}}
+
+.bottomnav .nav-item::before{content:none!important}
+.bottomnav .nav-item:first-child{background:transparent}
+.bottomnav .nav-item[aria-current="page"]{background:rgba(108,92,231,.13)}
