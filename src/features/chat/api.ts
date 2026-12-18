@@ -35,7 +35,14 @@ export async function listMessages(
   before?: MessageCursor,
   pageSize = 40,
 ): Promise<ChatMessage[]> {
-  const boundedPageSize = Math.max(1, Math.min(pageSize, 100));
+  if (!Number.isFinite(pageSize)) throw new Error('Invalid page size.');
+  const boundedPageSize = Math.max(1, Math.min(Math.floor(pageSize), 100));
+  if (before) {
+    const validTimestamp = !Number.isNaN(Date.parse(before.createdAt)) &&
+      /^\\d{4}-\\d{2}-\\d{2}T/.test(before.createdAt);
+    const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(before.id);
+    if (!validTimestamp || !validId) throw new Error('Invalid message cursor.');
+  }
   let query = client()
     .from('messages')
     .select('id,conversation_id,sender_id,client_message_id,kind,body,created_at,edited_at,deleted_at,reply_to_id')
@@ -173,11 +180,15 @@ export type ConversationSummary = {
   updated_at: string;
 };
 
-export async function listMyConversations(userId: string): Promise<ConversationSummary[]> {
-  const { data: memberships, error: membershipError } = await client()
+export async function listMyConversations(): Promise<ConversationSummary[]> {
+  const db = client();
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError) throw authError;
+  if (!authData.user) throw new Error('AUTH_REQUIRED');
+  const { data: memberships, error: membershipError } = await db
     .from('conversation_members')
     .select('conversation_id')
-    .eq('user_id', userId);
+    .eq('user_id', authData.user.id);
   if (membershipError) throw membershipError;
   const ids = (memberships ?? []).map(row => row.conversation_id as string);
   if (ids.length === 0) return [];
