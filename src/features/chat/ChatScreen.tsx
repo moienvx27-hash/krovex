@@ -39,20 +39,21 @@ export default function ChatScreen({ conversationId, userId, title = 'گفتگو
 
     const start = async () => {
       try {
-        await refresh();
-        if (!active) return;
-        setLoading(false);
         stop = await subscribeToConversation(conversationId, () => {
           if (active) void refresh().catch(reason => setError(
             reason instanceof Error ? reason.message : 'به‌روزرسانی گفتگو ناموفق بود.',
           ));
         });
-        if (!active) stop();
       } catch (reason) {
-        if (active) {
-          setLoading(false);
-          setError(reason instanceof Error ? reason.message : 'اتصال گفتگو ناموفق بود.');
-        }
+        if (active) setError(reason instanceof Error ? reason.message : 'اتصال زنده گفتگو ناموفق بود.');
+      }
+      try {
+        await refresh();
+      } catch (reason) {
+        if (active) setError(reason instanceof Error ? reason.message : 'بارگذاری پیام‌ها ناموفق بود.');
+      } finally {
+        if (active) setLoading(false);
+        else stop?.();
       }
     };
 
