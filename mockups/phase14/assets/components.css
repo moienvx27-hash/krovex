@@ -35,6 +35,10 @@
 .message::after{z-index:0}
 
 /* KROVEX v5: dark neon glass visual system — scoped to dark/auto themes */
+.feed .pin{display:block;position:relative;z-index:3;min-height:0}
+.feed .pin summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.feed .pin summary::-webkit-details-marker{display:none}
+.feed .pin:not([open]) p{display:none}
 [data-theme=dark] body,[data-theme=auto] body{background:radial-gradient(ellipse at 12% 0%,rgba(108,92,231,.18),transparent 38%),radial-gradient(ellipse at 88% 18%,rgba(0,206,201,.10),transparent 32%),linear-gradient(135deg,#0D0B1F 0%,#15102B 52%,#0A1628 100%);background-attachment:fixed}
 [data-theme=dark] .app,[data-theme=dark] .sidebar,[data-theme=dark] .chathead,[data-theme=dark] .composer,[data-theme=auto] .app,[data-theme=auto] .sidebar,[data-theme=auto] .chathead,[data-theme=auto] .composer{background:rgba(20,19,38,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 [data-theme=dark] .app,[data-theme=auto] .app{border-color:rgba(255,255,255,.07);box-shadow:0 20px 60px rgba(0,0,0,.42)}
