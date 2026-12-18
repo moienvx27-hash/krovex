@@ -7,6 +7,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 ## Implemented on the isolated feature branch
 
 - Explicit Supabase Auth PKCE flow with URL callback detection, persisted sessions, and automatic token refresh.
+- Both CDN fallback imports pin the current stable Supabase JS SDK version 2.120.1.
 - Explicit same-app redirect for signup confirmation and password recovery.
 - Password confirmation on both signup and password reset.
 - Native browser email validation is retained.
@@ -38,7 +39,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 ## Validation status
 
-- **Static authentication audit: PASS (13/13 checks).** GitHub Actions run [50315604146](https://github.com/moienvx27-hash/krovex/actions/runs/50315604146) completed successfully.\n- **JavaScript module syntax: PASS** in the same workflow.
+- **Static authentication audit: 17 checks are defined.** Latest code and test commits trigger a fresh CI run; the earlier implementation CI passed before the SDK upgrade.
 - Browser module syntax is checked by the dedicated GitHub Actions workflow.
 - Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified. Supabase documents session lifetime and single-session limits as Pro-plan features; the current Free project cannot be configured with those controls.
 - Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
