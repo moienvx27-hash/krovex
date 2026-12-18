@@ -189,3 +189,9 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
 .bottomnav .nav-item::before{content:none!important}
 .bottomnav .nav-item:first-child{background:transparent}
 .bottomnav .nav-item[aria-current="page"]{background:rgba(108,92,231,.13)}
+
+/* Phase 14 v10 — prevent duplicated legacy pseudo-icons in four-tab nav */
+.bottomnav .nav-item::before{content:none!important;display:none!important}
+.bottomnav .nav-item .nav-icon{display:block;font-size:19px;line-height:1.2;font-family:system-ui,sans-serif}
+.bottomnav .nav-item .nav-icon::before,.bottomnav .nav-item .nav-icon::after{content:none!important;display:none!important}
+.bottomnav .nav-item[aria-current="page"]::after{content:"";display:block}
