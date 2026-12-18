@@ -96,4 +96,4 @@ db.auth.onAuthStateChange((event,session)=>{
   active=null;messageIds.clear();showAuth();
  }
 });
-start().catch(err=>{console.error(err);showAuth();say('authStatus','بارگذاری پیام‌رسان ناموفق بود: '+(err.message||'خطای نامشخص'));});
+// INITIAL_SESSION and SIGNED_IN events start the app; avoid a duplicate parallel session bootstrap.
