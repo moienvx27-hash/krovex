@@ -162,3 +162,61 @@ test('T20 — stale load errors cannot overwrite the newly selected conversation
   await task;
   assert.equal(feed.innerHTML,'conversation B remains visible');
 });
+
+
+test('T21 — sign-out handler clears live account state', () => {
+  const marker='db.auth.onAuthStateChange((_event,session)=>{';
+  const start=source.indexOf(marker);
+  assert.notEqual(start,-1,'missing auth state handler');
+  const open=source.indexOf('{',start);
+  let depth=0, quote=null, escaped=false, end=-1;
+  for(let i=open;i<source.length;i++){
+    const ch=source[i];
+    if(quote){
+      if(escaped)escaped=false;
+      else if(ch.charCodeAt(0)===92)escaped=true;
+      else if(ch===quote)quote=null;
+      continue;
+    }
+    if(ch==='"'||ch==="'"||ch==='`'){quote=ch;continue;}
+    if(ch==='{')depth++;
+    if(ch==='}'&&--depth===0){end=i;break;}
+  }
+  assert.notEqual(end,-1,'unclosed auth state handler');
+  const body=source.slice(open+1,end);
+  const feed={innerHTML:'old account messages'};
+  const messageInput={value:'draft',disabled:false};
+  const sendBtn={disabled:false},fileBtn={disabled:false},fileInput={value:'old-file'};
+  const calls=[];
+  const context={
+    user:{id:'old-user'},conversationSwitchToken:Symbol('old'),activeLoadToken:Symbol('load'),
+    channel:{old:true},presenceChannel:{old:true},presenceUserId:'old-user',
+    active:{id:'old-conversation'},activeMessages:[{id:'m1'}],messageIds:new Set(['m1']),
+    conversations:[{id:'old-conversation'}],
+    db:{removeChannel(ch){calls.push(ch);return Promise.resolve('ok');}},
+    renderConversations(){calls.push('renderConversations');},
+    $(id){return ({feed,messageInput,sendBtn,fileBtn,fileInput})[id];},
+    say(id,value){calls.push([id,value]);},
+    showAuth(){calls.push('showAuth');}
+  };
+  vm.createContext(context);
+  vm.runInContext('(function(_event,session){'+body+'})',context)( 'SIGNED_OUT', null);
+  assert.equal(context.user,null);
+  assert.equal(context.active,null);
+  assert.equal(context.activeMessages.length,0);
+  assert.equal(context.messageIds.size,0);
+  assert.equal(context.conversations.length,0);
+  assert.equal(feed.innerHTML,'');
+  assert.equal(messageInput.value,'');
+  assert.equal(messageInput.disabled,true);
+  assert.equal(sendBtn.disabled,true);
+  assert.equal(fileBtn.disabled,true);
+  assert.equal(fileInput.value,'');
+  assert.equal(context.channel,null);
+  assert.equal(context.presenceChannel,null);
+  assert.equal(context.presenceUserId,null);
+  assert.equal(context.conversationSwitchToken,null);
+  assert.equal(context.activeLoadToken,null);
+  assert.ok(calls.includes('renderConversations'));
+  assert.ok(calls.includes('showAuth'));
+});
