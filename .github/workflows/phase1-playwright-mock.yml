@@ -41,3 +41,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run mock browser suite
         run: npm run test:browser
+      - name: Upload Playwright diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-mock-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
