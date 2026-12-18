@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+const supabaseMock = await readFile(new URL('./supabase-mock.mjs', import.meta.url), 'utf8');
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://esm.sh/**', route => route.fulfill({
+    status: 200,
+    contentType: 'text/javascript; charset=utf-8',
+    body: supabaseMock
+  }));
+});
+
+test('renders Persian login screen and signup mode', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await expect(page.locator('#authView')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'KROVEX' })).toBeVisible();
+  await expect(page.locator('#email')).toBeVisible();
+  await expect(page.locator('#password')).toBeVisible();
+
+  await page.locator('#signupBtn').click();
+  await expect(page.locator('#fullName')).toBeVisible();
+  await expect(page.locator('#username')).toBeVisible();
+  await expect(page.locator('#loginBtn')).toHaveText('ثبت‌نام');
+
+  await page.locator('#signupBtn').click();
+  await expect(page.locator('#fullName')).toBeHidden();
+  await expect(page.locator('#username')).toBeHidden();
+  expect(pageErrors).toEqual([]);
+});
+
+test('mock login opens messenger and sign-out clears the visible session', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.locator('#email').fill('browser@example.test');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+
+  await expect(page.locator('#appView')).toBeVisible();
+  await expect(page.locator('#authView')).toBeHidden();
+  await expect(page.locator('#myName')).toHaveText('Browser Tester');
+
+  await page.locator('#logoutBtn').click();
+  await expect(page.locator('#authView')).toBeVisible();
+  await expect(page.locator('#appView')).toBeHidden();
+  await expect(page.locator('#messageInput')).toBeDisabled();
+  await expect(page.locator('#sendBtn')).toBeDisabled();
+  await expect(page.locator('#fileBtn')).toBeDisabled();
+  await expect(page.locator('#chatTitle')).toHaveText('گفتگویی انتخاب نشده');
+  await expect(page.locator('#feed')).toBeEmpty();
+  expect(pageErrors).toEqual([]);
+});
