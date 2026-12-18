@@ -26,6 +26,7 @@ jobs:
       - name: Install audit tools
         run: |
           npm install --no-save playwright axe-core lighthouse
+          python3 -m pip install --user pillow
           npx playwright install --with-deps chromium
       - name: Start static mockup server
         run: |
@@ -57,6 +58,88 @@ jobs:
             fs.writeFileSync('mockups/phase14/a11y-results/axe-summary.md','# axe-core results\n\nGenerated automatically by GitHub Actions. This is automated testing only; it does not replace manual keyboard or screen-reader testing.\n\nPages: '+results.length+'\nPage-level violations (sum): '+total+'\n\n'+results.map(r=>'- '+r.file+': '+r.violations.length+' violations, '+r.incomplete+' incomplete checks ['+r.incompleteDetails.map(x=>x.id).join(', ')+']').join('\\n')+'\\n\\nUnique incomplete rule IDs: '+[...new Set(results.flatMap(r=>r.incompleteDetails.map(x=>x.id)))].sort().join(', ')+'\\n\\n'+[...new Set(results.flatMap(r=>r.incompleteDetails.map(x=>x.id)))].sort().map(id=>{const pages=results.filter(r=>r.incompleteDetails.some(x=>x.id===id)).map(r=>r.file);const sample=results.flatMap(r=>r.incompleteDetails.filter(x=>x.id===id).map(x=>x.help));return '- '+id+' ('+pages.length+' pages): '+(sample[0]||'Manual review required')+'; pages: '+pages.join(', ')}).join('\\n'));
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Pixel sampling and WCAG contrast review for axe incomplete nodes
+        run: |
+          mkdir -p mockups/phase14/a11y-results/pixel-contrast
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const files = fs.readdirSync('mockups/phase14/pages').filter(f=>f.endsWith('.html')).sort();
+            const out=[];
+            for (const file of files) {
+              const axePage=await browser.newPage({viewport:{width:1440,height:900}});
+              await axePage.goto('http://127.0.0.1:4173/pages/'+file,{waitUntil:'networkidle'});
+              await axePage.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+              const incomplete=await axePage.evaluate(async()=>{const r=await axe.run(document,{runOnly:{type:'rule',values:['color-contrast','label-content-name-mismatch']}});return r.incomplete.map(rule=>({id:rule.id,nodes:rule.nodes.map(n=>n.target)}));});
+              const targets=incomplete.flatMap(r=>r.nodes.map(target=>({rule:r.id,target})));
+              const records=await axePage.evaluate((targets)=>{
+                const css=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {color:s.color,backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,fontSize:s.fontSize,fontWeight:s.fontWeight,text:e.innerText||e.textContent||'',ariaLabel:e.getAttribute('aria-label'),title:e.getAttribute('title'),role:e.getAttribute('role'),rect:{x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height}}};
+                return targets.flatMap(t=>{let els=[];try{els=[...document.querySelectorAll(t.target.join(','))]}catch{};return els.map((e,i)=>({rule:t.rule,target:t.target,instance:i,...css(e)}));});
+              },targets);
+              await axePage.screenshot({path:'mockups/phase14/a11y-results/pixel-contrast/'+file.replace('.html','.png'),fullPage:true});
+              out.push({file,records});
+              await axePage.close();
+            }
+            await browser.close();
+            fs.writeFileSync('mockups/phase14/a11y-results/pixel-contrast/dom-samples.json',JSON.stringify({generatedAt:new Date().toISOString(),viewport:'1440x900',pages:out},null,2));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+          python3 <<'PY'
+          import json, glob, os, math
+          from PIL import Image
+          root='mockups/phase14/a11y-results/pixel-contrast'
+          data=json.load(open(root+'/dom-samples.json'))
+          def rgb(s):
+              import re
+              m=re.match(r'rgba?\(([^)]+)\)',s or '')
+              if not m:return None
+              p=[x.strip() for x in m.group(1).split(',')]
+              try:return tuple(max(0,min(255,round(float(x)))) for x in p[:3])
+              except:return None
+          def lum(c):
+              vals=[v/255 for v in c]
+              vals=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in vals]
+              return .2126*vals[0]+.7152*vals[1]+.0722*vals[2]
+          def ratio(a,b):
+              x,y=sorted((lum(a),lum(b)),reverse=True);return (x+.05)/(y+.05)
+          report=[]
+          for page in data['pages']:
+              im=Image.open(root+'/'+page['file'].replace('.html','.png')).convert('RGB')
+              w,h=im.size
+              for n in page['records']:
+                  fg=rgb(n.get('color')); r=n['rect']; x,y,bw,bh=[float(r[k]) for k in ('x','y','width','height')]
+                  pts=[(x+2,y+2),(x+bw/2,y+2),(x+bw-3,y+2),(x+2,y+bh/2),(x+bw-3,y+bh/2),(x+2,y+bh-3),(x+bw/2,y+bh-3),(x+bw-3,y+bh-3)]
+                  samples=[]
+                  for px,py in pts:
+                      ix,iy=int(px),int(py)
+                      if 0<=ix<w and 0<=iy<h:samples.append(im.getpixel((ix,iy)))
+                  vals=[ratio(fg,bg) for bg in samples] if fg and samples else []
+                  fs=float((n.get('fontSize') or '16px').replace('px','') or 16)
+                  bold=int(n.get('fontWeight') or 400)>=700
+                  threshold=3.0 if fs>=24 or (fs>=18.66 and bold) else 4.5
+                  decorative=not ''.join(ch for ch in n.get('text','') if ch.isalnum() or '\u0600'<=ch<='\u06ff')
+                  if n['rule']=='color-contrast':
+                      status='PASS_SAMPLED' if vals and min(vals)>=threshold else ('FAIL_SAMPLED' if vals else 'MANUAL_REQUIRED')
+                  else:
+                      visible=' '.join((n.get('text') or '').split())
+                      label=' '.join((n.get('ariaLabel') or '').split())
+                      status='NAME_REVIEW'
+                  report.append({'page':page['file'],'rule':n['rule'],'target':n['target'],'instance':n['instance'],'foreground':n.get('color'),'background_css':n.get('backgroundColor'),'background_image':n.get('backgroundImage'),'sampled_backgrounds':sorted(set(samples)),'ratios':[round(v,2) for v in vals],'minimum_ratio':round(min(vals),2) if vals else None,'required_ratio':threshold if n['rule']=='color-contrast' else None,'status':status,'visible_text':n.get('text'),'aria_label':n.get('ariaLabel'),'decorative_or_nontext':decorative,'rect':r})
+          with open(root+'/wcag-pixel-review.json','w') as f:json.dump({'method':'Playwright full-page screenshot; eight perimeter pixel samples per incomplete node; WCAG contrast ratio computed from computed foreground and sampled rendered background pixels. Samples are a screening aid, not a substitute for checking text glyph/background pairing.','results':report},f,ensure_ascii=False,indent=2)
+          counts={}
+          for x in report:counts[x['status']]=counts.get(x['status'],0)+1
+          with open(root+'/wcag-pixel-review.md','w') as f:
+              f.write('# WCAG pixel sampling review\n\n')
+              f.write('Method: Playwright full-page screenshots; eight perimeter pixel samples per axe incomplete node; WCAG contrast ratios calculated from computed foreground and sampled rendered background pixels. This is a screening measurement, not a formal certification.\n\n')
+              f.write('Records: '+str(len(report))+'\n\n')
+              f.write('\n'.join('- '+k+': '+str(v) for k,v in sorted(counts.items()))+'\n\n')
+              f.write('| Page | Rule | Target | Minimum ratio | Required | Result |\n|---|---|---|---:|---:|---|\n')
+              for x in report:
+                  f.write('| '+x['page']+' | '+x['rule']+' | '+', '.join(x['target'])+' | '+(str(x['minimum_ratio']) if x['minimum_ratio'] is not None else 'n/a')+' | '+(str(x['required_ratio']) if x['required_ratio'] is not None else 'n/a')+' | '+x['status']+' |\n')
+          print(counts)
+          PY
       - name: Run Lighthouse accessibility on every HTML mockup
         run: |
           mkdir -p mockups/phase14/a11y-results/lighthouse
