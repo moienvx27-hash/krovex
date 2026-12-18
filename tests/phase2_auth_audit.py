@@ -26,6 +26,7 @@ check("emailRedirectTo:authReturnUrl" in APP, "Signup confirmation uses an expli
 check("PASSWORD_RECOVERY" in APP and "updateUser({password})" in APP, "Recovery callback and authenticated password update are wired")
 check("password!==$('confirmPassword').value" in APP, "Password confirmation is compared before signup and update")
 check("signupMode||recoveryMode" in APP, "Signup and recovery both require password confirmation")
+check("$('email').required=!recoveryMode" in APP, "Recovery mode does not require the account email again")
 check("password.length<10" in APP, "Client enforces the published 10-character minimum")
 check("اگر حسابی با این ایمیل وجود داشته باشد" in APP, "Reset response avoids account enumeration")
 check("safeAuthError" in APP and "user already registered" in APP, "Auth errors avoid revealing whether an email is registered")
@@ -35,7 +36,6 @@ check("console.error('KROVEX auth operation failed" not in APP, "Raw authenticat
 check(not re.search(r"service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY", HTML + APP, re.I), "No server-side Supabase secret is present in public auth assets")
 check("user_metadata" not in APP and "raw_user_meta_data" not in APP, "User-editable metadata is not used as an authorization claim")
 
-check("$("email").required=!recoveryMode" in APP, "Recovery mode does not require the account email again")
 if failures:
     print(f"\nFAILED: {len(failures)} authentication check(s)")
     sys.exit(1)
