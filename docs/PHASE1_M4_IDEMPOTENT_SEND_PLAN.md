@@ -9,7 +9,7 @@ Parent: KROVEX Phase 1, PR #9. Keep PR #9 Draft and Unmerged.
 - Valid unique index `messages_sender_client_id_unique` exists on `(sender_id, client_message_id)`.
 - Valid unique index `messages_client_idempotency_uidx` exists on `(sender_id, conversation_id, client_message_id)`.
 - Both indexes were reported valid and ready by PostgreSQL.
-- The current text composer insert in `app.js` does not send an explicit `client_message_id`; PostgreSQL therefore generates a new UUID for every insert. This satisfies NOT NULL but does not make retries idempotent.
+- The text composer now generates and sends an explicit `client_message_id` for each logical text send. PostgreSQL's `gen_random_uuid()` default remains a fallback for inserts that omit the field; the client-generated ID is what allows an uncertain retry to reuse the same idempotency key.
 - The current Realtime INSERT callback and subsequent message reload converge through `upsertActiveMessage`, keyed by server message ID. M2 verifies the shared upsert behavior, but the REST-response/Realtime overlap has not yet been exercised as an end-to-end race.
 
 ## M4 scope
