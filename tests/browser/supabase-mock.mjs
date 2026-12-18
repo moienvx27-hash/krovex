@@ -21,6 +21,9 @@ globalThis.__KROVEX_MOCK_STATE__ = mockState;
 let authListener = null;
 let currentSession = null;
 let mockMessageSequence = 0;
+let mockClientMessageSequence = 0;
+const mockChannels = [];
+globalThis.__KROVEX_MOCK_CHANNELS__ = mockChannels;
 
 function projectRows(rows, fields) {
   if (!fields || fields.trim() === '*') return rows.map(row => ({ ...row }));
@@ -101,6 +104,9 @@ class QueryBuilder {
       }
 
       const reservedIds = new Set(mockState.messages.map(existing => existing.id));
+      const reservedClientKeys = new Set(mockState.messages
+        .filter(existing => existing.client_message_id)
+        .map(existing => `${existing.sender_id}:${existing.client_message_id}`));
       const insertedRows = [];
       for (const value of this.insertValues) {
         if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -122,8 +128,18 @@ class QueryBuilder {
             error: { message: 'Duplicate message primary key in M3 browser mock.', code: '23505' }
           };
         }
-        reservedIds.add(id);
 
+        const clientMessageId = value.client_message_id || `mock-client-message-${++mockClientMessageSequence}`;
+        const clientKey = `${value.sender_id}:${clientMessageId}`;
+        if (reservedClientKeys.has(clientKey)) {
+          return {
+            data: null,
+            error: { message: 'Duplicate client message ID in M4 browser mock.', code: '23505' }
+          };
+        }
+
+        reservedIds.add(id);
+        reservedClientKeys.add(clientKey);
         insertedRows.push({
           id,
           created_at: value.created_at || new Date().toISOString(),
@@ -131,11 +147,16 @@ class QueryBuilder {
           metadata: value.metadata ?? null,
           deleted_at: value.deleted_at ?? null,
           ...clone(value),
-          id
+          id,
+          client_message_id: clientMessageId
         });
       }
       mockState.messages.push(...insertedRows);
 
+      if (globalThis.__KROVEX_MOCK_DROP_NEXT_INSERT_RESPONSE) {
+        globalThis.__KROVEX_MOCK_DROP_NEXT_INSERT_RESPONSE = false;
+        return { data: null, error: { message: 'Simulated response loss after commit.', code: 'FETCH_ERROR' } };
+      }
       if (!this.returning) return { data: null, error: null };
       const projectedInserted = projectRows(insertedRows, this.selectedFields);
       if (singleMode === 'single') {
@@ -252,9 +273,10 @@ export function createClient() {
     from(table) {
       return new QueryBuilder(table);
     },
-    channel() {
+    channel(name) {
       const handlers = [];
       const channel = {
+        name,
         on(_type, _filter, callback) {
           if (typeof callback === 'function') handlers.push(callback);
           return channel;
@@ -268,6 +290,7 @@ export function createClient() {
         // Explicit helper for future isolated Realtime tests; no automatic events in M2.
         __emit(payload) { for (const handler of handlers) handler(payload); }
       };
+      mockChannels.push(channel);
       return channel;
     },
     async removeChannel() {
