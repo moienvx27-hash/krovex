@@ -48,7 +48,7 @@ jobs:
               await page.goto('http://127.0.0.1:4173/pages/'+file,{waitUntil:'networkidle'});
               await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
               const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
-              results.push({file,passes:result.passes.length,incomplete:result.incomplete.length,violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+              results.push({file,passes:result.passes.length,incomplete:result.incomplete.length,incompleteDetails:result.incomplete.map(v=>({id:v.id,impact:v.impact,description:v.description,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,any:n.any.map(a=>a.message),all:n.all.map(a=>a.message),none:n.none.map(a=>a.message)}))})),violations:result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
               await page.close();
             }
             await browser.close();
