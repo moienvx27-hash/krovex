@@ -17,3 +17,12 @@
 - موارد `label-content-name-mismatch` تا اجرای آزمون واقعی با ابزار کمکی، «تأیید نهایی» محسوب نمی‌شوند.
 - برای بستن این مانع، اجرای دستی با حداقل یک Screen Reader روی مرورگر/دستگاه هدف و ثبت نام کنترل، ترتیب فوکوس، وضعیت disabled و خروجی گفتاری لازم است.
 - نتیجه: **محدودیت ثبت شد؛ آزمون Screen Reader انجام‌نشده و تأیید نشده است.**
+
+
+## به‌روزرسانی ممیزی aec092b — 2026-12-18
+
+- Workflow [50384331597](https://github.com/moienvx27-hash/krovex/actions/runs/50384331597) روی SHA `aec092b617e74898bcd3358c47f164c96fcd0961` موفق شد؛ axe صفر تخلف قطعی در 28 صفحه و Lighthouse برابر 100/100 در 28 صفحه گزارش کرد.
+- axe همچنان color-contrast را در 18 صفحه و label-content-name-mismatch را در 9 صفحه incomplete نگه داشت.
+- روش background-only اجرا شد و 302 رکورد ساخت: 81 FAIL_SAMPLED، 204 PASS_SAMPLED و 17 NAME_REVIEW. این دسته‌بندی‌ها غربالگری‌اند و بدون بررسی موردی pass/fail قطعی WCAG نیستند.
+- آزمون عملی TalkBack، NVDA، JAWS، VoiceOver و Voice Control هنوز انجام نشده است. تصمیم مدیر پروژه برای اجرای smoke test TalkBack یا ثبت رسمی تعویق آن همچنان لازم است.
+- نتیجه: موفقیت ابزارهای خودکار ثبت شد؛ تأیید کامل دسترس‌پذیری صادر نمی‌شود.
