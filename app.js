@@ -35,7 +35,7 @@ function setAuthMode(mode){
  signupMode=mode==='signup'; recoveryMode=mode==='recovery'; resetRequestMode=mode==='reset';
  $('fullName').classList.toggle('hidden',!signupMode); $('username').classList.toggle('hidden',!signupMode);
  $('confirmPassword').classList.toggle('hidden',!(signupMode||recoveryMode)); $('password').classList.toggle('hidden',resetRequestMode);
- $('fullName').required=signupMode; $('username').required=signupMode; $('password').required=!resetRequestMode; $('confirmPassword').required=signupMode||recoveryMode;
+ $('email').required=!recoveryMode; $('fullName').required=signupMode; $('username').required=signupMode; $('password').required=!resetRequestMode; $('confirmPassword').required=signupMode||recoveryMode;
  $('password').value=''; $('confirmPassword').value='';
  $('password').setAttribute('autocomplete',signupMode||recoveryMode?'new-password':'current-password');
  $('password').placeholder=recoveryMode?'رمز عبور جدید (حداقل ۱۰ نویسه)':'رمز عبور (حداقل ۱۰ نویسه)';
