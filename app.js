@@ -219,7 +219,7 @@ async function loadMessages(){
   if(conversationSwitchToken!==switchTokenAtStart)return;
   if(active?.id!==conversationId)return;
   if(error){
-    if(!activeMessages.length)$('feed').innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
+    if(!activeMessages.length)$('feed').innerHTML='<div class="empty">خطا در بارگذاری پیام‌ها. لطفاً دوباره تلاش کن.</div>';
     else console.error('Message refresh failed; retaining Realtime messages:',error);
     return;
   }
