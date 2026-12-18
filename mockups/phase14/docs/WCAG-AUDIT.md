@@ -217,3 +217,29 @@ axe-core و Lighthouse در سه اجرای مجدد و اجرای نهایی و
 
 ### محدودیت آزمون‌ها
 صفر violation axe و Lighthouse 100/100 تنها نتیجه ابزارهای خودکار همین Mockup هستند. آزمون واقعی صفحه‌کلید، Screen Reader، zoom، forced-colors و reduced-motion هنوز انجام نشده است. تأیید نهایی WCAG صادر نمی‌شود.
+
+
+## اجرای ششم — Commit 321a3bc — 2026-12-18 (UTC)
+
+### شواهد قطعی
+- Accessibility workflow [50376342532](https://github.com/moienvx27-hash/krovex/actions/runs/50376342532)، conclusion: success.
+- Artifact [17262466976](https://github.com/moienvx27-hash/krovex/actions/runs/50376342532/artifacts/17262466976).
+- SHA دقیق ممیزی: `321a3bcc5f98fb8d5b5fb08ff004ccc0e0d97cbb`.
+- axe-core 4.14.1 روی 23 صفحه: مجموع violationهای قطعی 0.
+- Lighthouse 13.9.0: Accessibility score برابر 1.00 (100/100) در هر 23 صفحه.
+- گزارش axe در این اجرا 19 رخداد page-rule از نوع incomplete ثبت کرده است: `color-contrast` در 13 صفحه و `label-content-name-mismatch` در 6 صفحه. این عدد با 18 مورد گزارش‌شده در اجرای پیشین یکسان نیست؛ مبنا باید همین artifact و SHA باشد. تعداد ruleهای یکتا همچنان 2 است.
+- Workflow موفق فقط اجرای ابزارها را تأیید می‌کند؛ incompleteها به‌خودی‌خود تخلف قطعی نیستند و با امتیاز Lighthouse بسته نمی‌شوند.
+
+### دسته‌بندی incompleteهای این اجرا
+- `color-contrast`: 13 صفحه — 01، 02، 03، 04، 05، 06، 09، 10، 11، 12، 14، 22 و 23.
+- `label-content-name-mismatch`: 6 صفحه — 01، 02، 03، 04، 05 و 06.
+- جزئیات selector و دلیل incomplete در `axe-results.json` و `axe-summary.md` داخل Artifact ثبت شده است.
+
+### گزینه ب — وضعیت جایگزین
+- این اجرا به‌تنهایی شامل نمونه‌برداری پیکسلی هدفمند و محاسبه نسبت کنتراست برای تمام targetهای incomplete نیست.
+- بنابراین گزینه ب هنوز تکمیل نشده و هیچ‌یک از incompleteها صرفاً با اتکا به این اجرا «حل‌شده» اعلام نمی‌شوند.
+- CCA اجرا نشده است؛ روش جایگزین باید صریحاً به‌عنوان Playwright + pixel sampling + WCAG ratio calculations ثبت شود، نه CCA.
+- آزمون صفحه‌کلید، Screen Reader، zoom و forced-colors نیز هنوز جداگانه باقی است.
+
+### نتیجه
+**ممیزی خودکار این SHA: صفر تخلف قطعی و 23/23 امتیاز Lighthouse دسترس‌پذیری 100/100.** اما 19 رخداد page-rule incomplete باز هستند و گزینه ب هنوز اجرا نشده؛ در نتیجه این نتیجه معادل تأیید کامل WCAG یا تأیید مرحله 14 نیست.
