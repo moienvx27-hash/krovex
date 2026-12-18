@@ -1,6 +1,6 @@
 # M4 — Idempotent text sending and REST/Realtime convergence
 
-Status: In progress — first text-send idempotency slice implemented; further review and coverage remain.
+Status: Approved — M4 text-message idempotency slice. Approval is limited to the documented scope and does not certify production E2E.
 Parent: KROVEX Phase 1, PR #9. Keep PR #9 Draft and Unmerged.
 
 ## Verified production schema facts (read-only Supabase inspection, 2026-12-18)
@@ -62,7 +62,7 @@ Verified CI on SHA `3c50758b5234f25c5331402eef3d21b7e1ab6899`:
 ## Remaining M4 work
 
 - T23 now directly tests a `23505` where the same sender and client ID exist in a different conversation; the exact three-field lookup returns no row and the helper preserves the unique-violation error.
-- Decide whether pending retry IDs should survive a full page reload. Current retention is in-memory for the active page session only; a reload starts a new pending-key map.
+- Pending retry IDs remain in-memory for the active page session. This is accepted for the current M4 scope because the composer draft itself is not persisted across reload; a reload discards the unsent draft, so there is no supported post-reload retry of that draft to recover. If draft persistence is introduced later, the idempotency key must be persisted atomically with that draft before enabling post-reload retry.
 - Add a real Supabase integration verification path when a separate test account and safe test environment are available. Mock CI is not production E2E.
 - Review file/media retry separately; this M4 slice covers text messages only.
 
@@ -75,4 +75,14 @@ Verified CI on SHA `3c50758b5234f25c5331402eef3d21b7e1ab6899`:
 - T23 exercises this exact case: same sender and client ID, different stored conversation, `23505`, no exact tuple match, and `replayed:false` with the error preserved. It is not a missing-recovery defect.
 - Do not broaden recovery to sender/client ID alone. Doing so could return a message belonging to another conversation and incorrectly claim the current send succeeded.
 
-M4 is not yet complete. The clarification resolves the index-A review question only; reload persistence, real Supabase integration verification, file/media retry scope, and final independent review remain open. Keep PR #9 Draft and Unmerged.
+## Manager approval and scope boundary — 2026-12-18
+
+M4 is approved for the text-message idempotency and Mock-based REST/Realtime convergence scope after review of the implementation, T23, the complete document, and four successful GitHub workflows on one final head SHA.
+
+Accepted limitations and boundaries:
+
+- Pending IDs are page-memory only. This is acceptable while composer drafts are not persisted; a reload loses the unsent draft too. If draft persistence is added, persist its idempotency key together with the draft before supporting retry after reload.
+- File/media sending is explicitly outside M4 and must receive its own idempotency and cleanup design in the file/media stage.
+- Browser Mock tests are not real Supabase E2E. Real JWT, two-account, production Realtime and network verification remain release-validation work (planned for the comprehensive validation stage); this approval must not be described as production E2E certification.
+
+This approval authorizes progression to M5 implementation, but does not authorize merging PR #9. Keep PR #9 Draft and Unmerged until the project manager explicitly approves merge.
