@@ -129,7 +129,7 @@ export default function App() {
       const id = await createDirectConversation(profile.id);
       setActiveConversation({ id, title: profile.full_name || profile.username || 'گفتگوی خصوصی' });
       setTab('chats');
-      const rows = await listMyConversations(session!.user.id);
+      const rows = await listMyConversations();
       setConversations(rows);
       setFoundUser(null);
       setSearchUsername('');
