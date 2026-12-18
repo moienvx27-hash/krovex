@@ -153,3 +153,17 @@ axe-core و Lighthouse در سه اجرای مجدد و اجرای نهایی و
 - CCA به‌عنوان جایگزین WebAIM قابل قبول است، اما فقط پس از اجرای واقعی ابزار، ثبت نسخه/تاریخ و نگهداری اسکرین‌شات خروجی.
 - آزمون صفحه‌کلید واقعی، Screen Reader، بزرگ‌نمایی 200٪، forced-colors و reduced-motion همچنان انجام نشده‌اند.
 - تا اصلاح دو مورد `scrollable-region-focusable` و بررسی انسانی موارد incomplete، تأیید نهایی WCAG صادر نمی‌شود.
+
+
+## اجرای چهارم پس از اصلاح فوکوس چیپ‌ها — 2026-12-18 (UTC)
+
+- اجرای Screenshot: [50371806345](https://github.com/moienvx27-hash/krovex/actions/runs/50371806345)، Artifact [17259986845](https://github.com/moienvx27-hash/krovex/actions/runs/50371806345/artifacts/17259986845).
+- اجرای axe/Lighthouse: [50371806393](https://github.com/moienvx27-hash/krovex/actions/runs/50371806393)، Artifact [17261045751](https://github.com/moienvx27-hash/krovex/actions/runs/50371806393/artifacts/17261045751).
+- هر دو اجرا دقیقاً روی SHA 237c4dadb8e7cc1b4574fb5b8690aa4db1cba052 انجام شدند؛ هر دو workflow با conclusion=success پایان یافتند.
+- axe-core 4.14.1: 23 صفحه، **0 violation قطعی**. دو مورد قبلی scrollable-region-focusable در صفحات 01 و 02 دیگر در فهرست violations نیستند.
+- موارد incomplete: **18 مورد صفحه‌ای**؛ شناسه‌های یکتا color-contrast در 12 صفحه و label-content-name-mismatch در 6 صفحه. این‌ها تخلف تأییدشده نیستند، اما بررسی انسانی لازم دارند.
+- Lighthouse 13.9.0: امتیاز Accessibility برابر **1.00 در تمام 23 صفحه**.
+- گزارش axe-summary تعداد incompleteها و صفحه‌های مربوط را نشان می‌دهد. فایل JSON ساختاریافته، شناسه و target موارد incomplete را نیز نگه می‌دارد؛ جزئیات هدف‌ها شامل عناصر آواتار/نشان کوتاه، سطوح گرادیانی و دکمه‌های دارای متن است که axe نتوانسته کنتراست یا تطبیق نام را به‌طور قطعی محاسبه کند.
+
+### نتیجه
+رفع دو تخلف قطعی قبلی در اجرای جدید تأیید شد. با این حال، 18 incomplete همچنان باز هستند و CCA هنوز اجرا نشده است. موفقیت workflow به معنی تأیید کامل WCAG نیست.
