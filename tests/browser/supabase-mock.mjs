@@ -1,32 +1,147 @@
-// Browser-only test double. This file is served in place of the Supabase CDN module.
-// It never contacts Supabase and must not be used by production builds.
+// Browser-only Supabase test double. Never used by production builds.
+// Seed this module before navigation with:
+//   window.__KROVEX_MOCK_SEED__ = { currentUser, profiles, conversations, conversation_members, messages }
+// This is an in-memory SDK substitute, not a PostgREST/Realtime emulator.
+
+const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
+const seed = typeof globalThis.__KROVEX_MOCK_SEED__ === 'object'
+  ? globalThis.__KROVEX_MOCK_SEED__
+  : {};
+
+export const mockState = {
+  currentUser: clone(seed.currentUser || null),
+  profiles: clone(seed.profiles || []),
+  conversations: clone(seed.conversations || []),
+  conversation_members: clone(seed.conversation_members || []),
+  messages: clone(seed.messages || [])
+};
+
+globalThis.__KROVEX_MOCK_STATE__ = mockState;
+
 let authListener = null;
 let currentSession = null;
 
-function queryResult(table) {
-  const result = table === 'profiles'
-    ? { username: 'browser_tester', full_name: 'Browser Tester' }
-    : [];
-  return Promise.resolve({ data: result, error: null });
+function projectRows(rows, fields) {
+  if (!fields || fields.trim() === '*') return rows.map(row => ({ ...row }));
+  const columns = fields.split(',').map(field => field.trim()).filter(Boolean);
+  return rows.map(row => Object.fromEntries(columns.filter(column => Object.hasOwn(row, column)).map(column => [column, row[column]])));
 }
 
-function queryBuilder(table) {
-  const builder = {
-    select() { return builder; },
-    eq() { return builder; },
-    neq() { return builder; },
-    in() { return builder; },
-    is() { return builder; },
-    order() { return builder; },
-    limit() { return builder; },
-    insert() { return builder; },
-    update() { return builder; },
-    delete() { return builder; },
-    maybeSingle() { return queryResult(table); },
-    single() { return queryResult(table); },
-    then(resolve, reject) { return queryResult(table).then(resolve, reject); }
-  };
-  return builder;
+class QueryBuilder {
+  constructor(table) {
+    this.table = table;
+    this.operation = 'select';
+    this.filters = [];
+    this.ordering = [];
+    this.limitCount = null;
+    this.selectedFields = '*';
+  }
+
+  select(fields = '*') {
+    this.selectedFields = fields;
+    return this;
+  }
+
+  eq(column, value) {
+    this.filters.push(row => row[column] === value);
+    return this;
+  }
+
+  neq(column, value) {
+    this.filters.push(row => row[column] !== value);
+    return this;
+  }
+
+  in(column, values) {
+    this.filters.push(row => Array.isArray(values) && values.includes(row[column]));
+    return this;
+  }
+
+  is(column, value) {
+    this.filters.push(row => value === null ? row[column] == null : row[column] === value);
+    return this;
+  }
+
+  order(column, options = {}) {
+    this.ordering.push({ column, ascending: options.ascending !== false, nullsFirst: options.nullsFirst });
+    return this;
+  }
+
+  limit(count) {
+    if (!Number.isInteger(count) || count < 0) throw new TypeError('Mock query limit must be a non-negative integer.');
+    this.limitCount = count;
+    return this;
+  }
+
+  insert(values) {
+    this.operation = 'insert';
+    this.insertValues = Array.isArray(values) ? values : [values];
+    return this;
+  }
+
+  update(values) {
+    this.operation = 'update';
+    this.updateValues = values;
+    return this;
+  }
+
+  delete() {
+    this.operation = 'delete';
+    return this;
+  }
+
+  async execute(singleMode = null) {
+    if (this.operation !== 'select') {
+      return { data: null, error: { message: 'Mutation operations are not enabled in the M2 browser mock.' } };
+    }
+
+    let rows = Array.isArray(mockState[this.table]) ? [...mockState[this.table]] : [];
+    for (const filter of this.filters) rows = rows.filter(filter);
+
+    if (this.ordering.length) {
+      rows.sort((a, b) => {
+        for (const rule of this.ordering) {
+          const av = a[rule.column];
+          const bv = b[rule.column];
+          if (av == null || bv == null) {
+            if (av == null && bv == null) continue;
+            const nullsFirst = rule.nullsFirst ?? !rule.ascending;
+            return (av == null ? -1 : 1) * (nullsFirst ? 1 : -1);
+          }
+          if (av === bv) continue;
+          const comparison = av < bv ? -1 : 1;
+          return comparison * (rule.ascending ? 1 : -1);
+        }
+        return 0;
+      });
+    }
+
+    if (this.limitCount !== null) rows = rows.slice(0, this.limitCount);
+    const projected = projectRows(rows, this.selectedFields);
+
+    if (singleMode === 'maybeSingle') {
+      return { data: projected[0] || null, error: null };
+    }
+    if (singleMode === 'single') {
+      if (projected.length !== 1) {
+        return { data: null, error: { message: 'Expected exactly one row in M2 mock.' } };
+      }
+      return { data: projected[0], error: null };
+    }
+    return { data: projected, error: null };
+  }
+
+  maybeSingle() {
+    return this.execute('maybeSingle');
+  }
+
+  single() {
+    return this.execute('single');
+  }
+
+  then(resolve, reject) {
+    return this.execute().then(resolve, reject);
+  }
 }
 
 export function createClient() {
@@ -37,18 +152,24 @@ export function createClient() {
       },
       onAuthStateChange(callback) {
         authListener = callback;
-        return { data: { subscription: { unsubscribe() {} } } };
+        return { data: { subscription: { unsubscribe() { if (authListener === callback) authListener = null; } } } };
       },
       async signInWithPassword({ email }) {
+        const user = mockState.currentUser || { id: 'mock-user-1', email };
         currentSession = {
           access_token: 'mock-access-token',
-          user: { id: 'mock-user-1', email }
+          refresh_token: 'mock-refresh-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user: { ...user, email: user.email || email }
         };
         authListener?.('SIGNED_IN', currentSession);
         return { data: { session: currentSession, user: currentSession.user }, error: null };
       },
       async signUp({ email }) {
-        return { data: { session: null, user: { id: 'mock-user-1', email } }, error: null };
+        const user = { id: mockState.currentUser?.id || 'mock-user-1', email };
+        return { data: { session: null, user }, error: null };
       },
       async signOut() {
         currentSession = null;
@@ -56,19 +177,29 @@ export function createClient() {
         return { error: null };
       }
     },
-    from(table) { return queryBuilder(table); },
+    from(table) {
+      return new QueryBuilder(table);
+    },
     channel() {
+      const handlers = [];
       const channel = {
-        on() { return channel; },
+        on(_type, _filter, callback) {
+          if (typeof callback === 'function') handlers.push(callback);
+          return channel;
+        },
         subscribe(callback) {
           callback?.('SUBSCRIBED');
           return channel;
         },
         async track() {},
-        presenceState() { return {}; }
+        presenceState() { return {}; },
+        // Explicit helper for future isolated Realtime tests; no automatic events in M2.
+        __emit(payload) { for (const handler of handlers) handler(payload); }
       };
       return channel;
     },
-    async removeChannel() { return 'ok'; }
+    async removeChannel() {
+      return 'ok';
+    }
   };
 }
