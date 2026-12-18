@@ -17,9 +17,9 @@ Last checked: 2026-12-18
 - Private storage bucket and member-scoped storage policies.
 - Private conversation Broadcast/Presence RLS policies and database triggers.
 - Two malformed RLS policy predicates were repaired.
-- All 17 public tables currently have RLS enabled.
+- At the last database audit, 24 public tables were present and all 24 had RLS enabled; rerun the audit after every schema change.
 - Supabase Advisor returned no warning-or-higher issues after the latest database changes.
-- GitHub Actions TypeScript check passed on the current development branch.
+- GitHub Actions TypeScript check passed for the social API commit; the branch-reconciliation changes require a fresh CI run.
 
 ## Not yet production-ready
 - Email provider and redirect/confirmation settings still need to be configured and tested in Supabase Auth.

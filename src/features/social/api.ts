@@ -5,6 +5,13 @@ function db() {
   return supabase;
 }
 
+async function authenticatedUserId(): Promise<string> {
+  const { data, error } = await db().auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error('AUTH_REQUIRED');
+  return data.user.id;
+}
+
 export type KrovexPost = {
   id: string; author_id: string; body: string; media_path: string | null;
   media_type: 'image' | 'video' | 'audio' | null; visibility: 'public' | 'followers' | 'private';
@@ -25,14 +32,15 @@ export type LiveStream = {
 };
 
 export async function publishPost(input: {
-  authorId: string; body: string; mediaPath?: string; mediaType?: KrovexPost['media_type'];
+  body: string; mediaPath?: string; mediaType?: KrovexPost['media_type'];
   visibility?: KrovexPost['visibility'];
 }): Promise<KrovexPost> {
+  const authorId = await authenticatedUserId();
   const body = input.body.trim();
   if (!body && !input.mediaPath) throw new Error('پست باید متن یا رسانه داشته باشد.');
   if (body.length > 10000) throw new Error('متن پست بیش از حد طولانی است.');
   const { data, error } = await db().from('posts').insert({
-    author_id: input.authorId, body, media_path: input.mediaPath ?? null,
+    author_id: authorId, body, media_path: input.mediaPath ?? null,
     media_type: input.mediaType ?? null, visibility: input.visibility ?? 'public',
   }).select('id,author_id,body,media_path,media_type,visibility,created_at,comments_enabled').single();
   if (error) throw error;
@@ -49,14 +57,15 @@ export async function getPublicFeed(limit = 30): Promise<KrovexPost[]> {
 }
 
 export async function publishStatus(input: {
-  authorId: string; body: string; mediaPath?: string; mediaType?: KrovexStatus['media_type'];
+  body: string; mediaPath?: string; mediaType?: KrovexStatus['media_type'];
   audience?: KrovexStatus['audience'];
 }): Promise<KrovexStatus> {
+  const authorId = await authenticatedUserId();
   const body = input.body.trim();
   if (!body && !input.mediaPath) throw new Error('وضعیت باید متن یا رسانه داشته باشد.');
   if (body.length > 5000) throw new Error('متن وضعیت بیش از حد طولانی است.');
   const { data, error } = await db().from('user_statuses').insert({
-    author_id: input.authorId, body, media_path: input.mediaPath ?? null,
+    author_id: authorId, body, media_path: input.mediaPath ?? null,
     media_type: input.mediaType ?? null, audience: input.audience ?? 'public',
   }).select('id,author_id,body,media_path,media_type,audience,created_at,expires_at').single();
   if (error) throw error;
@@ -73,12 +82,13 @@ export async function getActiveStatuses(limit = 100): Promise<KrovexStatus[]> {
 }
 
 export async function createLiveStream(input: {
-  hostId: string; title: string; description?: string; scheduledAt?: string;
+  title: string; description?: string; scheduledAt?: string;
 }): Promise<LiveStream> {
+  const hostId = await authenticatedUserId();
   const title = input.title.trim();
   if (title.length < 1 || title.length > 160) throw new Error('عنوان پخش زنده معتبر نیست.');
   const { data, error } = await db().from('live_streams').insert({
-    host_id: input.hostId, title, description: (input.description ?? '').slice(0, 3000),
+    host_id: hostId, title, description: (input.description ?? '').slice(0, 3000),
     scheduled_at: input.scheduledAt ?? null,
   }).select('id,host_id,title,description,state,visibility,scheduled_at,started_at,ended_at,viewer_count').single();
   if (error) throw error;

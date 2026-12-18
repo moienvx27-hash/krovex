@@ -7,6 +7,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/lib/supabase';
 import ChatScreen from './src/features/chat/ChatScreen';
 import SettingsScreen from './src/features/settings/SettingsScreen';
+import SocialHubScreen from './src/features/social/SocialHubScreen';
 import {
   createDirectConversation, findUserByUsername, listMyConversations,
   type ConversationSummary, type PublicProfile,
@@ -56,7 +57,7 @@ export default function App() {
     if (!session) return;
     let active = true;
     setBusy(true);
-    listMyConversations(session.user.id)
+    listMyConversations()
       .then(rows => { if (active) setConversations(rows); })
       .catch(error => { if (active) setNotice(error instanceof Error ? error.message : 'بارگذاری گفتگوها ناموفق بود.'); })
       .finally(() => { if (active) setBusy(false); });
@@ -129,7 +130,7 @@ export default function App() {
       const id = await createDirectConversation(profile.id);
       setActiveConversation({ id, title: profile.full_name || profile.username || 'گفتگوی خصوصی' });
       setTab('chats');
-      const rows = await listMyConversations(session!.user.id);
+      const rows = await listMyConversations();
       setConversations(rows);
       setFoundUser(null);
       setSearchUsername('');
@@ -249,7 +250,7 @@ export default function App() {
       </>}
 
       {tab === 'calls' && <View style={styles.empty}><Text style={styles.emptyTitle}>تماس‌ها</Text><Text style={styles.emptyText}>زیرساخت تماس صوتی و تصویری هنوز پیاده‌سازی نشده است.</Text></View>}
-      {tab === 'stories' && <View style={styles.empty}><Text style={styles.emptyTitle}>استوری‌ها</Text><Text style={styles.emptyText}>بخش استوری در مرحله توسعه است.</Text></View>}
+      {tab === 'stories' && <SocialHubScreen />}
 
       <View style={styles.aiCard}>
         <Text style={styles.aiTitle}>KROVEX AI</Text>
