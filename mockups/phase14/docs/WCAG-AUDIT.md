@@ -243,3 +243,23 @@ axe-core و Lighthouse در سه اجرای مجدد و اجرای نهایی و
 
 ### نتیجه
 **ممیزی خودکار این SHA: صفر تخلف قطعی و 23/23 امتیاز Lighthouse دسترس‌پذیری 100/100.** اما 19 رخداد page-rule incomplete باز هستند و گزینه ب هنوز اجرا نشده؛ در نتیجه این نتیجه معادل تأیید کامل WCAG یا تأیید مرحله 14 نیست.
+
+
+## بازبینی مستقل پس از Commit 12c5f19 — 2026-12-18
+
+### شواهد اجرای axe/Lighthouse
+- Workflow: [50377080392](https://github.com/moienvx27-hash/krovex/actions/runs/50377080392).
+- Artifact: [17263150804 — گزارش axe و Lighthouse](https://github.com/moienvx27-hash/krovex/actions/runs/50377080392/artifacts/17263150804).
+- SHA مبنای اجرا: `12c5f1944e433567e249e64f0e129ba4689c4d3d`.
+- axe-core 4.14.1: تعداد 23 صفحه، صفر تخلف قطعی؛ 19 رخداد page-rule از نوع incomplete شامل color-contrast در 13 صفحه و label-content-name-mismatch در 6 صفحه.
+- Lighthouse 13.9.0: فایل JSON برای هر 23 صفحه در Artifact موجود است و امتیاز Accessibility هر 23 صفحه 1.00 (100/100) است.
+- وضعیت نهایی job در GitHub: `cancelled`؛ مرحله Lighthouse در رابط job با نتیجه cancelled نمایش داده شده، هرچند گزارش‌های 23 صفحه‌ای در Artifact موجودند. بنابراین این اجرا را «Workflow کاملاً موفق» نمی‌نامیم؛ نتایج فایل‌های موجود قابل استنادند، ولی اجرای job کامل/موفق نیست.
+
+### تعیین تکلیف incompleteها
+- 19 مورد هنوز بسته نشده‌اند؛ incomplete به معنی تخلف قطعی نیست.
+- جزئیات هدف‌های DOM و پیام axe در `axe-results.json` داخل Artifact ثبت شده است.
+- CCA یا WebAIM اجرا نشده است.
+- در Commit `54983e8` مرحله جدید Playwright + pixel sampling + محاسبه نسبت WCAG برای nodeهای incomplete به Workflow افزوده شد؛ این مرحله هنوز Artifact اجرایی تازه ندارد و تا اجرای موفق، گزینه «ب» باز می‌ماند.
+
+### نتیجه
+**ممیزی قطعی axe: صفر تخلف. Lighthouse: 23/23 امتیاز 100. اما 19 رخداد incomplete باز است و job به وضعیت cancelled ختم شده؛ تأیید کامل WCAG صادر نمی‌شود.**
