@@ -1,0 +1,30 @@
+name: KROVEX Web Build
+
+on:
+  push:
+    branches: [feature/krovex-web-release-prep]
+  pull_request:
+    branches: [main, feature/web-messenger-experience]
+
+permissions:
+  contents: read
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Export web bundle
+        run: npm run web:export
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Confirm export output
+        run: test -s dist/index.html
