@@ -14,7 +14,9 @@ const seed = {
     { conversation_id: 'conv-1', user_id: 'user-1', role: 'member' },
     { conversation_id: 'conv-2', user_id: 'user-1', role: 'member' }
   ],
-  messages: []
+  messages: [
+    { id: 'mock-message-1', conversation_id: 'conv-2', sender_id: 'user-1', body: 'پیام قبلی', created_at: '2026-01-01T09:00:00.000Z', kind: 'text', metadata: null, deleted_at: null }
+  ]
 };
 
 test('M3 — sends a message, clears the composer, and reloads it from mock state', async ({ page }) => {
@@ -51,7 +53,10 @@ test('M3 — sends a message, clears the composer, and reloads it from mock stat
   await expect(page.locator('#messageInput')).toHaveValue('');
 
   const sentId = await sentBubble.first().getAttribute('data-message-id');
-  expect(sentId).toMatch(/^mock-message-\d+$/);
+  expect(sentId).toBe('mock-message-2');
+  const storedMessages = await page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages);
+  expect(storedMessages).toHaveLength(2);
+  expect(new Set(storedMessages.map(row => row.id)).size).toBe(2);
 
   // Switching away and back forces a fresh loadMessages() query from mockState.
   await page.locator('#drawerToggle').click();
