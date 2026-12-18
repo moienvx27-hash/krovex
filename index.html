@@ -1,16 +1,34 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://esm.sh https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://idptmiyntxcleikqtswp.supabase.co wss://idptmiyntxcleikqtswp.supabase.co; img-src 'self' data: blob: https://idptmiyntxcleikqtswp.supabase.co; media-src 'self' blob: https://idptmiyntxcleikqtswp.supabase.co; font-src 'self' data:; upgrade-insecure-requests">
-<meta name="theme-color" content="#07130f"><title>KROVEX | پیام‌رسان</title>
-<link rel="stylesheet" href="./styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="theme-color" content="#12121f">
+<meta name="robots" content="noindex,nofollow">
+<title>KROVEX | در حال تعمیرات</title>
+<style>
+:root{color-scheme:dark;--bg:#12121f;--surface:#1e1e32;--text:#f3f4f6;--muted:#b4b8c5;--purple:#6c5ce7;--teal:#00cec9;--gold:#fdcb6e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 15%,rgba(108,92,231,.18),transparent 42%),radial-gradient(ellipse at 85% 85%,rgba(0,206,201,.12),transparent 40%),var(--bg);color:var(--text);font-family:Vazirmatn, Tahoma,system-ui,sans-serif}
+main{width:min(100%,560px);padding:clamp(28px,6vw,52px);text-align:center;background:rgba(30,30,50,.94);border:1px solid rgba(167,155,255,.2);border-radius:28px;box-shadow:0 24px 80px rgba(0,0,0,.32)}
+.logo{width:76px;height:76px;margin:0 auto 22px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(135deg,var(--purple),var(--teal));font-size:42px;font-weight:900;color:#fff}
+h1{margin:0 0 12px;font-size:clamp(26px,6vw,36px);letter-spacing:.5px}
+.tag{display:inline-flex;align-items:center;gap:9px;margin:10px 0 22px;padding:8px 14px;border:1px solid rgba(253,203,110,.35);border-radius:999px;color:var(--gold);font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(253,203,110,.12)}
+p{margin:0;color:var(--muted);font-size:16px;line-height:2.1}
+.note{margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09);font-size:13px;color:#8f95aa}
+@media(prefers-reduced-motion:no-preference){.dot{animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{opacity:.45;box-shadow:0 0 0 8px rgba(253,203,110,.04)}}}
+</style>
 </head>
 <body>
-<div id="authView" class="authwrap"><section class="auth"><div class="mark">K</div><h1>KROVEX</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="email" autocomplete="email" placeholder="ایمیل" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit">ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
-<div id="appView" class="shell hidden"><aside id="chatDrawer" class="sidebar"><div class="brand"><div class="mark">K</div><div><strong>KROVEX</strong><small>CHAT • CONNECT • SHARE</small></div></div><div class="profile"><span id="myName">حساب کاربری</span><span id="onlineState">● آنلاین</span></div><div class="search"><input id="searchBox" placeholder="جست‌وجوی گفتگوها…"></div><div class="section">گفتگوهای من</div><div id="conversationList" class="list"><div class="empty">برای شروع، یک گفتگوی جدید بساز.</div></div><div class="newrow"><input id="usernameInput" placeholder="نام کاربری مخاطب"><button id="newChatBtn" class="btn primary" title="گفتگوی خصوصی">چت</button><button id="newGroupBtn" class="btn" title="ساخت گروه">گروه +</button><button id="newChannelBtn" class="btn" title="ساخت کانال">کانال +</button><button id="addMemberBtn" class="btn" title="افزودن عضو به گروه یا کانال">افزودن</button></div><div class="sidefoot"><button id="refreshBtn" class="btn">به‌روزرسانی</button><button id="logoutBtn" class="btn">خروج</button></div></aside><div id="drawerScrim" class="drawer-scrim hidden"></div>
-<main class="chat"><header class="chathead"><button id="drawerToggle" class="iconbtn" type="button" aria-label="باز کردن فهرست گفتگوها">☰</button><div class="avatar">K</div><div><b id="chatTitle">به KROVEX خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div></header><section id="feed" class="feed"><div class="welcome"><div class="mark">K</div><b>به KROVEX خوش آمدی</b><div>از فهرست کناری یک گفتگو انتخاب کن یا با نام کاربری مخاطب، گفتگوی تازه‌ای بساز.</div></div></section><form id="composer" class="composer"><input id="messageInput" maxlength="20000" placeholder="پیامت را بنویس…" autocomplete="off" disabled><input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,audio/mpeg,audio/mp4,audio/ogg,audio/webm,video/mp4,video/webm"><button id="fileBtn" type="button" class="btn filebtn" disabled>پیوست</button><button id="sendBtn" class="btn primary" disabled>ارسال</button></form><div class="hint">نسخهٔ آزمایشی وب • از ارسال اطلاعات حساس خودداری کن.</div></main></div>
-<script src="./boot.js" defer></script>
-<script type="module" src="./app.js"></script>
-</body></html>
+<main>
+<div class="logo" aria-hidden="true">K</div>
+<h1>KROVEX</h1>
+<div class="tag"><span class="dot" aria-hidden="true"></span> در حال تعمیرات و به‌روزرسانی</div>
+<p>نسخه آزمایشی KROVEX موقتاً از دسترس خارج شده است.</p>
+<p>در حال انجام بهبودهای فنی و آماده‌سازی نسخه بعدی هستیم. لطفاً بعداً دوباره مراجعه کنید.</p>
+<div class="note">از شکیبایی شما سپاسگزاریم.</div>
+</main>
+</body>
+</html>
