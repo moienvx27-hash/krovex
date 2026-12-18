@@ -63,10 +63,27 @@
 - Lighthouse نسخه 13.9.0: 23 صفحه، همگی امتیاز Accessibility برابر 1.00.
 - این اجرا تغییرات ARIA برای غیرفعال‌سازی واکنش‌ها را پوشش می‌دهد؛ پیش از آخرین اصلاحات چیدمان صفحات فهرست گفتگو و نمای دسکتاپ دو ستونه بوده است.
 
-## اجرای نهایی پس از آخرین اصلاحات چیدمان
+## اجرای نهایی پس از آخرین اصلاحات چیدمان — تکمیل‌شده
 
-- اجرای جدید GitHub Actions: [50364731468](https://github.com/moienvx27-hash/krovex/actions/runs/50364731468)؛ در حال اجراست تا آخرین تغییرات چیدمان را نیز پوشش دهد.
-- تا دریافت و بررسی Artifact این اجرا، نتیجه آن به‌عنوان نتیجه نهایی ثبت نمی‌شود.
+مدرک خام: اجرای GitHub Actions [50364731468](https://github.com/moienvx27-hash/krovex/actions/runs/50364731468)، Artifact گزارش [phase14-accessibility-audit](https://github.com/moienvx27-hash/krovex/actions/runs/50364731468/artifacts/17256737276). اجرای نهایی روی commit مربوط به آخرین اصلاحات چیدمان یعنی `484d346f1be4718932e1d9f4bef01779a819d71a` انجام شده است.
+
+- axe-core نسخه 4.14.1: 23 صفحه، **0 violation**.
+- Lighthouse نسخه 13.9.0: امتیاز Accessibility برابر **1.00 در هر 23 صفحه**.
+- مجموع شمارنده‌های incomplete: **16 مورد صفحه‌ای** در 10 صفحه؛ این‌ها موارد نیازمند بررسی انسانی‌اند، نه 16 تخلف قطعی.
+- توزیع شمارنده incomplete:
+  - `01-conversations-mobile-light.html`: 2
+  - `02-conversations-mobile-dark.html`: 2
+  - `03-chat-mobile-light.html`: 2
+  - `04-chat-mobile-dark.html`: 2
+  - `05-chat-desktop-light.html`: 2
+  - `06-chat-desktop-dark.html`: 2
+  - `09-profile-panel-desktop.html`: 1
+  - `10-group-info-drawer.html`: 1
+  - `14-state-empty.html`: 1
+  - `23-desktop-three-column-light.html`: 1
+- **محدودیت گزارش خام:** Workflow فعلی تعداد incomplete هر صفحه را ذخیره کرده، اما جزئیات شناسه/هدف هر مورد incomplete را در JSON خروجی نگه نداشته است. بنابراین نمی‌توان صادقانه 16 مورد را به‌عنوان 16 آزمون یکتا نام‌گذاری کرد. برای فهرست دقیق، Workflow باید در اجرای بعدی فیلدهای `result.incomplete` (rule id، impact، target و توضیح) را نیز ذخیره کند.
+
+این اجرای موفق، آزمون خودکار را برای آخرین چیدمان تأیید می‌کند؛ جایگزین بازبینی انسانی، WebAIM یا آزمون Screen Reader نیست.
 
 ## تفکیک شواهد
 
@@ -74,7 +91,7 @@
 نسبت 6.19:1 بالا فقط محاسبه برنامه‌ای بر اساس رنگ‌های ثبت‌شده است؛ جایگزین WebAIM Contrast Checker نیست.
 
 ### خروجی ابزار / مدرک نهایی
-axe-core و Lighthouse در اجرای اول واقعاً اجرا شده‌اند و نتیجه اولیه در بالا ثبت شده است. اجرای مجدد پس از اصلاح هنوز باید بررسی شود. گزارش WebAIM Contrast Checker هنوز اجرا و ضمیمه نشده است. هیچ‌یک از این شواهد به‌تنهایی مجوز اعلام انطباق کامل WCAG نیست.
+axe-core و Lighthouse در سه اجرای مجدد و اجرای نهایی واقعاً اجرا شده‌اند؛ آخرین نتیجه در بخش بالا ثبت شده است. گزارش WebAIM Contrast Checker هنوز اجرا و ضمیمه نشده است. هیچ‌یک از این شواهد به‌تنهایی مجوز اعلام انطباق کامل WCAG نیست.
 
 ## آزمون‌های دستی باقی‌مانده
 
