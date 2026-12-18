@@ -35,6 +35,7 @@ check("console.error('KROVEX auth operation failed" not in APP, "Raw authenticat
 check(not re.search(r"service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY", HTML + APP, re.I), "No server-side Supabase secret is present in public auth assets")
 check("user_metadata" not in APP and "raw_user_meta_data" not in APP, "User-editable metadata is not used as an authorization claim")
 
+check("$("email").required=!recoveryMode" in APP, "Recovery mode does not require the account email again")
 if failures:
     print(f"\nFAILED: {len(failures)} authentication check(s)")
     sys.exit(1)
