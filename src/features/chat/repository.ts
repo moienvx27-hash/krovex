@@ -46,6 +46,7 @@ export async function sendTextMessage(
   conversationId: string,
   body: string,
   replyToId?: string,
+  clientMessageId: string = Crypto.randomUUID(),
 ): Promise<Message> {
   const normalized = body.trim();
   if (!normalized || normalized.length > 20000) {
@@ -61,7 +62,7 @@ export async function sendTextMessage(
     .insert({
       conversation_id: conversationId,
       sender_id: authData.user.id,
-      client_message_id: Crypto.randomUUID(),
+      client_message_id: clientMessageId,
       kind: 'text',
       body: normalized,
       reply_to_id: replyToId ?? null,
