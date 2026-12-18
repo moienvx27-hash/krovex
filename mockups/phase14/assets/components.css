@@ -34,37 +34,37 @@
 .feed .pin:not([open]){min-height:0}
 .message::after{z-index:0}
 
-/* KROVEX v5: dark neon glass visual system */
-body{background:radial-gradient(ellipse at 12% 0%,rgba(108,92,231,.18),transparent 38%),radial-gradient(ellipse at 88% 18%,rgba(0,206,201,.10),transparent 32%),linear-gradient(135deg,#0D0B1F 0%,#15102B 52%,#0A1628 100%);background-attachment:fixed}
-.app,.sidebar,.chathead,.composer{background:rgba(20,19,38,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.app{border-color:rgba(255,255,255,.07);box-shadow:0 20px 60px rgba(0,0,0,.42)}
-.panel,.item,.pin,.bottomnav{border-color:rgba(255,255,255,.08)}
-.panel{background:rgba(255,255,255,.045);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,.32)}
+/* KROVEX v5: dark neon glass visual system — scoped to dark/auto themes */
+[data-theme=dark] body,[data-theme=auto] body{background:radial-gradient(ellipse at 12% 0%,rgba(108,92,231,.18),transparent 38%),radial-gradient(ellipse at 88% 18%,rgba(0,206,201,.10),transparent 32%),linear-gradient(135deg,#0D0B1F 0%,#15102B 52%,#0A1628 100%);background-attachment:fixed}
+[data-theme=dark] .app,[data-theme=dark] .sidebar,[data-theme=dark] .chathead,[data-theme=dark] .composer,[data-theme=auto] .app,[data-theme=auto] .sidebar,[data-theme=auto] .chathead,[data-theme=auto] .composer{background:rgba(20,19,38,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+[data-theme=dark] .app,[data-theme=auto] .app{border-color:rgba(255,255,255,.07);box-shadow:0 20px 60px rgba(0,0,0,.42)}
+[data-theme=dark] .panel,[data-theme=auto] .panel{background:rgba(255,255,255,.045);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,.32);border-color:rgba(255,255,255,.08)}
 .brand .mark,.fab,.composer .primary{background:linear-gradient(135deg,#6C5CE7 0%,#00CEC9 100%);box-shadow:0 8px 24px rgba(108,92,231,.28)}
 .avatar{border:2px solid transparent;background:linear-gradient(145deg,#00CEC9,#6C5CE7) padding-box,linear-gradient(135deg,#6C5CE7,#00CEC9) border-box;box-shadow:0 0 0 3px rgba(108,92,231,.10)}
 .message{border:1px solid rgba(255,255,255,.07);border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .message.self{background:linear-gradient(135deg,#6C5CE7,#8B5CF6);border-color:rgba(255,255,255,.13);border-radius:20px 20px 4px 20px}
 .message:not(.self){border-radius:20px 20px 20px 4px}
-.message::after{z-index:0;width:10px;height:10px;bottom:3px;box-shadow:1px 1px 0 rgba(255,255,255,.06)}
+.message::after{content:"";position:absolute;bottom:3px;width:10px;height:10px;background:inherit;transform:rotate(45deg);z-index:0;box-shadow:1px 1px 0 rgba(255,255,255,.06)}
 .message:not(.self)::after{left:-3px;right:auto}
 .message.self::after{right:-3px;left:auto}
-.feed .pin{display:block;position:relative;z-index:3;min-height:0;padding:10px 12px;background:rgba(108,92,231,.15);border:1px solid rgba(167,155,255,.18);border-inline-start:3px solid #FDCB6E;border-radius:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+[data-theme=dark] .feed .pin,[data-theme=auto] .feed .pin{display:block;position:relative;z-index:3;min-height:0;padding:10px 12px;background:rgba(108,92,231,.15);border:1px solid rgba(167,155,255,.18);border-inline-start:3px solid #FDCB6E;border-radius:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .feed .pin summary{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;list-style:none;color:var(--text-primary)}
 .feed .pin summary::-webkit-details-marker{display:none}
 .feed .pin summary span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .feed .pin summary span:first-child{color:#FDCB6E}
 .feed .pin p{margin:8px 0 0;padding-inline-start:24px;color:var(--text-secondary);font-size:12px}
 .feed .pin:not([open]) p{display:none}
-.composer{border-top:1px solid rgba(255,255,255,.07);padding:10px 12px;gap:8px}
-.composer input{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.06);border-radius:24px;min-height:48px}
+.composer{gap:8px;padding:10px 12px}
+[data-theme=dark] .composer input,[data-theme=auto] .composer input{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.06);border-radius:24px;min-height:48px}
 .composer button{width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;display:grid;place-items:center}
 .composer button.primary{background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:white}
-.bottomnav{background:rgba(20,20,35,.84);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 36px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.09)}
+[data-theme=dark] .bottomnav,[data-theme=auto] .bottomnav{background:rgba(20,20,35,.84);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 36px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.09)}
 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.045)}
-.chip.active{background:linear-gradient(135deg,#6C5CE7,#00CEC9);border-color:transparent}
-.item{border-bottom-color:rgba(255,255,255,.045)}
+.chip{flex:none}
+[data-theme=dark] .chip,[data-theme=auto] .chip{border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.045)}
+.chip.active{background:linear-gradient(135deg,#6C5CE7,#00CEC9);border-color:transparent;color:#fff}
+[data-theme=dark] .item,[data-theme=auto] .item{border-bottom-color:rgba(255,255,255,.045)}
 .badge{background:#00CEC9;color:#071316}
 .soon{display:inline-flex;align-items:center;gap:4px}
-@media(max-width:700px){.bottomnav{position:fixed;inset-inline:10px;bottom:10px;border-radius:999px;min-height:66px;padding:8px 10px}.chat{padding-bottom:76px}.composer{position:relative}.feed{padding-bottom:14px}}
+@media(max-width:700px){.bottomnav{position:fixed;inset-inline:10px;bottom:10px;border-radius:999px;min-height:66px;padding:8px 10px}.chat{padding-bottom:76px}.composer{position:relative}}
 @media(prefers-reduced-motion:no-preference){.fab,.composer .primary,.chip{transition:transform .18s ease,filter .18s ease}.fab:hover,.composer .primary:hover{filter:brightness(1.12);transform:translateY(-1px)}}
