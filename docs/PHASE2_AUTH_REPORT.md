@@ -1,0 +1,40 @@
+# KROVEX Phase 2 — Authentication Hardening Report
+
+Date: 2026-12-18
+Branch: `security/phase2-auth-hardening`
+Scope: browser-side authentication flow improvements and static checks. This report does not certify live email delivery, dashboard configuration, or real-browser end-to-end behavior.
+
+## Implemented on the isolated feature branch
+
+- Explicit Supabase Auth PKCE flow with URL callback detection, persisted sessions, and automatic token refresh.
+- Explicit same-app redirect for signup confirmation and password recovery.
+- Password recovery request with a generic success message to reduce account enumeration.
+- Recovery callback handling through the `PASSWORD_RECOVERY` event.
+- New-password confirmation and a 10-character client-side minimum before update.
+- Password update through Supabase Auth `updateUser`, followed by local-session sign-out.
+- Explicit local sign-out for the logout control.
+- Accessible recovery status announcement and a dedicated static audit workflow.
+
+## Security design notes
+
+- The browser still uses only the Supabase publishable key. No service-role key or secret is added.
+- User-editable user metadata is not used for authorization decisions.
+- No database tables, policies, triggers, functions, users, passwords, or migration history were changed.
+- No credentials were used in static tests.
+
+## Required hosted-project configuration / external verification
+
+1. Confirm `https://moienvx27-hash.github.io/krovex/` is present in Supabase Auth > URL Configuration > Redirect URLs. The connected tools do not expose this dashboard allowlist for verification.
+2. Keep email confirmation enabled.
+3. Set email OTP/link expiry to 3600 seconds (one hour) or less, after checking the impact on confirmation and recovery links.
+4. Keep the existing minimum password length at 10 or higher.
+5. Leaked Password Protection is currently reported disabled by Supabase security checks; this control is plan-gated and remains an open warning on the current plan.
+6. Session lifetime/inactivity/single-session controls are plan-gated on Supabase Pro and above; no unsupported setting was assumed or changed.
+7. Test actual signup confirmation, reset email delivery, callback, password update, old-password rejection, session refresh, and sign-out in a real browser before release.
+
+## Validation status
+
+- Static checks are added in `tests/phase2_auth_audit.py`.
+- Browser module syntax is checked by the dedicated GitHub Actions workflow.
+- Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified.
+- Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
