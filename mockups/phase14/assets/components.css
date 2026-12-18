@@ -107,3 +107,28 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
 @media(min-width:701px){body{padding:22px}.app{min-height:calc(100vh - 44px);border:1px solid var(--border-subtle);border-radius:24px;box-shadow:0 24px 80px rgba(10,12,30,.12)}.chat{min-height:calc(100vh - 44px)}.sidebar{border-inline-end:1px solid var(--border-subtle)}.feed{gap:17px}}
 @media(max-width:700px){body{background:var(--bg-canvas)}.app{width:100%;min-height:100dvh;border:0;border-radius:0}.chat{min-height:100dvh;padding-bottom:78px}.chathead{height:72px;padding:10px 16px}.feed{padding:16px 14px 20px;gap:13px}.message{max-width:84%;padding:11px 14px;font-size:13px;line-height:1.75}.feed .pin{padding:10px 11px}.composer{position:fixed;inset-inline:0;bottom:78px;z-index:18;min-height:64px;padding:8px 10px;gap:7px;border-top:1px solid var(--border-subtle)}.composer input{height:44px;min-height:44px}.composer button{width:36px;height:36px;flex-basis:36px}.bottomnav{bottom:8px!important;min-height:62px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* v7 accessibility and composer sizing corrections */
+.chips[tabindex="0"]:focus-visible{
+  outline:3px solid var(--focus-ring);
+  outline-offset:3px;
+  border-radius:12px;
+}
+.composer button.primary{
+  flex:0 0 auto;
+  width:auto;
+  min-width:76px;
+  height:44px;
+  padding:0 18px;
+  border-radius:22px;
+  white-space:nowrap;
+  line-height:1;
+}
+@media(max-width:700px){
+  .composer button.primary{
+    min-width:68px;
+    height:40px;
+    padding:0 13px;
+  }
+}
