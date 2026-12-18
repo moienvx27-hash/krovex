@@ -31,7 +31,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 1. Confirm `https://moienvx27-hash.github.io/krovex/` is present in Supabase Auth > URL Configuration > Redirect URLs. The connected tools do not expose this dashboard allowlist for verification.
 2. Keep email confirmation enabled.
-3. Set email OTP/link expiry to 3600 seconds (one hour) or less, after checking the impact on confirmation and recovery links.
+3. Review the configured email OTP/link expiry and choose a suitably short value without making legitimate confirmation and recovery links unusable.
 4. Keep the existing minimum password length at 10 or higher.
 5. Leaked Password Protection is currently reported disabled by Supabase security checks; this control is plan-gated and remains an open warning on the current plan.
 6. Session lifetime/inactivity/single-session controls are plan-gated on Supabase Pro and above; no unsupported setting was assumed or changed.
@@ -39,7 +39,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 ## Validation status
 
-- **Static authentication audit: 17 checks are defined.** Latest code and test commits trigger a fresh CI run; the earlier implementation CI passed before the SDK upgrade.
+- **Static authentication audit: PASS (18/18 checks), and JavaScript module syntax: PASS.** GitHub Actions run [50316308842](https://github.com/moienvx27-hash/krovex/actions/runs/50316308842) passed both validation steps on commit `e33fcdf1205e9cbc27c09f4087f40ac0c183e8a5`.
 - Browser module syntax is checked by the dedicated GitHub Actions workflow.
 - Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified. Supabase documents session lifetime and single-session limits as Pro-plan features; the current Free project cannot be configured with those controls.
 - Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
