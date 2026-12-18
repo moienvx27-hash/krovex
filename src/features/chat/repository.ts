@@ -95,6 +95,14 @@ export async function createConversation(
   if (error) throw error;
 
   const uniqueIds = [...new Set(participantIds)].filter((id) => id !== authData.user.id);
+  if (kind === 'direct' && uniqueIds.length !== 1) {
+    await supabase.from('conversations').delete().eq('id', conversation.id);
+    throw new Error('DIRECT_CHAT_REQUIRES_ONE_OTHER_PARTICIPANT');
+  }
+  if (kind === 'group' && uniqueIds.length < 1) {
+    await supabase.from('conversations').delete().eq('id', conversation.id);
+    throw new Error('GROUP_REQUIRES_MEMBERS');
+  }
   if (uniqueIds.length) {
     const { error: membersError } = await supabase
       .from('conversation_members')
