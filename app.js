@@ -41,6 +41,7 @@ async function loadConversations(){if(!user)return;const {data:members,error}=aw
 async function openConversation(id){
   const switchToken=Symbol('conversation-switch');
   conversationSwitchToken=switchToken;
+  const sameConversation=active?.id===id;
   const c=conversations.find(x=>x.id===id);
   if(!c||conversationSwitchToken!==switchToken)return;
   closeDrawer();
@@ -61,10 +62,12 @@ async function openConversation(id){
   }
   if(conversationSwitchToken!==switchToken)return;
   active=c;
-  activeMessages=[];
-  messageIds.clear();
   activeLoadToken=null;
-  $('feed').innerHTML='';
+  if(!sameConversation){
+    activeMessages=[];
+    messageIds.clear();
+    $('feed').innerHTML='';
+  }
 
   const newChannel=db.channel('messages-'+id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{
