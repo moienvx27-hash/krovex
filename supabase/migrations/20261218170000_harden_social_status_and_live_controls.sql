@@ -2,15 +2,8 @@
 -- This migration is source-only on the integration branch; do NOT apply to the live DB
 -- until the migration history has been reconciled and reviewed.
 
--- Until a contacts/followers graph exists, non-public audiences are owner-only.
-drop policy if exists krovex_statuses_read on public.user_statuses;
-create policy krovex_statuses_read
-on public.user_statuses
-for select to authenticated
-using (
-  expires_at > now()
-  and (audience = 'public' or author_id = (select auth.uid()))
-);
+-- The live database already has the intended owner/public-only status read policy.
+-- Keep this migration focused on the missing live-stream lifecycle guard.
 
 -- Hosts may edit descriptive metadata, but lifecycle and viewer counters are server-managed.
 create or replace function public.krovex_guard_live_stream_managed_fields()
