@@ -108,7 +108,7 @@ class QueryBuilder {
           throw new TypeError('Mock message insert requires conversation_id, sender_id, and body.');
         }
         const row = {
-          id: value.id || `mock-message-${++mockMessageSequence}`,
+          id: value.id || (() => { let candidate; do { candidate = `mock-message-${++mockMessageSequence}`; } while (mockState.messages.some(existing => existing.id === candidate)); return candidate; })(),
           created_at: value.created_at || new Date().toISOString(),
           kind: value.kind || 'text',
           metadata: value.metadata ?? null,
