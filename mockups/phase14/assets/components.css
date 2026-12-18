@@ -203,3 +203,16 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
 .bottomnav .nav-item:nth-child(2)::before{content:"✦"!important}
 .bottomnav .nav-item:nth-child(3)::before{content:"⌕"!important}
 .bottomnav .nav-item:nth-child(4)::before{content:"⚙"!important}
+
+
+/* Phase 14 nav icon correction: style only direct navigation items; never decorate nested spans. */
+@media(max-width:700px){
+  .bottomnav > .nav-item{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;padding:5px 2px;border-radius:22px}
+  .bottomnav > .nav-item::before{font-size:17px;line-height:1}
+  .bottomnav > .nav-item:nth-child(1)::before{content:"▣"}
+  .bottomnav > .nav-item:nth-child(2)::before{content:"✦"}
+  .bottomnav > .nav-item:nth-child(3)::before{content:"⌕"}
+  .bottomnav > .nav-item:nth-child(4)::before{content:"⚙"}
+  .bottomnav .nav-icon{display:none!important}
+  .bottomnav .nav-label::before{content:none!important;display:none!important}
+}
