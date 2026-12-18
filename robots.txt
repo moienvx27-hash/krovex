@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moienvx27-hash.github.io/krovex/marketing/sitemap.xml
