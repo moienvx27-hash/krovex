@@ -56,7 +56,7 @@ export default function App() {
     if (!session) return;
     let active = true;
     setBusy(true);
-    listMyConversations(session.user.id)
+    listMyConversations()
       .then(rows => { if (active) setConversations(rows); })
       .catch(error => { if (active) setNotice(error instanceof Error ? error.message : 'بارگذاری گفتگوها ناموفق بود.'); })
       .finally(() => { if (active) setBusy(false); });
