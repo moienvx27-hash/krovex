@@ -22,8 +22,8 @@ Last checked: 2026-12-18
 - GitHub Actions TypeScript check passed for the social API commit; the branch-reconciliation changes require a fresh CI run.
 
 ## Not yet production-ready
-- Email provider and redirect/confirmation settings still need to be configured and tested in Supabase Auth.
-- No real test users exist; direct chats, polls, message receipts and realtime have not been end-to-end tested with two accounts.
+- Supabase Email provider and new-user signup are now enabled; one real account (`vixor`) was created and its email is confirmed on 2026-12-18. The temporary registration page is deployed on GitHub Pages. Production redirect URLs and the full app login flow still need end-to-end verification.
+- Direct chats, polls, message receipts and realtime have not been end-to-end tested with two separate accounts.
 - Supabase Realtime project setting "Allow public access" must be disabled before private topics are relied on.
 - Full message UI features (media upload, voice, file previews, replies, edit/delete, receipts) are incomplete.
 - Poll creation/voting API exists; full poll composer/results UI is incomplete.
@@ -38,5 +38,5 @@ Last checked: 2026-12-18
 ## Deployment and cost
 - All work is on `core-v1-foundation`, not merged into `main`.
 - No paid Supabase/Expo plan upgrade or paid provider was purchased or enabled.
-- The public GitHub Pages page remains in maintenance mode on `main`.
+- GitHub Pages deployment workflow is active and its latest push deployment completed successfully. The public root currently serves a temporary registration page, not the full messenger app.
 - No secret/service-role keys are committed to the repository.
