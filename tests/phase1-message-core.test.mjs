@@ -135,7 +135,7 @@ test('T19 — loadMessages shows a generic error instead of backend details', as
     console
   };
   vm.createContext(context);
-  vm.runInContext(fn,context);
+  vm.runInContext('async '+fn,context);
   await context.loadMessages();
   assert.equal(feed.innerHTML,'<div class="empty">خطا در بارگذاری پیام‌ها. لطفاً دوباره تلاش کن.</div>');
   assert.ok(!feed.innerHTML.includes('private_table_column_details'));
@@ -154,7 +154,7 @@ test('T20 — stale load errors cannot overwrite the newly selected conversation
     console
   };
   vm.createContext(context);
-  vm.runInContext(fn,context);
+  vm.runInContext('async '+fn,context);
   const task=context.loadMessages();
   context.conversationSwitchToken=Symbol('switch-B');
   context.active={id:'convB'};
