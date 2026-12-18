@@ -63,7 +63,16 @@ Automated CI checks now verify:
 23. JavaScript syntax check for `boot.js`.
 24. JavaScript module syntax check for `app.js`.
 
-<badge>CI PASS</badge> The workflow step "Validate KROVEX page, security policy, and client scripts" passed. The full GitHub Pages deployment also passed in run [50314536921](https://github.com/moienvx27-hash/krovex/actions/runs/50314536921).
+**CI: PASS.** The workflow step "Validate KROVEX page, security policy, and client scripts" passed. The full GitHub Pages deployment also passed in run [50314536921](https://github.com/moienvx27-hash/krovex/actions/runs/50314536921).
+
+## Runtime RLS simulation (read-only transactions)
+
+Two database-side checks were run inside explicit transactions and rolled back:
+
+- A synthetic authenticated identity with no memberships saw 0 conversation memberships, 0 conversations, 0 messages, and 0 Premium entitlements.
+- An authenticated identity selected from an existing conversation membership saw only its 2 memberships, 2 conversations, and 2 messages; it saw 0 Premium entitlements.
+
+These checks validate row-level filtering inside PostgreSQL for those sampled identities. They are not a substitute for independent real-user API/JWT tests, realtime channel authorization, or file upload/download E2E tests.
 
 ## Remaining warnings and blockers — not marked as passed
 
