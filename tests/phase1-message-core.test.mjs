@@ -122,3 +122,43 @@ test('T18 — stale conversation switches cannot update the title before ownersh
   assert.ok(fn.indexOf('if(conversationSwitchToken!==switchToken)return') < fn.indexOf("say('chatTitle',c.title"));
   assert.ok(fn.indexOf('active=c;') < fn.indexOf("say('chatTitle',c.title"));
 });
+
+
+test('T19 — loadMessages shows a generic error instead of backend details', async () => {
+  const fn=extractFunction('loadMessages');
+  const feed={innerHTML:''};
+  const context={
+    active:{id:'conv1'}, activeMessages:[], messageIds:new Set(),
+    conversationSwitchToken:Symbol('switch'), activeLoadToken:null,
+    db:{from(){return {select(){return this},eq(){return this},is(){return this},order(){return this},limit(){return Promise.resolve({data:null,error:{message:'private_table_column_details'}})}}}},
+    $(id){assert.equal(id,'feed');return feed;},
+    console
+  };
+  vm.createContext(context);
+  vm.runInContext(fn,context);
+  await context.loadMessages();
+  assert.equal(feed.innerHTML,'<div class="empty">خطا در بارگذاری پیام‌ها. لطفاً دوباره تلاش کن.</div>');
+  assert.ok(!feed.innerHTML.includes('private_table_column_details'));
+});
+
+test('T20 — stale load errors cannot overwrite the newly selected conversation', async () => {
+  const fn=extractFunction('loadMessages');
+  let resolveQuery;
+  const pending=new Promise(resolve=>{resolveQuery=resolve});
+  const feed={innerHTML:'conversation B remains visible'};
+  const context={
+    active:{id:'convA'}, activeMessages:[], messageIds:new Set(),
+    conversationSwitchToken:Symbol('switch-A'), activeLoadToken:null,
+    db:{from(){return {select(){return this},eq(){return this},is(){return this},order(){return this},limit(){return pending}}}},
+    $(id){assert.equal(id,'feed');return feed;},
+    console
+  };
+  vm.createContext(context);
+  vm.runInContext(fn,context);
+  const task=context.loadMessages();
+  context.conversationSwitchToken=Symbol('switch-B');
+  context.active={id:'convB'};
+  resolveQuery({data:null,error:{message:'stale backend error'}});
+  await task;
+  assert.equal(feed.innerHTML,'conversation B remains visible');
+});
