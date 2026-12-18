@@ -188,9 +188,10 @@ test('T21 — sign-out handler clears live account state', () => {
   const messageInput={value:'draft',disabled:false};
   const sendBtn={disabled:false},fileBtn={disabled:false},fileInput={value:'old-file'};
   const calls=[];
+  const oldChannel={old:'message-channel'},oldPresenceChannel={old:'presence-channel'};
   const context={
     user:{id:'old-user'},conversationSwitchToken:Symbol('old'),activeLoadToken:Symbol('load'),
-    channel:{old:true},presenceChannel:{old:true},presenceUserId:'old-user',
+    channel:oldChannel,presenceChannel:oldPresenceChannel,presenceUserId:'old-user',
     active:{id:'old-conversation'},activeMessages:[{id:'m1'}],messageIds:new Set(['m1']),
     conversations:[{id:'old-conversation'}],
     db:{removeChannel(ch){calls.push(ch);return Promise.resolve('ok');}},
@@ -215,6 +216,10 @@ test('T21 — sign-out handler clears live account state', () => {
   assert.equal(context.channel,null);
   assert.equal(context.presenceChannel,null);
   assert.equal(context.presenceUserId,null);
+  assert.ok(calls.includes(oldChannel),'message channel cleanup must be requested');
+  assert.ok(calls.includes(oldPresenceChannel),'presence channel cleanup must be requested');
+  assert.ok(calls.some(call=>Array.isArray(call)&&call[0]==='chatTitle'&&call[1]==='گفتگویی انتخاب نشده'));
+  assert.ok(calls.some(call=>Array.isArray(call)&&call[0]==='chatSub'&&call[1]===''));
   assert.equal(context.conversationSwitchToken,null);
   assert.equal(context.activeLoadToken,null);
   assert.ok(calls.includes('renderConversations'));
