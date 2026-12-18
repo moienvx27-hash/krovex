@@ -45,7 +45,8 @@ jobs:
               const viewport=desktop?{width:1440,height:900}:{width:390,height:844};
               const page=await browser.newPage({viewport,deviceScaleFactor:1});
               await page.goto('http://127.0.0.1:4173/pages/'+file,{waitUntil:'networkidle'});
-              await page.screenshot({path:path.join(dir,folder,file.replace('.html','.png')),fullPage:false});
+              const fullPage=/11-settings|12-settings/.test(file);
+              await page.screenshot({path:path.join(dir,folder,file.replace('.html','.png')),fullPage});
               await page.close();
             }
             await browser.close();
