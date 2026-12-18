@@ -23,6 +23,31 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate KROVEX page and JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script type="module">(.*?)</script>', html, re.S)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one module script, found {len(scripts)}")
+          ids = re.findall(r'\\bid="([^"]+)"', html)
+          duplicates = sorted({item for item in ids if ids.count(item) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate HTML ids: " + ", ".join(duplicates))
+          required = {"authForm", "authStatus", "appView", "conversationList", "feed", "composer"}
+          missing = sorted(required - set(ids))
+          if missing:
+              raise SystemExit("Missing required page elements: " + ", ".join(missing))
+          if "service_role" in html or "sb_secret_" in html:
+              raise SystemExit("A server-side secret appears in the public page")
+          if "https://esm.sh/@supabase/supabase-js" not in html or "https://cdn.jsdelivr.net/npm/@supabase/supabase-js" not in html:
+              raise SystemExit("Supabase SDK fallback imports are missing")
+          Path("/tmp/krovex-web.mjs").write_text(scripts[0], encoding="utf-8")
+          print("HTML structure and public-key checks passed.")
+          PY
+          node --check /tmp/krovex-web.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
