@@ -4,6 +4,18 @@ import { readFileSync } from 'node:fs';
 const supabaseMock = readFileSync(new URL('./supabase-mock.mjs', import.meta.url), 'utf8');
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__KROVEX_MOCK_SEED__ = {
+      currentUser: { id: 'browser-user-1', email: 'browser@example.test' },
+      profiles: [
+        { id: 'browser-user-1', username: 'browsertester', full_name: 'Browser Tester' }
+      ],
+      conversations: [],
+      conversation_members: [],
+      messages: []
+    };
+  });
+
   await page.route('https://esm.sh/**', route => route.fulfill({
     status: 200,
     contentType: 'text/javascript; charset=utf-8',
