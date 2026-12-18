@@ -4,18 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071d22">
-  <title>ثبت‌نام آزمایشی | KROVEX</title>
+  <title>ورود و ثبت‌نام | KROVEX</title>
   <style>
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#071d22;color:#eaf5f1;font-family:Tahoma,Arial,sans-serif}
     main{width:min(100%,460px);background:#102b2e;border:1px solid #28504a;border-radius:22px;padding:28px;box-shadow:0 20px 60px #0005}
     .logo{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 14px;border-radius:18px;background:#087b69;color:white;font-size:32px;font-weight:900}
     h1{text-align:center;margin:0;font-size:25px;letter-spacing:2px}h2{text-align:center;font-size:19px;margin:12px 0;color:#d9eee7}
     p{font-size:13px;line-height:2;color:#aac6bd;text-align:center}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 12px}
+    .tabs button{margin:0;padding:12px;background:#183c3a;color:#c4ddd4;border:1px solid #355d56}
+    .tabs button.active{background:#087b69;color:#fff;border-color:#087b69}
     label{display:block;font-size:12px;color:#c5dcd4;margin:14px 0 7px}
     input{width:100%;padding:13px;border-radius:10px;border:1px solid #355d56;background:#0b2024;color:#fff;font-size:14px;outline:none}
     input:focus{border-color:#47c9a8}
     button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:11px;background:#087b69;color:#fff;font-weight:900;font-size:15px;cursor:pointer}
     button:disabled{opacity:.6;cursor:wait}.notice{margin-top:14px;padding:12px;border-radius:10px;background:#183c38;color:#dff8ed;line-height:1.9;font-size:13px;display:none}
+    .link{display:block;text-align:center;margin-top:14px;color:#70d8bd;background:none;border:0;padding:8px;font-size:12px}
     .foot{font-size:11px;color:#7f9e94;margin-top:18px}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,42 +28,83 @@
 <main>
   <div class="logo">K</div>
   <h1>KROVEX</h1>
-  <h2>ساخت حساب کاربری</h2>
-  <p>ثبت‌نام آزمایشی موقتاً فعال شده است. نام نمایشی شما «ویکسور» و شناسه کاربری شما <b dir="ltr">vixor</b> خواهد بود.</p>
-  <form id="signup">
-    <label for="email">ایمیل معتبر</label>
+  <h2 id="heading">ورود به حساب کاربری</h2>
+  <p>برای ورود از ایمیلی که هنگام ثبت‌نام استفاده کردی و رمز عبورت استفاده کن.</p>
+  <div class="tabs" role="tablist" aria-label="انتخاب ورود یا ثبت‌نام">
+    <button id="loginTab" class="active" type="button">ورود</button>
+    <button id="signupTab" type="button">ثبت‌نام</button>
+  </div>
+  <form id="authForm">
+    <div id="profileFields" hidden>
+      <label for="fullName">نام نمایشی</label>
+      <input id="fullName" autocomplete="name" placeholder="ویکسور">
+      <label for="username">نام کاربری</label>
+      <input id="username" autocomplete="username" value="vixor" dir="ltr">
+    </div>
+    <label for="email">ایمیل</label>
     <input id="email" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr">
-    <label for="password">رمز عبور (حداقل ۱۰ کاراکتر)</label>
-    <input id="password" type="password" autocomplete="new-password" minlength="10" required placeholder="رمز عبور دلخواه" dir="ltr">
-    <button id="submit" type="submit">ثبت‌نام در KROVEX</button>
+    <label for="password">رمز عبور</label>
+    <input id="password" type="password" autocomplete="current-password" minlength="10" required placeholder="رمز عبور" dir="ltr">
+    <button id="submit" type="submit">ورود به KROVEX</button>
   </form>
+  <button id="reset" class="link" type="button">رمز عبورم را فراموش کرده‌ام</button>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
-  <p class="foot">رمز عبور مستقیماً و امن به سرویس احراز هویت ارسال می‌شود و در این صفحه ذخیره یا برای مدیر سایت نمایش داده نمی‌شود.</p>
+  <p class="foot">رمز عبور فقط مستقیماً به سرویس احراز هویت Supabase ارسال می‌شود و در این صفحه ذخیره یا برای مدیر سایت نمایش داده نمی‌شود.</p>
 </main>
 <script>
   const client = window.supabase.createClient(
     'https://idptmiyntxcleikqtswp.supabase.co',
     'sb_publishable_rJavpeh3GhCHeCSIkeJDVg_swXynLhd'
   );
-  const form=document.getElementById('signup'), button=document.getElementById('submit'), notice=document.getElementById('notice');
+  const form=document.getElementById('authForm'), button=document.getElementById('submit'), notice=document.getElementById('notice');
+  const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
+  const heading=document.getElementById('heading'), profileFields=document.getElementById('profileFields'), reset=document.getElementById('reset');
+  let mode='login';
+  function setMode(next){
+    mode=next; notice.style.display='none';
+    const signup=mode==='signup';
+    loginTab.classList.toggle('active',!signup); signupTab.classList.toggle('active',signup);
+    heading.textContent=signup?'ساخت حساب کاربری':'ورود به حساب کاربری';
+    profileFields.hidden=!signup;
+    document.getElementById('password').autocomplete=signup?'new-password':'current-password';
+    button.textContent=signup?'ثبت‌نام در KROVEX':'ورود به KROVEX';
+    reset.hidden=signup;
+  }
+  loginTab.addEventListener('click',()=>setMode('login'));
+  signupTab.addEventListener('click',()=>setMode('signup'));
+  function show(message){notice.textContent=message;notice.style.display='block';}
   form.addEventListener('submit',async(event)=>{
-    event.preventDefault();button.disabled=true;button.textContent='در حال ثبت‌نام…';notice.style.display='none';
+    event.preventDefault();button.disabled=true;notice.style.display='none';
+    const original=button.textContent;button.textContent=mode==='login'?'در حال ورود…':'در حال ثبت‌نام…';
     try{
       const email=document.getElementById('email').value.trim().toLowerCase();
       const password=document.getElementById('password').value;
-      const {data,error}=await client.auth.signUp({
-        email,password,
-        options:{data:{username:'vixor',full_name:'ویکسور'},emailRedirectTo:location.origin+location.pathname}
-      });
+      if(mode==='login'){
+        const {data,error}=await client.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        show('ورود موفق بود. حساب شما احراز هویت شد. اتصال این صفحه به محیط کامل پیام‌رسان هنوز در حال تکمیل است.');
+      }else{
+        const username=document.getElementById('username').value.trim().toLowerCase()||'vixor';
+        const fullName=document.getElementById('fullName').value.trim()||'ویکسور';
+        if(!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error('نام کاربری باید ۳ تا ۲۴ حرف کوچک انگلیسی، عدد یا زیرخط باشد.');
+        const {data,error}=await client.auth.signUp({email,password,options:{data:{username,full_name:fullName},emailRedirectTo:location.origin+location.pathname}});
+        if(error) throw error;
+        show(data.session?'حساب شما با موفقیت ساخته شد.':'درخواست ثبت‌نام ثبت شد. ایمیل خود را تأیید کنید، سپس از بخش ورود وارد شوید.');
+      }
+    }catch(error){show(error instanceof Error?error.message:'عملیات انجام نشد. لطفاً دوباره تلاش کنید.');}
+    finally{button.disabled=false;button.textContent=original;}
+  });
+  reset.addEventListener('click',async()=>{
+    notice.style.display='none';
+    const email=document.getElementById('email').value.trim().toLowerCase();
+    if(!email){show('ابتدا ایمیل حساب خود را وارد کن.');return;}
+    reset.disabled=true;reset.textContent='در حال ارسال…';
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
       if(error) throw error;
-      notice.textContent=data.session
-        ? 'حساب شما ساخته شد. ثبت‌نام با موفقیت انجام شد؛ لطفاً برای ورود بعدی ایمیل و رمز عبور خود را نگه دارید.'
-        : 'درخواست ثبت‌نام ثبت شد. لطفاً صندوق ورودی ایمیل و پوشه هرزنامه را بررسی و آدرس ایمیل را تأیید کنید. پس از تأیید، حساب شما آماده ورود خواهد بود.';
-      notice.style.display='block';form.reset();
-    }catch(error){
-      notice.textContent=error instanceof Error?error.message:'ثبت‌نام انجام نشد. لطفاً دوباره تلاش کنید.';
-      notice.style.display='block';
-    }finally{button.disabled=false;button.textContent='ثبت‌نام در KROVEX';}
+      show('اگر این ایمیل حساب فعالی داشته باشد، پیام بازیابی رمز برای آن ارسال می‌شود. صندوق ورودی و هرزنامه را بررسی کن.');
+    }catch(error){show(error instanceof Error?error.message:'ارسال درخواست بازیابی ناموفق بود.');}
+    finally{reset.disabled=false;reset.textContent='رمز عبورم را فراموش کرده‌ام';}
   });
 </script>
 </body>
