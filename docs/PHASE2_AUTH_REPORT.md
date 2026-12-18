@@ -10,6 +10,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 - Both CDN fallback imports pin the current stable Supabase JS SDK version 2.120.1.
 - Explicit same-app redirect for signup confirmation and password recovery.
 - Password confirmation on both signup and password reset.
+- Password recovery does not require the user to re-enter the account email after opening the recovery link.
 - Native browser email validation is retained.
 - Persisted sessions are verified against Supabase Auth using `getUser()` before the app loads.
 - Generic Auth error messages avoid disclosing whether an email is registered; raw Auth errors are not logged to the browser console.
@@ -39,7 +40,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 ## Validation status
 
-- **Static authentication audit: PASS (18/18 checks), and JavaScript module syntax: PASS.** GitHub Actions run [50316308842](https://github.com/moienvx27-hash/krovex/actions/runs/50316308842) passed both validation steps on commit `e33fcdf1205e9cbc27c09f4087f40ac0c183e8a5`.
+- **Static authentication audit: 19 checks are defined.** The previous 18-check audit and JavaScript syntax validation passed in [run 50316308842](https://github.com/moienvx27-hash/krovex/actions/runs/50316308842). A final 19-check run is pending for the recovery-form adjustment.
 - Browser module syntax is checked by the dedicated GitHub Actions workflow.
 - Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified. Supabase documents session lifetime and single-session limits as Pro-plan features; the current Free project cannot be configured with those controls.
 - Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
