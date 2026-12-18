@@ -6,6 +6,7 @@ import {
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/lib/supabase';
 import ChatScreen from './src/features/chat/ChatScreen';
+import SettingsScreen from './src/features/settings/SettingsScreen';
 import {
   createDirectConversation, findUserByUsername, listMyConversations,
   type ConversationSummary, type PublicProfile,
@@ -30,6 +31,7 @@ export default function App() {
   const [searchUsername, setSearchUsername] = useState('');
   const [foundUser, setFoundUser] = useState<PublicProfile | null>(null);
   const [searchBusy, setSearchBusy] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -185,6 +187,10 @@ export default function App() {
     />;
   }
 
+  if (showSettings) {
+    return <SettingsScreen userId={session.user.id} onBack={() => setShowSettings(false)} />;
+  }
+
   const tabs: { key: Tab; label: string }[] = [
     { key: 'chats', label: 'گفتگوها' },
     { key: 'contacts', label: 'مخاطبین' },
@@ -195,7 +201,10 @@ export default function App() {
   return <SafeAreaView style={styles.safe}>
     <View style={styles.topbar}>
       <View><Text style={styles.topBrand}>KROVEX</Text><Text style={styles.topCaption}>پیام‌رسان</Text></View>
-      <Pressable onPress={signOut} style={styles.exit}><Text style={styles.exitText}>خروج</Text></Pressable>
+      <View style={styles.topActions}>
+        <Pressable onPress={() => setShowSettings(true)} style={styles.exit}><Text style={styles.exitText}>تنظیمات</Text></Pressable>
+        <Pressable onPress={signOut} style={styles.exit}><Text style={styles.exitText}>خروج</Text></Pressable>
+      </View>
     </View>
     <ScrollView contentContainerStyle={styles.homeContent} keyboardShouldPersistTaps="handled">
       <View style={styles.tabs}>
@@ -276,6 +285,7 @@ const styles = StyleSheet.create({
   topCaption: { color: '#8a9ba1', fontSize: 11, marginTop: 2 },
   exit: { backgroundColor: '#eef7f5', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
   exitText: { color: '#087b69', fontWeight: '800' },
+  topActions: { flexDirection: 'row', gap: 8 },
   homeContent: { padding: 18, gap: 16, paddingBottom: 36 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tab: { flexGrow: 1, padding: 12, borderRadius: 12, backgroundColor: '#e8f0ef', alignItems: 'center' },
