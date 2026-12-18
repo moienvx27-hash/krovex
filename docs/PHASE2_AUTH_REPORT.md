@@ -40,7 +40,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 ## Validation status
 
-- **Static authentication audit: PASS (21/21 checks), and JavaScript module syntax: PASS.** GitHub Actions run [50316476016](https://github.com/moienvx27-hash/krovex/actions/runs/50316476016) (19 checks before adding global sign-out) completed successfully on the latest authentication code and audit.
+- **Static authentication audit: PASS (22/22 checks), and JavaScript module syntax: PASS.** GitHub Actions run [50316681464](https://github.com/moienvx27-hash/krovex/actions/runs/50316681464) completed successfully on the latest authentication code and audit.
 - Browser module syntax is checked by the dedicated GitHub Actions workflow.
 - Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified. Supabase documents session lifetime and single-session limits as Pro-plan features; the current Free project cannot be configured with those controls.
 - Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
