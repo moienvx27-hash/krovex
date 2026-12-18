@@ -91,7 +91,7 @@ test('T12 — Realtime INSERT uses appendMessage and shared upsert', () => {
 });
 test('T13 — sign-out invalidates fetches and clears state and feed', () => {
   assert.ok(source.includes('conversationSwitchToken=null;activeLoadToken=null'));
-  assert.ok(source.includes('activeMessages=[];messageIds.clear();$(\'feed\').innerHTML=\'\''));
+  assert.ok(source.includes('activeMessages=[];messageIds.clear();conversations=[];renderConversations();$(\'feed\').innerHTML=\'\''));
 });
 test('T14 — refresh uses full render with scroll-anchor preservation', () => {
   const open=extractFunction('openConversation');
