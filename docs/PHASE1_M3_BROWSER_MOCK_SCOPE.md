@@ -30,3 +30,15 @@ In particular, M3 does **not** implement or verify:
 The existing M2 UI deduplication coverage concerns repeated message IDs in the message-loading/rendering path; it must not be interpreted as proof of end-to-end send idempotency or REST/Realtime race handling.
 
 These limitations must remain visible in the M3 review. Realtime/REST overlap and retry idempotency require dedicated later-stage tests against the relevant behavior; they must not be claimed as completed by M3.
+
+
+## M3 review disposition
+
+Independent review approved M3 on 2026-12-18. The four required CI workflows passed on the reviewed SHA `5ae4112da207251733534a14dc0798aa1fa45944`:
+
+- Message Core Push: SUCCESS (50347877565)
+- Message Core Pull Request: SUCCESS (50347889278)
+- Playwright Push: SUCCESS (50347877695)
+- Playwright Pull Request: SUCCESS (50347889269)
+
+The browser test uses Playwright `toHaveValue('')` to verify that the message input is cleared. This approval is limited to the M3 browser-mock scope above; it is not real-Supabase end-to-end certification.
