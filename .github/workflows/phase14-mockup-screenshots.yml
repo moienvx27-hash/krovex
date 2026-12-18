@@ -73,3 +73,12 @@ jobs:
           done
           echo "Unable to push screenshots after three attempts."
           exit 1
+
+      - name: Upload PNG screenshot bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase14-mockup-screenshots
+          path: mockups/phase14/screenshots/
+          if-no-files-found: error
+          retention-days: 30
