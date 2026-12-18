@@ -8,6 +8,10 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 - Explicit Supabase Auth PKCE flow with URL callback detection, persisted sessions, and automatic token refresh.
 - Explicit same-app redirect for signup confirmation and password recovery.
+- Password confirmation on both signup and password reset.
+- Native browser email validation is retained.
+- Persisted sessions are verified against Supabase Auth using `getUser()` before the app loads.
+- Generic Auth error messages avoid disclosing whether an email is registered; raw Auth errors are not logged to the browser console.
 - Password recovery request with a generic success message to reduce account enumeration.
 - Recovery callback handling through the `PASSWORD_RECOVERY` event.
 - New-password confirmation and a 10-character client-side minimum before update.
@@ -36,5 +40,5 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 - **Static authentication audit: PASS (13/13 checks).** GitHub Actions run [50315604146](https://github.com/moienvx27-hash/krovex/actions/runs/50315604146) completed successfully.\n- **JavaScript module syntax: PASS** in the same workflow.
 - Browser module syntax is checked by the dedicated GitHub Actions workflow.
-- Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified.
+- Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified. Supabase documents session lifetime and single-session limits as Pro-plan features; the current Free project cannot be configured with those controls.
 - Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
