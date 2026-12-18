@@ -99,6 +99,8 @@ jobs:
                 return out;
               });
               await page.screenshot({path:'mockups/phase14/a11y-results/pixel-contrast/'+file.replace('.html','.png'),fullPage:true});
+              await page.addStyleTag({content:'*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'});
+              await page.screenshot({path:'mockups/phase14/a11y-results/pixel-contrast/'+file.replace('.html','-background.png'),fullPage:true});
               pages.push({file,records});await page.close();
             }
             await browser.close();
@@ -123,14 +125,14 @@ jobs:
               x,y=sorted((lum(a),lum(b)),reverse=True);return (x+.05)/(y+.05)
           report=[]
           for page in data['pages']:
-              im=Image.open(root+'/'+page['file'].replace('.html','.png')).convert('RGB');w,h=im.size
+              im=Image.open(root+'/'+page['file'].replace('.html','-background.png')).convert('RGB');w,h=im.size
               for n in page['records']:
                   if n['rule']!='color-contrast':
                       report.append({'page':page['file'],'rule':n['rule'],'target':n['target'],'instance':n['instance'],'visible_text':n['visibleText'],'accessible_name':n['accessibleName'],'aria_label':n['ariaLabel'],'status':'NAME_REVIEW'});continue
                   for run in n['textRuns']:
                       fg=rgb(run['color']);r=run['rect'];x,y,bw,bh=[float(r[k]) for k in ('x','y','width','height')]
                       inset=min(2,max(.5,min(bw,bh)*.12))
-                      pts=[(x+inset,y+inset),(x+bw/2,y+inset),(x+bw-inset,y+inset),(x+inset,y+bh/2),(x+bw-inset,y+bh/2),(x+inset,y+bh-inset),(x+bw/2,y+bh-inset),(x+bw-inset,y+bh-inset)]
+                      pts=[(x+bw*fx,y+bh*fy) for fx in (.1,.3,.5,.7,.9) for fy in (.15,.35,.5,.65,.85)]
                       samples=[]
                       for px,py in pts:
                           ix,iy=int(px),int(py)
@@ -143,7 +145,7 @@ jobs:
           for x in report:counts[x['status']]=counts.get(x['status'],0)+1
           json.dump({'method':data['method'],'results':report},open(root+'/wcag-pixel-review.json','w'),ensure_ascii=False,indent=2)
           with open(root+'/wcag-pixel-review.md','w') as f:
-              f.write('# WCAG pixel sampling review\\n\\nMethod: sample the rendered screenshot immediately outside each text line box obtained from a DOM Range. This reduces contamination from sampling the entire component, but gradient/translucent backgrounds and glyph overlap still require manual verification.\\n\\n')
+              f.write('# WCAG pixel sampling review\\n\\nMethod: capture a second screenshot with text glyphs and text shadows made transparent while preserving layout and rendered backgrounds; sample effective background pixels inside each DOM Range line box. Gradient text, alpha foreground, blend modes, and complex overlays remain manual-review cases.\\n\\n')
               f.write('Text runs: '+str(len(report))+'\\n\\n')
               f.write('\\n'.join('- '+k+': '+str(v) for k,v in sorted(counts.items()))+'\\n\\n')
               f.write('| Page | Rule | Text | Minimum ratio | Required | Result |\\n|---|---|---|---:|---:|---|\\n')
