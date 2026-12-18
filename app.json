@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "KROVEX",
+    "slug": "krovex",
+    "scheme": "krovex",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "app.krovex.messenger"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
