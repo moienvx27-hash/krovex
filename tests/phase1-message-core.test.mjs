@@ -101,3 +101,14 @@ test('T14 — refresh uses full render with scroll-anchor preservation', () => {
   assert.ok(extractFunction('renderAllMessages').includes('captureScrollAnchor(feed)'));
   assert.ok(extractFunction('renderAllMessages').includes('restoreScrollAnchor(feed,anchor)'));
 });
+
+test('T15 — conversation list is rendered after active conversation is assigned', () => {
+  const fn=extractFunction('openConversation');
+  assert.ok(fn.indexOf('active=c;') < fn.indexOf('renderConversations()'));
+});
+test('T16 — composer and attachment controls are disabled during channel switch', () => {
+  const fn=extractFunction('openConversation');
+  assert.ok(fn.indexOf("$('messageInput').disabled=true") < fn.indexOf('await db.removeChannel(oldChannel)'));
+  assert.ok(fn.indexOf("$('sendBtn').disabled=true") < fn.indexOf('await db.removeChannel(oldChannel)'));
+  assert.ok(fn.indexOf("$('fileBtn').disabled=true") < fn.indexOf('await db.removeChannel(oldChannel)'));
+});
