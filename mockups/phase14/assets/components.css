@@ -221,3 +221,8 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
 /* Phase 14 contrast remediation — solid, measured controls */
 .chip.active{background:#5B4BD6!important;background-image:none!important;border-color:#5B4BD6!important;color:#fff!important}
 button.primary,.composer button.primary{background:#5B4BD6!important;background-image:none!important;border-color:#5B4BD6!important;color:#fff!important;box-shadow:0 6px 16px rgba(91,75,214,.22)}
+
+
+/* Phase 14 contrast remediation — avatar initials */
+/* White avatar initials now retain >= 7.79:1 contrast across the full gradient. */
+.avatar{background:linear-gradient(145deg,#005B66,#4B36B8)}
