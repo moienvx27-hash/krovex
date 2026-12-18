@@ -1,0 +1,58 @@
+name: Phase 14 Mockup Screenshots
+on:
+  push:
+    branches: [phase-14-ui-mockup]
+    paths:
+      - 'mockups/phase14/pages/**'
+      - 'mockups/phase14/assets/**'
+      - '.github/workflows/phase14-mockup-screenshots.yml'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: phase-14-ui-mockup
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capture actual browser screenshots
+        run: |
+          python3 -m http.server 4173 --directory mockups/phase14 >/tmp/mockup-server.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          sleep 2
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          const path = require('path');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const dir='mockups/phase14/screenshots';
+            const pages=fs.readdirSync('mockups/phase14/pages').filter(x=>x.endsWith('.html')).sort();
+            for (const file of pages) {
+              const desktop=/05-chat-desktop|06-chat-desktop|09-profile-panel|10-group-info/.test(file);
+              const theme=/dark/.test(file)?'mobile-dark':(desktop?'desktop':'mobile-light');
+              const viewport=desktop?{width:1440,height:900}:{width:390,height:844};
+              const page=await browser.newPage({viewport,deviceScaleFactor:1});
+              await page.goto('http://127.0.0.1:4173/pages/'+file,{waitUntil:'networkidle'});
+              await page.screenshot({path:path.join(dir,theme,file.replace('.html','.png')),fullPage:true});
+              await page.close();
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Commit screenshots to mockup branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mockups/phase14/screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m "Capture Phase 14 mockup screenshots"
+            git push origin phase-14-ui-mockup
+          fi
