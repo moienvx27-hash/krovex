@@ -199,7 +199,7 @@ alter table public.message_receipts enable row level security;
 alter table public.message_attachments enable row level security;
 
 revoke all on public.conversations,public.conversation_members,public.messages,public.message_receipts,public.message_attachments from public,anon,authenticated;
-grant select,insert,update on public.conversations to authenticated;
+grant select,insert,update,delete on public.conversations to authenticated;
 grant select,insert,delete on public.conversation_members to authenticated;
 grant select,insert,update on public.messages to authenticated;
 grant select,insert,update on public.message_receipts to authenticated;
@@ -223,6 +223,15 @@ using (private.is_conversation_member(id));
 drop policy if exists conversations_create_self on public.conversations;
 create policy conversations_create_self on public.conversations for insert to authenticated
 with check (created_by = (select auth.uid()));
+drop policy if exists conversations_owner_delete_empty on public.conversations;
+create policy conversations_owner_delete_empty on public.conversations for delete to authenticated
+using (
+  created_by = (select auth.uid())
+  and exists (select 1 from public.conversation_members cm where cm.conversation_id = id and cm.user_id = (select auth.uid()) and cm.role = 'owner')
+  and not exists (select 1 from public.conversation_members cm where cm.conversation_id = id and cm.user_id <> (select auth.uid()))
+  and not exists (select 1 from public.messages m where m.conversation_id = id)
+);
+
 drop policy if exists conversations_admin_update on public.conversations;
 create policy conversations_admin_update on public.conversations for update to authenticated
 using (private.is_conversation_admin(id)) with check (private.is_conversation_admin(id));
@@ -232,7 +241,11 @@ create policy conversation_members_member_select on public.conversation_members 
 using (private.is_conversation_member(conversation_id));
 drop policy if exists conversation_members_admin_add on public.conversation_members;
 create policy conversation_members_admin_add on public.conversation_members for insert to authenticated
-with check (user_id <> (select auth.uid()) and role = 'member' and private.is_conversation_admin(conversation_id));
+with check (
+  user_id <> (select auth.uid()) and role = 'member'
+  and private.is_conversation_admin(conversation_id)
+  and exists (select 1 from public.conversations c where c.id = conversation_id and c.kind <> 'direct')
+);
 drop policy if exists conversation_members_leave_or_admin_remove on public.conversation_members;
 create policy conversation_members_leave_or_admin_remove on public.conversation_members for delete to authenticated
 using (
@@ -245,7 +258,12 @@ create policy messages_member_select on public.messages for select to authentica
 using (private.is_conversation_member(conversation_id));
 drop policy if exists messages_member_insert on public.messages;
 create policy messages_member_insert on public.messages for insert to authenticated
-with check (sender_id = (select auth.uid()) and deleted_at is null and private.is_conversation_member(conversation_id));
+with check (
+  sender_id = (select auth.uid()) and deleted_at is null and kind <> 'system'
+  and private.is_conversation_member(conversation_id)
+  and exists (select 1 from public.conversations c where c.id = conversation_id
+    and (c.kind <> 'channel' or private.is_conversation_admin(c.id)))
+);
 drop policy if exists messages_sender_edit on public.messages;
 create policy messages_sender_edit on public.messages for update to authenticated
 using (sender_id = (select auth.uid()) and created_at > now() - interval '15 minutes' and private.is_conversation_member(conversation_id))
