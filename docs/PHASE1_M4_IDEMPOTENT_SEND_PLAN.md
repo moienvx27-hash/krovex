@@ -52,18 +52,27 @@ Implemented in the current branch:
 - The mock now enforces sender/client-message-ID uniqueness and can simulate a committed insert whose HTTP response is lost.
 - The M4 Playwright scenario verifies response-loss retry, Realtime delivery before REST retry resolution, one visible bubble, separate keys for the same body in different conversations, and a fresh key for a new body.
 
-Verified CI on SHA `1d45f033f1193e9e3197134aa34ed9ea8e815146`:
+Verified CI on SHA `3c50758b5234f25c5331402eef3d21b7e1ab6899`:
 
-- Message Core Push: SUCCESS (50349004107)
-- Message Core Pull Request: SUCCESS (50349012539)
-- Playwright Push: SUCCESS (50349004271)
-- Playwright Pull Request: SUCCESS (50349012691)
+- Message Core Push: SUCCESS (50349440054)
+- Message Core Pull Request: SUCCESS (50349447988)
+- Playwright Push: SUCCESS (50349440017)
+- Playwright Pull Request: SUCCESS (50349447984)
 
 ## Remaining M4 work
 
-- Add a direct negative test proving a unique conflict with no matching sender/conversation/client-ID row is not treated as success.
+- T23 now directly tests a `23505` where the same sender and client ID exist in a different conversation; the exact three-field lookup returns no row and the helper preserves the unique-violation error.
 - Decide whether pending retry IDs should survive a full page reload. Current retention is in-memory for the active page session only; a reload starts a new pending-key map.
 - Add a real Supabase integration verification path when a separate test account and safe test environment are available. Mock CI is not production E2E.
 - Review file/media retry separately; this M4 slice covers text messages only.
 
-M4 is not yet complete. Keep PR #9 Draft and Unmerged.
+## Review clarification — global sender/client-ID uniqueness (2026-12-18)
+
+- `messages_sender_client_id_unique` on `(sender_id, client_message_id)` makes each client message ID globally unique across **all conversations belonging to one sender**. This is the effective database-wide idempotency namespace for a sender.
+- The three-column unique index `(sender_id, conversation_id, client_message_id)` is also present, but its uniqueness rule is logically subsumed by the two-column index while both remain valid. No index change is part of this M4 clarification.
+- The client deliberately scopes its pending-ID map by sender, conversation, and exact draft body, and generates a fresh UUID for a new logical send. It therefore does not intentionally reuse one ID across conversations.
+- If a request nevertheless reuses the same sender/client ID in another conversation, the two-column index raises `23505`. The recovery lookup intentionally still requires the exact `(sender_id, conversation_id, client_message_id)` tuple. It finds no row in the requested conversation and returns the original unique-violation as a failure. This is the expected fail-closed behavior, not a successful replay: a row from another conversation must never be reported as the requested conversation's sent message.
+- T23 exercises this exact case: same sender and client ID, different stored conversation, `23505`, no exact tuple match, and `replayed:false` with the error preserved. It is not a missing-recovery defect.
+- Do not broaden recovery to sender/client ID alone. Doing so could return a message belonging to another conversation and incorrectly claim the current send succeeded.
+
+M4 is not yet complete. The clarification resolves the index-A review question only; reload persistence, real Supabase integration verification, file/media retry scope, and final independent review remain open. Keep PR #9 Draft and Unmerged.
