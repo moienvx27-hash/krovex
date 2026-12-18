@@ -34,7 +34,7 @@ Scope: browser-side authentication flow improvements and static checks. This rep
 
 ## Validation status
 
-- Static checks are added in `tests/phase2_auth_audit.py`.
+- **Static authentication audit: PASS (13/13 checks).** GitHub Actions run [50315604146](https://github.com/moienvx27-hash/krovex/actions/runs/50315604146) completed successfully.\n- **JavaScript module syntax: PASS** in the same workflow.
 - Browser module syntax is checked by the dedicated GitHub Actions workflow.
 - Live email delivery, redirect allowlist, browser callback behavior, and session revocation have not yet been certified.
 - Do not claim Phase 2 complete until the hosted configuration and live flow checks pass.
