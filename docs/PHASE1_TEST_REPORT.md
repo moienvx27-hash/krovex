@@ -3,38 +3,78 @@
 Date: 2026-12-18
 Repository: `moienvx27-hash/krovex`
 Branch: `main`
-Scope: read-only baseline verification; no production data or schema changes.
+Scope: read-only production database verification plus static client hardening and CI validation.
 
-## Verified checks
+## Production database and Storage checks
 
 | # | Check | Result | Evidence |
 |---:|---|---|---|
-| 1 | Supabase project availability | PASS | Project status `ACTIVE_HEALTHY` |
-| 2 | PostgreSQL version | PASS | PostgreSQL 17.12 |
-| 3 | Public base-table inventory | PASS | 24 tables found |
-| 4 | RLS enabled on public base tables | PASS | 24/24 enabled |
-| 5 | Public RLS policy inventory | PASS | 60 policies found across 24 tables |
-| 6 | Private chat Storage bucket | PASS | `krovex-chat-files` exists and `public=false` |
-| 7 | Storage per-object limit | OBSERVED | 50 MiB; this is the current configured limit, not a 200 MiB release |
-| 8 | Security-definer function inventory | PASS | 14 functions inspected across `public` and `private` |
-| 9 | Fixed search_path on security-definer functions | PASS | All 14 have an explicit safe setting (`search_path=''` or `pg_catalog`) |
-| 10 | Anonymous execution of security-definer functions | PASS | `anon` has no EXECUTE privilege on all 14 |
-| 11 | Authenticated execution scope | OBSERVED | Only the intended private conversation RPC and membership/admin helpers are executable by `authenticated` among the inspected functions |
-| 12 | Migration history | PASS | 21 applied migrations inventoried; none replayed |
-| 13 | Deployment workflow | PASS | GitHub Pages run [50313497148](https://github.com/moienvx27-hash/krovex/actions/runs/50313497148) completed successfully |
-| 14 | Duplicate HTML IDs | PASS | No duplicate IDs in the inspected `index.html` |
-| 15 | Client-side hardening baseline | FINDINGS | No CSP or Referrer-Policy was found; one inline event attribute remains |
-| 16 | Password recovery UI | FINDING | Not present in the inspected page; scheduled for Phase 2 |
-| 17 | Supabase security/performance issue scan | FINDINGS | Leaked-password protection is disabled (one warning); 25 unused-index notices are informational and must not be blindly deleted |
+| 1 | Supabase project availability | PASS | `ACTIVE_HEALTHY`, PostgreSQL 17.12 |
+| 2 | Public base-table inventory | PASS | 24 tables found |
+| 3 | RLS enabled on public base tables | PASS | 24/24 enabled |
+| 4 | Public RLS policy inventory | PASS | 60 policies |
+| 5 | Anonymous table access | PASS | 0 public tables grant anon SELECT/INSERT/UPDATE/DELETE |
+| 6 | Anonymous/public RLS policies | PASS | 0 of the 60 policies target anon/public |
+| 7 | Security-definer functions | PASS | 14 inspected in `public` and `private` |
+| 8 | Fixed search_path on security-definer functions | PASS | 14/14 have explicit fixed search_path |
+| 9 | Anonymous execution of security-definer functions | PASS | 0/14 executable by `anon` |
+| 10 | Private chat Storage bucket | PASS | `krovex-chat-files` exists with `public=false` |
+| 11 | Storage object policies | PASS | 3 policies, all scoped to `authenticated`; 0 anon/public policies |
+| 12 | Storage membership isolation | PASS by policy inspection | Reads require conversation membership; uploads also require uploader folder to match `auth.uid()`; deletion is limited to uploader and conversation member |
+| 13 | Storage per-object limit | OBSERVED | 50 MiB current configured limit; not a 200 MiB release |
+| 14 | Migration history | PASS | 21 applied migrations inventoried; none replayed |
 
-## Explicitly not certified in Phase 1
+## Client hardening and automated checks
 
-- Two-account end-to-end authorization tests were not run. The available connected access does not provide two independently controlled, verified test accounts and credentials. Do not use the owner's password in automated tests.
-- A backup restore drill was not run; the available connected tools did not expose a safe independent restore workflow for this production project.
-- Full browser/device visual, accessibility, network, and load tests were not run. The web page could not be visually opened by the available browser inspection service.
-- The deployment success proves the Pages build/deploy workflow completed; it does not prove browser runtime or backend messaging works end-to-end.
-- The leaked-password protection warning depends on the Supabase plan/configuration. Do not claim it was fixed.
-- The 25 unused-index findings are observations only. Do not remove indexes without query-plan and workload evidence.
+The public client was hardened without changing Supabase data or auth configuration:
+
+- Moved inline browser JavaScript into `boot.js` and `app.js`.
+- Moved inline CSS into `styles.css`.
+- Added a restrictive Content Security Policy: same-origin default, no plugins/objects, scripts limited to same-origin plus the two Supabase SDK CDNs, and network connections limited to the configured Supabase HTTPS/WSS origin.
+- Added `strict-origin-when-cross-origin` Referrer-Policy.
+- Removed inline script/style blocks and inline event/style attributes from the HTML.
+- Kept the public publishable key only; no service-role or secret key appears in the public assets.
+- Preserved private-bucket signed URL downloads, HTML escaping, and the 50 MiB upload cap.
+
+Automated CI checks now verify:
+
+1. Unique HTML IDs.
+2. Required page anchors.
+3. No inline event-handler attributes.
+4. No inline style attributes.
+5. No inline scripts.
+6. External boot script reference.
+7. External module script reference.
+8. External stylesheet reference.
+9. Content Security Policy presence.
+10. Same-origin CSP defaults and object blocking.
+11. Restricted script source allowlist.
+12. No `unsafe-inline` in CSP.
+13. Restricted Supabase HTTPS/WSS connect origins.
+14. Referrer policy.
+15. No server-side Supabase secrets in public assets.
+16. Publishable key presence.
+17. Private-bucket signed URL flow.
+18. Upload size cap matches current 50 MiB bucket.
+19. Message HTML escaping.
+20. `noopener` for opened file windows.
+21. Session restore and auth-state listener wiring.
+22. Realtime message subscription wiring.
+23. JavaScript syntax check for `boot.js`.
+24. JavaScript module syntax check for `app.js`.
+
+<badge>CI PASS</badge> The workflow step "Validate KROVEX page, security policy, and client scripts" passed. The full GitHub Pages deployment also passed in run [50314536921](https://github.com/moienvx27-hash/krovex/actions/runs/50314536921).
+
+## Remaining warnings and blockers — not marked as passed
+
+- Supabase Auth leaked-password protection remains disabled. The current project plan does not expose this control for us to enable safely; this remains a security warning. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+- 25 unused-index notices are informational only. No index was dropped because usage history and query plans are required before safe removal.
+- Two-account end-to-end authorization tests were not run. No independent test account and credentials were available; the owner's password must not be used by automation.
+- A backup restore drill was not run. Available connected tools do not expose an independent safe restore workflow.
+- Full interactive browser/device visual and accessibility testing could not be completed. The deployment workflow proves build and deploy success, not live browser runtime correctness; the public page could not be opened by the available browser inspection service.
+- Auth password recovery UI remains absent and is assigned to Phase 2.
+- Followers/contacts-specific visibility behavior has not been validated with separate accounts. Current RLS expressions inspected for posts/statuses fail closed for non-public visibility, but the intended contacts/followers feature still needs end-to-end testing.
+- The existing client still has known feature gaps: no full E2EE, complete calls, push notifications, bot runtime, or AI provider runtime. Phase 1 does not certify these features.
 
 ## Safety and change log
 
@@ -42,7 +82,8 @@ Scope: read-only baseline verification; no production data or schema changes.
 - No table, RLS policy, function, trigger, bucket, auth user, conversation, message, or file was modified.
 - Existing user data and migration history were preserved.
 - The known malformed historical migration was not replayed.
+- Client hardening changes are limited to public static assets and CI checks.
 
 ## Phase 1 disposition
 
-**Baseline inventory and read-only checks are complete. Production release certification is not complete.** The three external verification items (two-account E2E, independent backup/restore, and real browser/device accessibility) remain explicit blockers and must not be represented as passed. Phase 2 may be planned, but the project should not be described as fully tested or production-secure until these blockers and the Phase 2/3 work are resolved.
+**Baseline inventory, database permission checks, static client hardening, and automated CI/deployment checks are complete. Full release certification is not complete.** The independent two-account E2E test, backup/restore drill, live browser/device accessibility test, and leaked-password protection warning remain open. Do not describe the project as fully tested or production-secure until these are resolved.
