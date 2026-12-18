@@ -7,6 +7,9 @@ on:
       - 'mockups/phase14/pages/**'
       - 'mockups/phase14/assets/**'
       - '.github/workflows/phase14-a11y-audit.yml'
+concurrency:
+  group: phase14-accessibility-audit
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
