@@ -20,7 +20,7 @@ security invoker
 set search_path = ''
 as $$
 begin
-  if coalesce(auth.role(), '') <> 'service_role'
+  if current_user not in ('service_role', 'postgres')
      and (
        new.host_id is distinct from old.host_id
        or new.state is distinct from old.state
@@ -44,4 +44,4 @@ for each row
 execute function public.krovex_guard_live_stream_managed_fields();
 
 comment on function public.krovex_guard_live_stream_managed_fields() is
-'Prevents authenticated clients from forging live stream ownership, lifecycle state, timestamps, or viewer counts.';
+'Prevents non-privileged callers from forging live stream ownership, lifecycle state, timestamps, or viewer counts; permits service_role and postgres.';
