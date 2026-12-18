@@ -32,7 +32,7 @@ check("password.length<10" in APP, "Client enforces the published 10-character m
 check("اگر حسابی با این ایمیل وجود داشته باشد" in APP, "Reset response avoids account enumeration")
 check("safeAuthError" in APP and "user already registered" in APP, "Auth errors avoid revealing whether an email is registered")
 check("scope:'local'" in APP, "Current-device sign-out is explicitly scoped")
-check("logoutAllBtn" in APP and "scope:'global'" in APP, "All-device sign-out revokes all active sessions")
+check("logoutAllBtn" in APP and "scope:'global'" in APP, "All-device sign-out invokes Supabase global sign-out scope")
 check("window.confirm(" in APP, "All-device sign-out requires user confirmation")
 check("auth.onAuthStateChange" in APP and "auth.getUser()" in APP, "Auth events and server-verified session restore remain wired")
 check("console.error('KROVEX auth operation failed" not in APP, "Raw authentication error objects are not logged")
