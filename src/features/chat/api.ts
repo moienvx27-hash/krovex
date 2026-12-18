@@ -39,7 +39,7 @@ export async function listMessages(
   const boundedPageSize = Math.max(1, Math.min(Math.floor(pageSize), 100));
   if (before) {
     const validTimestamp = !Number.isNaN(Date.parse(before.createdAt)) &&
-      /^\\d{4}-\\d{2}-\\d{2}T/.test(before.createdAt);
+      /^\d{4}-\d{2}-\d{2}T/.test(before.createdAt);
     const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(before.id);
     if (!validTimestamp || !validId) throw new Error('Invalid message cursor.');
   }
