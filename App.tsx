@@ -7,6 +7,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/lib/supabase';
 import ChatScreen from './src/features/chat/ChatScreen';
 import SettingsScreen from './src/features/settings/SettingsScreen';
+import SocialHubScreen from './src/features/social/SocialHubScreen';
 import {
   createDirectConversation, findUserByUsername, listMyConversations,
   type ConversationSummary, type PublicProfile,
@@ -249,7 +250,7 @@ export default function App() {
       </>}
 
       {tab === 'calls' && <View style={styles.empty}><Text style={styles.emptyTitle}>تماس‌ها</Text><Text style={styles.emptyText}>زیرساخت تماس صوتی و تصویری هنوز پیاده‌سازی نشده است.</Text></View>}
-      {tab === 'stories' && <View style={styles.empty}><Text style={styles.emptyTitle}>استوری‌ها</Text><Text style={styles.emptyText}>بخش استوری در مرحله توسعه است.</Text></View>}
+      {tab === 'stories' && <SocialHubScreen />}
 
       <View style={styles.aiCard}>
         <Text style={styles.aiTitle}>KROVEX AI</Text>
