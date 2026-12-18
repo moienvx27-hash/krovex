@@ -27,3 +27,9 @@
 
 @media(max-width:700px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.badge{min-width:22px;min-height:22px;display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border-radius:50%;font-weight:700}}
 .feed .pin button{margin-inline-start:auto;flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:50%;background:var(--bg-hover);color:var(--text-secondary)}
+
+.feed .pin summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-weight:600}
+.feed .pin summary::-webkit-details-marker{display:none}
+.feed .pin p{margin:8px 0 0;padding-inline-start:24px;color:var(--text-secondary);font-size:12px}
+.feed .pin:not([open]){min-height:0}
+.message::after{z-index:0}
