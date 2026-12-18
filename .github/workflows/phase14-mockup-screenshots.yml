@@ -6,6 +6,9 @@ on:
       - 'mockups/phase14/pages/**'
       - 'mockups/phase14/assets/**'
       - '.github/workflows/phase14-mockup-screenshots.yml'
+concurrency:
+  group: phase14-mockup-screenshots
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -36,7 +39,7 @@ jobs:
             const dir='mockups/phase14/screenshots';
             const pages=fs.readdirSync('mockups/phase14/pages').filter(x=>x.endsWith('.html')).sort();
             for (const file of pages) {
-              const desktop=/desktop|profile-panel|group-info|wallpaper-comparison/.test(file);
+              const desktop=/desktop|profile-panel|wallpaper-comparison/.test(file);
               const theme=/dark/.test(file)?'dark':'light';
               const folder=desktop?'desktop':(theme==='dark'?'mobile-dark':'mobile-light');
               const viewport=desktop?{width:1440,height:900}:{width:390,height:844};
