@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 
-const supabaseMock = await readFile(new URL('./supabase-mock.mjs', import.meta.url), 'utf8');
+const supabaseMock = readFileSync(new URL('./supabase-mock.mjs', import.meta.url), 'utf8');
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://esm.sh/**', route => route.fulfill({
