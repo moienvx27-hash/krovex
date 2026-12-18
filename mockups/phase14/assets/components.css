@@ -216,3 +216,8 @@ body{min-height:100vh;line-height:1.65;background:radial-gradient(ellipse at 8% 
   .bottomnav .nav-icon{display:none!important}
   .bottomnav .nav-label::before{content:none!important;display:none!important}
 }
+
+
+/* Phase 14 contrast remediation — solid, measured controls */
+.chip.active{background:#5B4BD6!important;background-image:none!important;border-color:#5B4BD6!important;color:#fff!important}
+button.primary,.composer button.primary{background:#5B4BD6!important;background-image:none!important;border-color:#5B4BD6!important;color:#fff!important;box-shadow:0 6px 16px rgba(91,75,214,.22)}
