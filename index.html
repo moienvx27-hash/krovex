@@ -1,111 +1,46 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071d22">
-  <title>ورود و ثبت‌نام | KROVEX</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#071d22;color:#eaf5f1;font-family:Tahoma,Arial,sans-serif}
-    main{width:min(100%,460px);background:#102b2e;border:1px solid #28504a;border-radius:22px;padding:28px;box-shadow:0 20px 60px #0005}
-    .logo{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 14px;border-radius:18px;background:#087b69;color:white;font-size:32px;font-weight:900}
-    h1{text-align:center;margin:0;font-size:25px;letter-spacing:2px}h2{text-align:center;font-size:19px;margin:12px 0;color:#d9eee7}
-    p{font-size:13px;line-height:2;color:#aac6bd;text-align:center}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 12px}
-    .tabs button{margin:0;padding:12px;background:#183c3a;color:#c4ddd4;border:1px solid #355d56}
-    .tabs button.active{background:#087b69;color:#fff;border-color:#087b69}
-    label{display:block;font-size:12px;color:#c5dcd4;margin:14px 0 7px}
-    input{width:100%;padding:13px;border-radius:10px;border:1px solid #355d56;background:#0b2024;color:#fff;font-size:14px;outline:none}
-    input:focus{border-color:#47c9a8}
-    button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:11px;background:#087b69;color:#fff;font-weight:900;font-size:15px;cursor:pointer}
-    button:disabled{opacity:.6;cursor:wait}.notice{margin-top:14px;padding:12px;border-radius:10px;background:#183c38;color:#dff8ed;line-height:1.9;font-size:13px;display:none}
-    .link{display:block;text-align:center;margin-top:14px;color:#70d8bd;background:none;border:0;padding:8px;font-size:12px}
-    .foot{font-size:11px;color:#7f9e94;margin-top:18px}
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07130f"><title>KROVEX | پیام‌رسان</title>
+<style>
+:root{color-scheme:dark;--bg:#07130f;--panel:#0d1d17;--panel2:#12271e;--line:#203a2e;--green:#20d69a;--gold:#d8b76a;--muted:#91a99c;--text:#effaf4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#174b36 0,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:320px 1fr;max-width:1440px;margin:auto;padding:18px;gap:14px}
+.sidebar,.chat,.auth{background:rgba(13,29,23,.94);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 55px #0005}
+.sidebar{display:flex;flex-direction:column;min-height:calc(100vh - 36px);overflow:hidden}.brand{padding:22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0d3d2c,#20d69a);display:grid;place-items:center;font-size:25px;font-weight:900;color:#06140e;box-shadow:0 0 24px #20d69a33}.brand strong{font-size:20px;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.profile{padding:14px 18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center}.search{margin:0 14px 14px}.search input,.auth input{width:100%;background:#081710;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:13px;outline:none}.search input:focus,.auth input:focus{border-color:var(--green)}.section{padding:8px 18px;color:var(--gold);font-size:11px;letter-spacing:1px}.list{overflow:auto;flex:1}.empty{padding:22px;color:var(--muted);font-size:13px;line-height:2;text-align:center}.conv{width:100%;display:flex;gap:12px;align-items:center;text-align:right;background:none;border:0;color:var(--text);padding:13px 17px;border-top:1px solid #ffffff08}.conv:hover,.conv.active{background:#173326}.avatar{width:42px;height:42px;flex:none;border-radius:15px;background:linear-gradient(145deg,#1d5039,#123124);display:grid;place-items:center;color:#8ff0c6;font-weight:bold}.conv b{display:block;font-size:13px}.conv small{color:var(--muted);display:block;margin-top:5px;font-size:11px}.sidefoot{border-top:1px solid var(--line);padding:14px;display:flex;gap:8px}.btn{border:1px solid var(--line);background:#173326;color:var(--text);padding:11px 14px;border-radius:12px}.btn.primary{background:linear-gradient(120deg,#0e9b6b,#20d69a);border:0;color:#04130c;font-weight:bold}.btn:disabled{opacity:.5;cursor:not-allowed}.chat{display:flex;flex-direction:column;min-height:calc(100vh - 36px);overflow:hidden}.chathead{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:12px}.chathead b{font-size:15px}.chathead small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.feed{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}.welcome{margin:auto;text-align:center;max-width:440px;color:var(--muted);line-height:2}.welcome .mark{margin:0 auto 15px;width:70px;height:70px;font-size:38px}.bubble{max-width:min(75%,560px);padding:12px 15px;border-radius:17px;background:#142b20;border:1px solid #254333;line-height:1.9;overflow-wrap:anywhere}.bubble.mine{align-self:flex-start;background:#0d5038;border-color:#14734e}.bubble small{display:block;color:#a6c4b4;font-size:10px;margin-top:5px}.composer{border-top:1px solid var(--line);padding:15px;display:flex;gap:10px}.composer input{flex:1;min-width:0;background:#081710;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);outline:none}.hint{font-size:10px;color:var(--muted);text-align:center;padding:0 12px 12px}.authwrap{min-height:100vh;display:grid;place-items:center;padding:18px}.auth{width:min(100%,440px);padding:28px}.auth h1{margin:14px 0 8px}.auth p{color:var(--muted);font-size:13px;line-height:2}.auth form{display:grid;gap:12px;margin-top:22px}.auth .actions{display:flex;gap:8px}.status{font-size:12px;color:var(--gold);min-height:22px}.hidden{display:none!important}.newrow{display:flex;gap:7px;padding:0 14px 14px;flex-wrap:wrap}.newrow input{min-width:0;flex:1;background:#081710;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px}.newrow .btn{padding:9px 10px;font-size:12px}.filebtn{white-space:nowrap}.bubble .filelink{display:inline-block;margin-top:8px;padding:6px 10px;border:1px solid #ffffff2a;border-radius:9px;color:#b9f4d8;background:#071b13;font-size:12px}.bubble .filelink:hover{background:#123a28}
+@media(max-width:760px){.shell{display:flex;flex-direction:column;padding:8px;gap:8px}.sidebar{min-height:auto;max-height:42vh}.brand{padding:12px}.profile{padding:8px 14px}.list{max-height:170px}.chat{min-height:56vh;flex:1}.chathead{height:60px}.feed{padding:14px}.bubble{max-width:88%}.sidefoot{padding:9px}.shell{min-height:100dvh}.sidebar{border-radius:17px}.chat{border-radius:17px}}
+</style>
 </head>
 <body>
-<main>
-  <div class="logo">K</div>
-  <h1>KROVEX</h1>
-  <h2 id="heading">ورود به حساب کاربری</h2>
-  <p>برای ورود از ایمیلی که هنگام ثبت‌نام استفاده کردی و رمز عبورت استفاده کن.</p>
-  <div class="tabs" role="tablist" aria-label="انتخاب ورود یا ثبت‌نام">
-    <button id="loginTab" class="active" type="button">ورود</button>
-    <button id="signupTab" type="button">ثبت‌نام</button>
-  </div>
-  <form id="authForm">
-    <div id="profileFields" hidden>
-      <label for="fullName">نام نمایشی</label>
-      <input id="fullName" autocomplete="name" placeholder="ویکسور">
-      <label for="username">نام کاربری</label>
-      <input id="username" autocomplete="username" value="vixor" dir="ltr">
-    </div>
-    <label for="email">ایمیل</label>
-    <input id="email" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr">
-    <label for="password">رمز عبور</label>
-    <input id="password" type="password" autocomplete="current-password" minlength="10" required placeholder="رمز عبور" dir="ltr">
-    <button id="submit" type="submit">ورود به KROVEX</button>
-  </form>
-  <button id="reset" class="link" type="button">رمز عبورم را فراموش کرده‌ام</button>
-  <div id="notice" class="notice" role="status" aria-live="polite"></div>
-  <p class="foot">رمز عبور فقط مستقیماً به سرویس احراز هویت Supabase ارسال می‌شود و در این صفحه ذخیره یا برای مدیر سایت نمایش داده نمی‌شود.</p>
-</main>
-<script>
-  const client = window.supabase.createClient(
-    'https://idptmiyntxcleikqtswp.supabase.co',
-    'sb_publishable_rJavpeh3GhCHeCSIkeJDVg_swXynLhd'
-  );
-  const form=document.getElementById('authForm'), button=document.getElementById('submit'), notice=document.getElementById('notice');
-  const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
-  const heading=document.getElementById('heading'), profileFields=document.getElementById('profileFields'), reset=document.getElementById('reset');
-  let mode='login';
-  function setMode(next){
-    mode=next; notice.style.display='none';
-    const signup=mode==='signup';
-    loginTab.classList.toggle('active',!signup); signupTab.classList.toggle('active',signup);
-    heading.textContent=signup?'ساخت حساب کاربری':'ورود به حساب کاربری';
-    profileFields.hidden=!signup;
-    document.getElementById('password').autocomplete=signup?'new-password':'current-password';
-    button.textContent=signup?'ثبت‌نام در KROVEX':'ورود به KROVEX';
-    reset.hidden=signup;
-  }
-  loginTab.addEventListener('click',()=>setMode('login'));
-  signupTab.addEventListener('click',()=>setMode('signup'));
-  function show(message){notice.textContent=message;notice.style.display='block';}
-  form.addEventListener('submit',async(event)=>{
-    event.preventDefault();button.disabled=true;notice.style.display='none';
-    const original=button.textContent;button.textContent=mode==='login'?'در حال ورود…':'در حال ثبت‌نام…';
-    try{
-      const email=document.getElementById('email').value.trim().toLowerCase();
-      const password=document.getElementById('password').value;
-      if(mode==='login'){
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error) throw error;
-        show('ورود موفق بود. حساب شما احراز هویت شد. اتصال این صفحه به محیط کامل پیام‌رسان هنوز در حال تکمیل است.');
-      }else{
-        const username=document.getElementById('username').value.trim().toLowerCase()||'vixor';
-        const fullName=document.getElementById('fullName').value.trim()||'ویکسور';
-        if(!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error('نام کاربری باید ۳ تا ۲۴ حرف کوچک انگلیسی، عدد یا زیرخط باشد.');
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{username,full_name:fullName},emailRedirectTo:location.origin+location.pathname}});
-        if(error) throw error;
-        show(data.session?'حساب شما با موفقیت ساخته شد.':'درخواست ثبت‌نام ثبت شد. ایمیل خود را تأیید کنید، سپس از بخش ورود وارد شوید.');
-      }
-    }catch(error){show(error instanceof Error?error.message:'عملیات انجام نشد. لطفاً دوباره تلاش کنید.');}
-    finally{button.disabled=false;button.textContent=original;}
-  });
-  reset.addEventListener('click',async()=>{
-    notice.style.display='none';
-    const email=document.getElementById('email').value.trim().toLowerCase();
-    if(!email){show('ابتدا ایمیل حساب خود را وارد کن.');return;}
-    reset.disabled=true;reset.textContent='در حال ارسال…';
-    try{
-      const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-      if(error) throw error;
-      show('اگر این ایمیل حساب فعالی داشته باشد، پیام بازیابی رمز برای آن ارسال می‌شود. صندوق ورودی و هرزنامه را بررسی کن.');
-    }catch(error){show(error instanceof Error?error.message:'ارسال درخواست بازیابی ناموفق بود.');}
-    finally{reset.disabled=false;reset.textContent='رمز عبورم را فراموش کرده‌ام';}
-  });
+<div id="authView" class="authwrap"><section class="auth"><div class="mark">K</div><h1>KROVEX</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="email" autocomplete="email" placeholder="ایمیل" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit">ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
+<div id="appView" class="shell hidden"><aside class="sidebar"><div class="brand"><div class="mark">K</div><div><strong>KROVEX</strong><small>CHAT • CONNECT • SHARE</small></div></div><div class="profile"><span id="myName">حساب کاربری</span><span id="onlineState">● آنلاین</span></div><div class="search"><input id="searchBox" placeholder="جست‌وجوی گفتگوها…"></div><div class="section">گفتگوهای من</div><div id="conversationList" class="list"><div class="empty">برای شروع، یک گفتگوی جدید بساز.</div></div><div class="newrow"><input id="usernameInput" placeholder="نام کاربری مخاطب"><button id="newChatBtn" class="btn primary" title="گفتگوی خصوصی">چت</button><button id="newGroupBtn" class="btn" title="ساخت گروه">گروه +</button><button id="newChannelBtn" class="btn" title="ساخت کانال">کانال +</button><button id="addMemberBtn" class="btn" title="افزودن عضو به گروه یا کانال">افزودن</button></div><div class="sidefoot"><button id="refreshBtn" class="btn">به‌روزرسانی</button><button id="logoutBtn" class="btn">خروج</button></div></aside>
+<main class="chat"><header class="chathead"><div class="avatar">K</div><div><b id="chatTitle">به KROVEX خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div></header><section id="feed" class="feed"><div class="welcome"><div class="mark">K</div><b>به KROVEX خوش آمدی</b><div>از فهرست کناری یک گفتگو انتخاب کن یا با نام کاربری مخاطب، گفتگوی تازه‌ای بساز.</div></div></section><form id="composer" class="composer"><input id="messageInput" maxlength="20000" placeholder="پیامت را بنویس…" autocomplete="off" disabled><input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,audio/mpeg,audio/mp4,audio/ogg,audio/webm,video/mp4,video/webm"><button id="fileBtn" type="button" class="btn filebtn" disabled>پیوست</button><button id="sendBtn" class="btn primary" disabled>ارسال</button></form><div class="hint">نسخهٔ آزمایشی وب • از ارسال اطلاعات حساس خودداری کن.</div></main></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const SUPABASE_URL='https://idptmiyntxcleikqtswp.supabase.co';
+const SUPABASE_KEY='sb_publishable_rJavpeh3GhCHeCSIkeJDVg_swXynLhd';
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let user=null, active=null, channel=null, presenceChannel=null, presenceUserId=null, conversations=[], messageIds=new Set(), signupMode=false;
+const say=(id,msg)=>$(id).textContent=msg;
+function escapeHtml(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showAuth(){ $('authView').classList.remove('hidden');$('appView').classList.add('hidden'); }
+function showApp(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden'); }
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;say('authStatus',signupMode?'در حال ساخت حساب…':'در حال ورود…');try{let result;if(signupMode){const username=$('username').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('نام کاربری باید ۳ تا ۲۴ حرف کوچک انگلیسی، عدد یا زیرخط باشد.');if(!$('fullName').value.trim())throw new Error('نام نمایشی را وارد کن.');result=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value,options:{data:{username,full_name:$('fullName').value.trim()}}});}else{result=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});}const {data,error}=result;if(error)throw error;say('authStatus',signupMode?(data.session?'حساب ساخته شد؛ در حال ورود…':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.'):'ورود موفق؛ در حال بارگذاری پیام‌رسان…');}catch(err){say('authStatus',err.message||'ورود یا ثبت‌نام ناموفق بود.');console.error(err);}finally{btn.disabled=false;}});
+$('signupBtn').addEventListener('click',()=>{signupMode=!signupMode;$('fullName').classList.toggle('hidden',!signupMode);$('username').classList.toggle('hidden',!signupMode);$('fullName').required=signupMode;$('username').required=signupMode;$('password').value='';$('password').setAttribute('autocomplete',signupMode?'new-password':'current-password');$('password').placeholder=signupMode?'رمز عبور (حداقل ۱۰ نویسه)':'رمز عبور';$('loginBtn').textContent=signupMode?'ثبت‌نام':'ورود';$('signupBtn').textContent=signupMode?'بازگشت به ورود':'ساخت حساب';say('authStatus',signupMode?'نام نمایشی و نام کاربری را هم وارد کن.':'');});
+$('logoutBtn').addEventListener('click',async()=>{if(presenceChannel){await db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;}await db.auth.signOut();});
+$('refreshBtn').addEventListener('click',loadConversations);
+$('searchBox').addEventListener('input',renderConversations);
+async function createChat(){const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle||!user)return;const btn=$('newChatBtn');btn.disabled=true;try{const {data:person,error:pe}=await db.from('profiles').select('id,username,full_name').eq('username',handle).maybeSingle();if(pe||!person){alert(pe?.message||'این نام کاربری پیدا نشد.');return;}if(person.id===user.id){alert('نمی‌توانی با خودت گفتگو بسازی.');return;}const {data,error}=await db.rpc('create_direct_conversation',{p_other_user_id:person.id});if(error){alert(error.message);return;}$('usernameInput').value='';await loadConversations();if(data)await openConversation(data);}catch(err){console.error(err);alert('خطا در ساخت گفتگو؛ دوباره تلاش کن.');}finally{btn.disabled=false;}}$('newChatBtn').addEventListener('click',createChat);$('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createChat();}});\nasync function createRoom(kind){if(!user)return;const title=prompt(kind==='group'?'نام گروه را وارد کن:':'نام کانال را وارد کن:');if(!title?.trim())return;const clean=title.trim().slice(0,120);try{const {data,error}=await db.from('conversations').insert({kind,title:clean,created_by:user.id}).select('id').single();if(error)throw error;await loadConversations();if(data?.id)await openConversation(data.id);}catch(err){console.error(err);alert('ساخت '+(kind==='group'?'گروه':'کانال')+' انجام نشد: '+(err.message||'خطای اتصال'));}}\n$('newGroupBtn').addEventListener('click',()=>createRoom('group'));$('newChannelBtn').addEventListener('click',()=>createRoom('channel'));\n$('addMemberBtn').addEventListener('click',async()=>{if(!active||active.kind==='direct'){alert('ابتدا یک گروه یا کانال را باز کن.');return;}const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle)return;try{const {data:p,error:pe}=await db.from('profiles').select('id,username').eq('username',handle).maybeSingle();if(pe||!p)throw pe||new Error('کاربر پیدا نشد.');const {error}=await db.from('conversation_members').insert({conversation_id:active.id,user_id:p.id,role:'member'});if(error)throw error;$('usernameInput').value='';alert('عضو با موفقیت اضافه شد.');}catch(err){console.error(err);alert('افزودن عضو ناموفق بود: '+(err.message||''));}});
+function renderConversations(){const q=$('searchBox').value.trim().toLowerCase();const rows=conversations.filter(c=>(c.title||c.peer?.full_name||c.peer?.username||'گفتگو').toLowerCase().includes(q));$('conversationList').innerHTML=rows.length?rows.map(c=>'<button class="conv '+(active?.id===c.id?'active':'')+'" data-id="'+c.id+'"><div class="avatar">'+escapeHtml((c.title||c.peer?.full_name||c.peer?.username||'K').slice(0,1).toUpperCase())+'</div><div><b>'+escapeHtml(c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی')+'</b><small>'+(c.kind==='direct'?'گفتگوی خصوصی':escapeHtml(c.kind))+'</small></div></button>').join(''):'<div class="empty">گفتگویی پیدا نشد.</div>';document.querySelectorAll('.conv').forEach(b=>b.addEventListener('click',()=>openConversation(b.dataset.id)));}
+async function loadConversations(){if(!user)return;const {data:members,error}=await db.from('conversation_members').select('conversation_id,role').eq('user_id',user.id);if(error){console.error(error);return;}const ids=(members||[]).map(x=>x.conversation_id);if(!ids.length){conversations=[];renderConversations();return;}const {data:cs,error:ce}=await db.from('conversations').select('id,kind,title,last_message_at').in('id',ids).order('last_message_at',{ascending:false,nullsFirst:false});if(ce){console.error(ce);return;}const result=[];for(const c of cs||[]){let peer=null;if(c.kind==='direct'){const {data:ms}=await db.from('conversation_members').select('user_id').eq('conversation_id',c.id).neq('user_id',user.id).limit(1);if(ms?.[0]){const {data:p}=await db.from('profiles').select('username,full_name').eq('id',ms[0].user_id).maybeSingle();peer=p;}}result.push({...c,peer});}conversations=result;renderConversations();}
+async function openConversation(id){const c=conversations.find(x=>x.id===id);if(!c)return;active=c;messageIds.clear();$('feed').innerHTML='';say('chatTitle',c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی');say('chatSub','در حال اتصال…');$('messageInput').disabled=false;$('sendBtn').disabled=false;$('fileBtn').disabled=false;$('fileBtn').disabled=false;renderConversations();if(channel)await db.removeChannel(channel);channel=db.channel('messages-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{if(active?.id===id)appendMessage(payload.new);}).subscribe(status=>{if(active?.id===id)say('chatSub',status==='SUBSCRIBED'?'اتصال زنده':'در انتظار اتصال…');});await loadMessages();}
+function appendMessage(m){if(!m?.id||messageIds.has(m.id))return;messageIds.add(m.id);const node=document.createElement('div');node.className='bubble '+(m.sender_id===user.id?'mine':'');const filePath=m.metadata?.storage_path;const isFile=m.kind==='file'||m.kind==='image';node.innerHTML=escapeHtml(m.body||'')+(isFile&&filePath?'<button type=\"button\" class=\"filelink\" data-file-path=\"'+escapeHtml(filePath)+'\">دریافت فایل</button>':'')+'<small>'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</small>';const fileButton=node.querySelector('[data-file-path]');if(fileButton)fileButton.addEventListener('click',async()=>{fileButton.disabled=true;try{const {data,error}=await db.storage.from('krovex-chat-files').createSignedUrl(filePath,60);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');}catch(err){alert('دریافت فایل ممکن نشد: '+(err.message||''));}finally{fileButton.disabled=false;}});$('feed').appendChild(node);$('feed').scrollTop=$('feed').scrollHeight;}
+$('fileBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async()=>{const file=$('fileInput').files?.[0],conversationId=active?.id;if(!file||!conversationId||!user)return;const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);if(!allowedTypes.has(file.type)){alert('این نوع فایل پشتیبانی نمی‌شود. تصویر، PDF، متن، صدا یا ویدیوی مجاز انتخاب کن.');$('fileInput').value='';return;}if(file.size>50*1024*1024){alert('حداکثر حجم فایل ۵۰ مگابایت است.');$('fileInput').value='';return;}const btn=$('fileBtn');btn.disabled=true;btn.textContent='در حال ارسال…';let path=null;try{const safeName=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_').slice(0,180)||'file';path=conversationId+'/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;const {error:uploadError}=await db.storage.from('krovex-chat-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(uploadError)throw uploadError;const kind=file.type.startsWith('image/')?'image':'file';const {data:msg,error:messageError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,kind,body:file.name,metadata:{storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size}}).select('id').single();if(messageError)throw messageError;const {error:attachmentError}=await db.from('message_attachments').insert({message_id:msg.id,conversation_id:conversationId,uploaded_by:user.id,storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size});if(attachmentError)console.warn('Attachment index insert failed:',attachmentError);if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);if(path)await db.storage.from('krovex-chat-files').remove([path]);alert('ارسال فایل انجام نشد: '+(err.message||'خطای اتصال'));}finally{btn.disabled=!active;btn.textContent='پیوست';$('fileInput').value='';}});\nasync function loadMessages(){const conversationId=active?.id;if(!conversationId)return;const {data,error}=await db.from('messages').select('id,sender_id,body,created_at,kind,metadata').eq('conversation_id',conversationId).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);if(active?.id!==conversationId)return;if(error){$('feed').innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';return;}messageIds.clear();$('feed').innerHTML='';(data||[]).forEach(appendMessage);}
+$('composer').addEventListener('submit',async e=>{e.preventDefault();const body=$('messageInput').value.trim(),conversationId=active?.id;if(!body||!conversationId||!user)return;$('sendBtn').disabled=true;try{const {error}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body,kind:'text'});if(error){alert(error.message);return;}$('messageInput').value='';if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);alert('ارسال پیام انجام نشد؛ اتصال را بررسی کن.');}finally{$('sendBtn').disabled=!active;}});
+async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user)start();else{if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;active=null;messageIds.clear();showAuth();}});
+start();
 </script>
-</body>
-</html>
+</body></html>
