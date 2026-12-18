@@ -18,6 +18,12 @@ const authReturnUrl=window.location.origin+window.location.pathname;
 const $=id=>document.getElementById(id);
 let user=null, active=null, channel=null, presenceChannel=null, presenceUserId=null, conversations=[], messageIds=new Set(), signupMode=false, recoveryMode=false, resetRequestMode=false;
 const say=(id,msg)=>$(id).textContent=msg;
+function safeAuthError(err){
+ const message=String(err?.message||'');
+ if(/invalid login credentials|user already registered|already been registered|email not confirmed|user not found/i.test(message)) return 'اطلاعات ورود یا ثبت‌نام معتبر نیست یا نیاز به بررسی ایمیل دارد.';
+ if(/fetch|network|timeout|failed to fetch/i.test(message)) return 'ارتباط با سرویس ورود برقرار نشد. اتصال اینترنت را بررسی و دوباره تلاش کن.';
+ return 'درخواست احراز هویت انجام نشد. اطلاعات را بررسی و دوباره تلاش کن.';
+}
 function escapeHtml(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showAuth(){ $('authView').classList.remove('hidden');$('appView').classList.add('hidden'); }
 function showApp(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden'); }
@@ -28,8 +34,8 @@ $('drawerScrim').addEventListener('click',closeDrawer);
 function setAuthMode(mode){
  signupMode=mode==='signup'; recoveryMode=mode==='recovery'; resetRequestMode=mode==='reset';
  $('fullName').classList.toggle('hidden',!signupMode); $('username').classList.toggle('hidden',!signupMode);
- $('confirmPassword').classList.toggle('hidden',!recoveryMode); $('password').classList.toggle('hidden',resetRequestMode);
- $('fullName').required=signupMode; $('username').required=signupMode; $('password').required=!resetRequestMode; $('confirmPassword').required=recoveryMode;
+ $('confirmPassword').classList.toggle('hidden',!(signupMode||recoveryMode)); $('password').classList.toggle('hidden',resetRequestMode);
+ $('fullName').required=signupMode; $('username').required=signupMode; $('password').required=!resetRequestMode; $('confirmPassword').required=signupMode||recoveryMode;
  $('password').value=''; $('confirmPassword').value='';
  $('password').setAttribute('autocomplete',signupMode||recoveryMode?'new-password':'current-password');
  $('password').placeholder=recoveryMode?'رمز عبور جدید (حداقل ۱۰ نویسه)':'رمز عبور (حداقل ۱۰ نویسه)';
@@ -50,7 +56,7 @@ $('authForm').addEventListener('submit',async e=>{
   }
   const password=$('password').value;
   if(password.length<10) throw new Error('رمز عبور باید حداقل ۱۰ نویسه داشته باشد.');
-  if(recoveryMode){
+  if(recoveryMode||signupMode){
    if(password!==$('confirmPassword').value) throw new Error('تکرار رمز عبور با رمز جدید یکسان نیست.');
    result=await db.auth.updateUser({password});
    if(result.error) throw result.error;
@@ -65,7 +71,7 @@ $('authForm').addEventListener('submit',async e=>{
   }else result=await db.auth.signInWithPassword({email,password});
   if(result.error) throw result.error;
   say('authStatus',signupMode?(result.data.session?'حساب ساخته شد؛ در حال ورود…':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.'):'ورود موفق؛ در حال بارگذاری پیام‌رسان…');
- }catch(err){say('authStatus',err.message||'درخواست انجام نشد. دوباره تلاش کن.');console.error('KROVEX auth operation failed:',err);}
+ }catch(err){const ownValidation=['نام کاربری باید','نام نمایشی را','رمز عبور باید','تکرار رمز عبور','ایمیل را وارد کن'];const message=String(err?.message||'');say('authStatus',ownValidation.some(x=>message.startsWith(x))?message:safeAuthError(err));}
  finally{btn.disabled=false;}
 });
 $('signupBtn').addEventListener('click',()=>setAuthMode(signupMode?'login':'signup'));
@@ -84,7 +90,7 @@ function appendMessage(m){if(!m?.id||messageIds.has(m.id))return;messageIds.add(
 $('fileBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async()=>{const file=$('fileInput').files?.[0],conversationId=active?.id;if(!file||!conversationId||!user)return;const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);if(!allowedTypes.has(file.type)){alert('این نوع فایل پشتیبانی نمی‌شود. تصویر، PDF، متن، صدا یا ویدیوی مجاز انتخاب کن.');$('fileInput').value='';return;}if(file.size>50*1024*1024){alert('حداکثر حجم فایل ۵۰ مگابایت است.');$('fileInput').value='';return;}const btn=$('fileBtn');btn.disabled=true;btn.textContent='در حال ارسال…';let path=null;try{const safeName=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_').slice(0,180)||'file';path=conversationId+'/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;const {error:uploadError}=await db.storage.from('krovex-chat-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(uploadError)throw uploadError;const kind=file.type.startsWith('image/')?'image':'file';const {data:msg,error:messageError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,kind,body:file.name,metadata:{storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size}}).select('id').single();if(messageError)throw messageError;const {error:attachmentError}=await db.from('message_attachments').insert({message_id:msg.id,conversation_id:conversationId,uploaded_by:user.id,storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size});if(attachmentError)console.warn('Attachment index insert failed:',attachmentError);if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);if(path)await db.storage.from('krovex-chat-files').remove([path]);alert('ارسال فایل انجام نشد: '+(err.message||'خطای اتصال'));}finally{btn.disabled=!active;btn.textContent='پیوست';$('fileInput').value='';}});
 async function loadMessages(){const conversationId=active?.id;if(!conversationId)return;const {data,error}=await db.from('messages').select('id,sender_id,body,created_at,kind,metadata').eq('conversation_id',conversationId).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);if(active?.id!==conversationId)return;if(error){$('feed').innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';return;}messageIds.clear();$('feed').innerHTML='';(data||[]).forEach(appendMessage);}
 $('composer').addEventListener('submit',async e=>{e.preventDefault();const body=$('messageInput').value.trim(),conversationId=active?.id;if(!body||!conversationId||!user)return;$('sendBtn').disabled=true;try{const {error}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body,kind:'text'});if(error){alert(error.message);return;}$('messageInput').value='';if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);alert('ارسال پیام انجام نشد؛ اتصال را بررسی کن.');}finally{$('sendBtn').disabled=!active;}});
-async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
+async function start(){const {data:{user:verifiedUser},error:verifyError}=await db.auth.getUser();if(verifyError){showAuth();say('authStatus','اعتبار نشست در حال حاضر تأیید نشد. اتصال را بررسی و دوباره وارد شو.');return;}user=verifiedUser||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
 db.auth.onAuthStateChange((event,session)=>{
  user=session?.user||null;
  if(event==='PASSWORD_RECOVERY'){setAuthMode('recovery');showAuth();say('authStatus','لینک معتبر است. رمز عبور جدید را دو بار وارد کن.');return;}
