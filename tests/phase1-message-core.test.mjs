@@ -94,6 +94,9 @@ test('T13 — sign-out invalidates fetches and clears state and feed', () => {
   assert.ok(source.includes('activeMessages=[];messageIds.clear();$(\'feed\').innerHTML=\'\''));
 });
 test('T14 — refresh uses full render with scroll-anchor preservation', () => {
+  const open=extractFunction('openConversation');
+  assert.ok(open.includes('const sameConversation=active?.id===id'));
+  assert.ok(open.includes('if(!sameConversation)'));
   assert.ok(extractFunction('loadMessages').includes('renderAllMessages()'));
   assert.ok(extractFunction('renderAllMessages').includes('captureScrollAnchor(feed)'));
   assert.ok(extractFunction('renderAllMessages').includes('restoreScrollAnchor(feed,anchor)'));
