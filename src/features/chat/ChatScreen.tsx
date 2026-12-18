@@ -67,7 +67,7 @@ export default function ChatScreen({ conversationId, userId, title = 'گفتگو
     setSending(true);
     setError('');
     try {
-      const sent = await sendTextMessage(conversationId, userId, newClientMessageId(), body);
+      const sent = await sendTextMessage(conversationId, newClientMessageId(), body);
       setMessages(current => current.some(item => item.id === sent.id) ? current : [...current, sent]);
       setDraft('');
     } catch (reason) {
