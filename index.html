@@ -1357,36 +1357,42 @@ function sendGroupMessage() {
 
   const safeMessage = escapeGroupHTML(message);
 
-  let replyHTML = "";
-
-  if (groupReplyTarget) {
-    replyHTML = `
-      <div class="group-reply">
-        پاسخ به ${escapeGroupHTML(groupReplyTarget.author)}:
-        ${escapeGroupHTML(groupReplyTarget.message)}
-      </div>
-    `;
-  }
-
   const item = document.createElement("div");
   item.className = "group-message own";
 
-  item.innerHTML = `
-    ${replyHTML}
-    <div class="group-author">شما</div>
-    <div class="group-message-text">${safeMessage}</div>
-    <div class="group-message-time">
-      ${new Date().toLocaleTimeString("fa-IR", {
-        hour:"2-digit",
-        minute:"2-digit"
-      })}
-    </div>
-    <button class="group-reply-button"
-      onclick="replyToGroupMessage('شما', ${JSON.stringify(message)})">
-      پاسخ به پیام
-    </button>
-  `;
+  if (groupReplyTarget) {
+    const reply = document.createElement("div");
+    reply.className = "group-reply";
+    reply.textContent =
+      "پاسخ به " + groupReplyTarget.author + ": " +
+      groupReplyTarget.message;
+    item.appendChild(reply);
+  }
 
+  const author = document.createElement("div");
+  author.className = "group-author";
+  author.textContent = "شما";
+
+  const body = document.createElement("div");
+  body.className = "group-message-text";
+  body.textContent = message;
+
+  const time = document.createElement("div");
+  time.className = "group-message-time";
+  time.textContent = new Date().toLocaleTimeString("fa-IR", {
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+
+  const replyButton = document.createElement("button");
+  replyButton.className = "group-reply-button";
+  replyButton.type = "button";
+  replyButton.textContent = "پاسخ به پیام";
+  replyButton.addEventListener("click", () => {
+    replyToGroupMessage("شما", message);
+  });
+
+  item.append(author, body, time, replyButton);
   list.appendChild(item);
   list.scrollTop = list.scrollHeight;
 
