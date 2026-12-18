@@ -17,6 +17,7 @@ const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let user=null, active=null, channel=null, presenceChannel=null, presenceUserId=null, conversations=[], messageIds=new Set(), signupMode=false;
 let activeMessages=[];
+let pendingMessageClientId=null, pendingMessageBody=null;
 let activeLoadToken=null;
 let conversationSwitchToken=null;
 const say=(id,msg)=>$(id).textContent=msg;
@@ -226,7 +227,57 @@ async function loadMessages(){
   for(const message of fetchedMessages||[])upsertActiveMessage(message);
   renderAllMessages();
 }
-$('composer').addEventListener('submit',async e=>{e.preventDefault();const body=$('messageInput').value.trim(),conversationId=active?.id;if(!body||!conversationId||!user)return;$('sendBtn').disabled=true;try{const {error}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,body,kind:'text'});if(error){alert(error.message);return;}$('messageInput').value='';if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);alert('ارسال پیام انجام نشد؛ اتصال را بررسی کن.');}finally{$('sendBtn').disabled=!active;}});
+async function insertMessageIdempotently(message){
+  const columns='id,conversation_id,sender_id,client_message_id,body,created_at,kind,metadata';
+  const inserted=await db.from('messages').insert(message).select(columns).single();
+  if(!inserted.error)return {data:inserted.data,error:null,replayed:false};
+  if(inserted.error.code!=='23505')return {data:null,error:inserted.error,replayed:false};
+
+  const existing=await db.from('messages').select(columns)
+    .eq('sender_id',message.sender_id)
+    .eq('conversation_id',message.conversation_id)
+    .eq('client_message_id',message.client_message_id)
+    .maybeSingle();
+  if(existing.error||!existing.data)return {data:null,error:existing.error||inserted.error,replayed:false};
+  return {data:existing.data,error:null,replayed:true};
+}
+
+$('composer').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const body=$('messageInput').value.trim(),conversationId=active?.id;
+  if(!body||!conversationId||!user)return;
+  if(pendingMessageBody!==body||!pendingMessageClientId){
+    pendingMessageBody=body;
+    pendingMessageClientId=crypto.randomUUID();
+  }
+  const clientMessageId=pendingMessageClientId;
+  $('sendBtn').disabled=true;
+  try{
+    const result=await insertMessageIdempotently({
+      conversation_id:conversationId,
+      sender_id:user.id,
+      client_message_id:clientMessageId,
+      body,
+      kind:'text'
+    });
+    if(result.error){
+      alert('ارسال پیام انجام نشد؛ متن را نگه داشتیم تا پس از بررسی اتصال دوباره تلاش کنی.');
+      return;
+    }
+    if(active?.id===conversationId){
+      appendMessage(result.data);
+      await loadMessages();
+    }
+    if($('messageInput').value.trim()===body)$('messageInput').value='';
+    pendingMessageClientId=null;
+    pendingMessageBody=null;
+  }catch(err){
+    console.error(err);
+    alert('ارسال پیام انجام نشد؛ متن را نگه داشتیم تا پس از بررسی اتصال دوباره تلاش کنی.');
+  }finally{
+    $('sendBtn').disabled=!active;
+  }
+});
 async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user){setTimeout(()=>start().catch(err=>{console.error(err);showAuth();say('authStatus','ورود انجام شد، اما بارگذاری پیام‌رسان با خطا روبه‌رو شد: '+(err.message||'خطای نامشخص'));}),0);}else{conversationSwitchToken=null;activeLoadToken=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations();$('feed').innerHTML='';$('messageInput').value='';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;$('fileInput').value='';say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');showAuth();}});
 start().catch(err=>{console.error(err);showAuth();say('authStatus','بارگذاری پیام‌رسان ناموفق بود: '+(err.message||'خطای نامشخص'));});
