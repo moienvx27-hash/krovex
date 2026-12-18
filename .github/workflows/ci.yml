@@ -2,7 +2,7 @@ name: KROVEX CI
 
 on:
   push:
-    branches: [core-v1-foundation]
+    branches: [core-v1-foundation, integration/core-chat-reconciliation]
   pull_request:
     branches: [main, core-v1-foundation]
 
