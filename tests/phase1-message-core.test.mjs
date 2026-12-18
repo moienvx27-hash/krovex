@@ -112,3 +112,13 @@ test('T16 — composer and attachment controls are disabled during channel switc
   assert.ok(fn.indexOf("$('sendBtn').disabled=true") < fn.indexOf('await db.removeChannel(oldChannel)'));
   assert.ok(fn.indexOf("$('fileBtn').disabled=true") < fn.indexOf('await db.removeChannel(oldChannel)'));
 });
+
+
+test('T17 — sign-out clears the previous account conversation list', () => {
+  assert.ok(source.includes('active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations()'));
+});
+test('T18 — stale conversation switches cannot update the title before ownership is confirmed', () => {
+  const fn=extractFunction('openConversation');
+  assert.ok(fn.indexOf('if(conversationSwitchToken!==switchToken)return') < fn.indexOf("say('chatTitle',c.title"));
+  assert.ok(fn.indexOf('active=c;') < fn.indexOf("say('chatTitle',c.title"));
+});
