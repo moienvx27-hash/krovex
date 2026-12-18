@@ -1,9 +1,9 @@
 let createClient;
 try {
-  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2.57.0'));
+  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2.120.1'));
 } catch (primaryImportError) {
   try {
-    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm'));
+    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm'));
   } catch (fallbackImportError) {
     const status = document.getElementById('authStatus');
     if (status) status.textContent = 'بارگذاری بخش ورود ناموفق بود. اتصال اینترنت یا دسترسی به سرویس را بررسی کن و صفحه را دوباره باز کن.';
