@@ -17,6 +17,7 @@ const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let user=null, active=null, channel=null, presenceChannel=null, presenceUserId=null, conversations=[], messageIds=new Set(), signupMode=false;
 let activeMessages=[];
+let activeFilter='all';
 const pendingMessageClientIds=new Map();
 let activeLoadToken=null;
 let conversationSwitchToken=null;
@@ -24,6 +25,23 @@ const say=(id,msg)=>$(id).textContent=msg;
 function escapeHtml(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showAuth(){ $('authView').classList.remove('hidden');$('appView').classList.add('hidden'); }
 function showApp(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden'); }
+function setWorkspaceTab(tab){
+  document.querySelectorAll('[data-tab]').forEach(button=>{
+    const selected=button.dataset.tab===tab;
+    button.classList.toggle('active',selected);
+    if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+  const chatVisible=tab==='chats';
+  $('chatContent').hidden=!chatVisible;
+  $('workspaceView').hidden=chatVisible;
+  $('programsPanel').hidden=tab!=='programs';
+  $('windowPanel').hidden=tab!=='window';
+  $('settingsPanel').hidden=tab!=='settings';
+  const labels={programs:['برنامه‌ها','ابزارها و قابلیت‌های KROVEX'],window:['پنجره','دسترسی سریع به امکانات'],settings:['تنظیمات','حساب کاربری و تنظیمات پیام‌رسان']};
+  if(!chatVisible){
+    say('workspaceTitle',labels[tab][0]);say('workspaceSubtitle',labels[tab][1]);closeDrawer();
+  }else if(window.matchMedia('(max-width: 899px)').matches)openDrawer();
+}
 function openDrawer(){ $('chatDrawer').classList.add('drawer-open');$('drawerScrim').classList.remove('hidden');}
 function closeDrawer(){ $('chatDrawer').classList.remove('drawer-open');$('drawerScrim').classList.add('hidden');}
 $('drawerToggle').addEventListener('click',openDrawer);
@@ -33,12 +51,53 @@ $('signupBtn').addEventListener('click',()=>{signupMode=!signupMode;$('fullName'
 $('logoutBtn').addEventListener('click',async()=>{if(presenceChannel){await db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;}await db.auth.signOut();});
 $('refreshBtn').addEventListener('click',loadConversations);
 $('searchBox').addEventListener('input',renderConversations);
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+  activeFilter=button.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  renderConversations();
+}));
+$('newChatFab').addEventListener('click',()=>{
+  if(window.matchMedia('(max-width: 899px)').matches)openDrawer();
+  $('usernameInput').focus();
+});
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>setWorkspaceTab(button.dataset.tab)));
+$('workspaceBack').addEventListener('click',()=>setWorkspaceTab('chats'));
+$('jumpLatest').addEventListener('click',()=>{
+  $('feed').scrollTop=$('feed').scrollHeight;
+  $('jumpLatest').hidden=true;
+});
+$('feed').addEventListener('scroll',()=>{
+  if(isNearBottom($('feed')))$('jumpLatest').hidden=true;
+});
 async function createChat(){const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle||!user)return;const btn=$('newChatBtn');btn.disabled=true;try{const {data:person,error:pe}=await db.from('profiles').select('id,username,full_name').eq('username',handle).maybeSingle();if(pe||!person){alert(pe?.message||'این نام کاربری پیدا نشد.');return;}if(person.id===user.id){alert('نمی‌توانی با خودت گفتگو بسازی.');return;}const {data,error}=await db.rpc('create_direct_conversation',{p_other_user_id:person.id});if(error){alert(error.message);return;}$('usernameInput').value='';await loadConversations();if(data)await openConversation(data);}catch(err){console.error(err);alert('خطا در ساخت گفتگو؛ دوباره تلاش کن.');}finally{btn.disabled=false;}}$('newChatBtn').addEventListener('click',createChat);$('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createChat();}});
 async function createRoom(kind){if(!user)return;const title=prompt(kind==='group'?'نام گروه را وارد کن:':'نام کانال را وارد کن:');if(!title?.trim())return;const clean=title.trim().slice(0,120);try{const {data,error}=await db.rpc('create_krovex_conversation',{p_kind:kind,p_title:clean,p_other_user_id:null});if(error)throw error;await loadConversations();if(data)await openConversation(data);}catch(err){console.error(err);alert('ساخت '+(kind==='group'?'گروه':'کانال')+' انجام نشد: '+(err.message||'خطای اتصال'));}}
 $('newGroupBtn').addEventListener('click',()=>createRoom('group'));$('newChannelBtn').addEventListener('click',()=>createRoom('channel'));
 $('addMemberBtn').addEventListener('click',async()=>{if(!active||active.kind==='direct'){alert('ابتدا یک گروه یا کانال را باز کن.');return;}const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle)return;try{const {data:p,error:pe}=await db.from('profiles').select('id,username').eq('username',handle).maybeSingle();if(pe||!p)throw pe||new Error('کاربر پیدا نشد.');const {error}=await db.from('conversation_members').insert({conversation_id:active.id,user_id:p.id,role:'member'});if(error)throw error;$('usernameInput').value='';alert('عضو با موفقیت اضافه شد.');}catch(err){console.error(err);alert('افزودن عضو ناموفق بود: '+(err.message||''));}});
-function renderConversations(){const q=$('searchBox').value.trim().toLowerCase();const rows=conversations.filter(c=>(c.title||c.peer?.full_name||c.peer?.username||'گفتگو').toLowerCase().includes(q));$('conversationList').innerHTML=rows.length?rows.map(c=>'<button class="conv '+(active?.id===c.id?'active':'')+'" data-id="'+c.id+'"><div class="avatar">'+escapeHtml((c.title||c.peer?.full_name||c.peer?.username||'K').slice(0,1).toUpperCase())+'</div><div><b>'+escapeHtml(c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی')+'</b><small>'+(c.kind==='direct'?'گفتگوی خصوصی':escapeHtml(c.kind))+'</small></div></button>').join(''):'<div class="empty">گفتگویی پیدا نشد.</div>';document.querySelectorAll('.conv').forEach(b=>b.addEventListener('click',()=>openConversation(b.dataset.id)));}
-async function loadConversations(){if(!user)return;const {data:members,error}=await db.from('conversation_members').select('conversation_id,role').eq('user_id',user.id);if(error){console.error(error);say('chatSub','خطا در دریافت گفتگوها: '+error.message);return;}const ids=(members||[]).map(x=>x.conversation_id);if(!ids.length){conversations=[];renderConversations();return;}const {data:cs,error:ce}=await db.from('conversations').select('id,kind,title,last_message_at').in('id',ids).order('last_message_at',{ascending:false,nullsFirst:false});if(ce){console.error(ce);return;}const result=[];for(const c of cs||[]){let peer=null;if(c.kind==='direct'){const {data:ms}=await db.from('conversation_members').select('user_id').eq('conversation_id',c.id).neq('user_id',user.id).limit(1);if(ms?.[0]){const {data:p}=await db.from('profiles').select('username,full_name').eq('id',ms[0].user_id).maybeSingle();peer=p;}}result.push({...c,peer});}conversations=result;renderConversations();}
+function renderConversations(){
+  const q=$('searchBox').value.trim().toLowerCase();
+  const counts={all:conversations.length,direct:0,channel:0,group:0,manager:0};
+  for(const c of conversations){
+    if(counts[c.kind]!==undefined)counts[c.kind]++;
+    if(['owner','admin','manager'].includes(String(c.role||'').toLowerCase()))counts.manager++;
+  }
+  document.querySelectorAll('[data-count]').forEach(node=>{node.textContent=String(counts[node.dataset.count]||0);});
+  const rows=conversations.filter(c=>{
+    const title=(c.title||c.peer?.full_name||c.peer?.username||'گفتگو').toLowerCase();
+    const matchesText=title.includes(q);
+    const matchesFilter=activeFilter==='all'||(activeFilter==='manager'
+      ?['owner','admin','manager'].includes(String(c.role||'').toLowerCase())
+      :c.kind===activeFilter);
+    return matchesText&&matchesFilter;
+  });
+  $('conversationList').innerHTML=rows.length?rows.map(c=>{
+    const title=c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی';
+    const time=c.last_message_at?new Date(c.last_message_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'';
+    const kindLabel=c.kind==='direct'?'شخصی':c.kind==='channel'?'کانال':c.kind==='group'?'گروه':escapeHtml(c.kind||'گفتگو');
+    return '<button class="conv '+(active?.id===c.id?'active':'')+'" data-id="'+escapeHtml(String(c.id))+'"><div class="avatar">'+escapeHtml(title.slice(0,1).toUpperCase())+'</div><div><b>'+escapeHtml(title)+'</b><small>'+kindLabel+'</small></div><div class="conv-meta"><span>'+escapeHtml(time)+'</span></div></button>';
+  }).join(''):'<div class="empty">گفتگویی در این دسته پیدا نشد.</div>';
+  $('conversationList').querySelectorAll('.conv').forEach(b=>b.addEventListener('click',()=>openConversation(b.dataset.id)));
+}
+async function loadConversations(){if(!user)return;const {data:members,error}=await db.from('conversation_members').select('conversation_id,role').eq('user_id',user.id);if(error){console.error(error);say('chatSub','خطا در دریافت گفتگوها: '+error.message);return;}const memberRoleByConversation=new Map((members||[]).map(x=>[x.conversation_id,x.role]));const ids=(members||[]).map(x=>x.conversation_id);if(!ids.length){conversations=[];renderConversations();return;}const {data:cs,error:ce}=await db.from('conversations').select('id,kind,title,last_message_at').in('id',ids).order('last_message_at',{ascending:false,nullsFirst:false});if(ce){console.error(ce);return;}const result=[];for(const c of cs||[]){let peer=null;if(c.kind==='direct'){const {data:ms}=await db.from('conversation_members').select('user_id').eq('conversation_id',c.id).neq('user_id',user.id).limit(1);if(ms?.[0]){const {data:p}=await db.from('profiles').select('username,full_name').eq('id',ms[0].user_id).maybeSingle();peer=p;}}result.push({...c,peer,role:memberRoleByConversation.get(c.id)||'member'});}conversations=result;renderConversations();}
 async function openConversation(id){
   const c=conversations.find(x=>x.id===id);
   if(!c)return;
@@ -197,8 +256,13 @@ function renderMessageIncremental(message,result){
 }
 
 function appendMessage(message){
+  const wasNearBottom=isNearBottom($('feed'));
   const result=upsertActiveMessage(message);
   if(result.message)renderMessageIncremental(result.message,result);
+  if(!wasNearBottom&&message.sender_id!==user.id){
+    $('jumpCount').textContent=String((Number($('jumpCount').textContent)||0)+1);
+    $('jumpLatest').hidden=false;
+  }
 }
 
 $('fileBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async()=>{const file=$('fileInput').files?.[0],conversationId=active?.id;if(!file||!conversationId||!user)return;const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);if(!allowedTypes.has(file.type)){alert('این نوع فایل پشتیبانی نمی‌شود. تصویر، PDF، متن، صدا یا ویدیوی مجاز انتخاب کن.');$('fileInput').value='';return;}if(file.size>50*1024*1024){alert('حداکثر حجم فایل ۵۰ مگابایت است.');$('fileInput').value='';return;}const btn=$('fileBtn');btn.disabled=true;btn.textContent='در حال ارسال…';let path=null;try{const safeName=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_').slice(0,180)||'file';path=conversationId+'/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;const {error:uploadError}=await db.storage.from('krovex-chat-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(uploadError)throw uploadError;const kind=file.type.startsWith('image/')?'image':'file';const {data:msg,error:messageError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,kind,body:file.name,metadata:{storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size}}).select('id').single();if(messageError)throw messageError;const {error:attachmentError}=await db.from('message_attachments').insert({message_id:msg.id,conversation_id:conversationId,uploaded_by:user.id,storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size});if(attachmentError)console.warn('Attachment index insert failed:',attachmentError);if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);if(path)await db.storage.from('krovex-chat-files').remove([path]);alert('ارسال فایل انجام نشد: '+(err.message||'خطای اتصال'));}finally{btn.disabled=!active;btn.textContent='پیوست';$('fileInput').value='';}});
@@ -278,6 +342,6 @@ $('composer').addEventListener('submit',async e=>{
     $('sendBtn').disabled=!active;
   }
 });
-async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
+async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);say('profileName',displayName);say('profileHandle',profile?.username?'@'+profile.username:user.email||'');say('profileAvatar',(displayName.trim()[0]||'K').toUpperCase());setWorkspaceTab('chats');if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user){setTimeout(()=>start().catch(err=>{console.error(err);showAuth();say('authStatus','ورود انجام شد، اما بارگذاری پیام‌رسان با خطا روبه‌رو شد: '+(err.message||'خطای نامشخص'));}),0);}else{pendingMessageClientIds.clear();conversationSwitchToken=null;activeLoadToken=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations();$('feed').innerHTML='';$('messageInput').value='';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;$('fileInput').value='';say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');showAuth();}});
 start().catch(err=>{console.error(err);showAuth();say('authStatus','بارگذاری پیام‌رسان ناموفق بود: '+(err.message||'خطای نامشخص'));});
