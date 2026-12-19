@@ -4,13 +4,95 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://esm.sh https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://idptmiyntxcleikqtswp.supabase.co wss://idptmiyntxcleikqtswp.supabase.co; img-src 'self' data: blob: https://idptmiyntxcleikqtswp.supabase.co; media-src 'self' blob: https://idptmiyntxcleikqtswp.supabase.co; font-src 'self' data:; upgrade-insecure-requests">
-<meta name="theme-color" content="#07130f"><title>KROVEX | پیام‌رسان</title>
+<meta name="theme-color" content="#111321"><title>KROVEX | پیام‌رسان</title>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div id="authView" class="authwrap"><section class="auth"><div class="mark">K</div><h1>KROVEX</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="email" autocomplete="email" placeholder="ایمیل" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit">ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
-<div id="appView" class="shell hidden"><aside id="chatDrawer" class="sidebar"><div class="brand"><div class="mark">K</div><div><strong>KROVEX</strong><small>CHAT • CONNECT • SHARE</small></div></div><div class="profile"><span id="myName">حساب کاربری</span><span id="onlineState">● آنلاین</span></div><div class="search"><input id="searchBox" placeholder="جست‌وجوی گفتگوها…"></div><div class="section">گفتگوهای من</div><div id="conversationList" class="list"><div class="empty">برای شروع، یک گفتگوی جدید بساز.</div></div><div class="newrow"><input id="usernameInput" placeholder="نام کاربری مخاطب"><button id="newChatBtn" class="btn primary" title="گفتگوی خصوصی">چت</button><button id="newGroupBtn" class="btn" title="ساخت گروه">گروه +</button><button id="newChannelBtn" class="btn" title="ساخت کانال">کانال +</button><button id="addMemberBtn" class="btn" title="افزودن عضو به گروه یا کانال">افزودن</button></div><div class="sidefoot"><button id="refreshBtn" class="btn">به‌روزرسانی</button><button id="logoutBtn" class="btn">خروج</button></div></aside><div id="drawerScrim" class="drawer-scrim hidden"></div>
-<main class="chat"><header class="chathead"><button id="drawerToggle" class="iconbtn" type="button" aria-label="باز کردن فهرست گفتگوها">☰</button><div class="avatar">K</div><div><b id="chatTitle">به KROVEX خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div></header><section id="feed" class="feed"><div class="welcome"><div class="mark">K</div><b>به KROVEX خوش آمدی</b><div>از فهرست کناری یک گفتگو انتخاب کن یا با نام کاربری مخاطب، گفتگوی تازه‌ای بساز.</div></div></section><form id="composer" class="composer"><input id="messageInput" maxlength="20000" placeholder="پیامت را بنویس…" autocomplete="off" disabled><input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,audio/mpeg,audio/mp4,audio/ogg,audio/webm,video/mp4,video/webm"><button id="fileBtn" type="button" class="btn filebtn" disabled>پیوست</button><button id="sendBtn" class="btn primary" disabled>ارسال</button></form><div class="hint">نسخهٔ آزمایشی وب • از ارسال اطلاعات حساس خودداری کن.</div></main></div>
+
+<div id="appView" class="shell hidden">
+  <aside id="chatDrawer" class="sidebar" aria-label="فهرست گفتگوها">
+    <div class="brand"><div class="mark">K</div><div><strong>KROVEX</strong><small>CHAT • CONNECT • SHARE</small></div></div>
+    <div class="profile"><span id="myName">حساب کاربری</span><span id="onlineState">● آنلاین</span></div>
+    <div class="conversation-tools">
+      <label class="conversation-search"><span class="search-glyph" aria-hidden="true">⌕</span><input id="searchBox" type="search" placeholder="جست‌وجوی گفتگوها…" aria-label="جست‌وجوی گفتگوها"></label>
+      <div class="filter-strip" role="group" aria-label="فیلتر گفتگوها">
+        <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">همه <span class="filter-count" data-count="all">0</span></button>
+        <button class="filter-chip" type="button" data-filter="direct" aria-pressed="false">شخصی <span class="filter-count" data-count="direct">0</span></button>
+        <button class="filter-chip" type="button" data-filter="channel" aria-pressed="false">کانال <span class="filter-count" data-count="channel">0</span></button>
+        <button class="filter-chip" type="button" data-filter="group" aria-pressed="false">گروه <span class="filter-count" data-count="group">0</span></button>
+        <button class="filter-chip" type="button" data-filter="manager" aria-pressed="false">مدیر <span class="filter-count" data-count="manager">0</span></button>
+      </div>
+    </div>
+    <div class="section">گفتگوهای من</div>
+    <div id="conversationList" class="list"><div class="empty">برای شروع، یک گفتگوی جدید بساز.</div></div>
+    <button id="newChatFab" class="floating-compose" type="button" aria-label="ساخت گفتگوی جدید">+</button>
+    <div class="newrow">
+      <input id="usernameInput" placeholder="نام کاربری مخاطب">
+      <button id="newChatBtn" class="btn primary" title="گفتگوی خصوصی">چت</button>
+      <button id="newGroupBtn" class="btn" title="ساخت گروه">گروه +</button>
+      <button id="newChannelBtn" class="btn" title="ساخت کانال">کانال +</button>
+      <button id="addMemberBtn" class="btn" title="افزودن عضو به گروه یا کانال">افزودن</button>
+    </div>
+    <div class="sidefoot"><button id="refreshBtn" class="btn">به‌روزرسانی</button><button id="logoutBtn" class="btn">خروج</button></div>
+  </aside>
+  <div id="drawerScrim" class="drawer-scrim hidden"></div>
+
+  <main class="chat">
+    <section id="chatContent" class="chat-content" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
+      <header class="chathead">
+        <button id="drawerToggle" class="iconbtn" type="button" aria-label="باز کردن فهرست گفتگوها">☰</button>
+        <div class="avatar" id="chatAvatar">K</div>
+        <div><b id="chatTitle">به KROVEX خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div>
+      </header>
+      <div id="pinnedStrip" class="pinned-strip" hidden>
+        <div class="pinned-icon" aria-hidden="true">⌖</div>
+        <div class="pinned-copy"><b>پیام سنجاق‌شده</b><span id="pinnedPreview"></span></div>
+      </div>
+      <section id="feed" class="feed"><div class="welcome"><div class="mark">K</div><b>به KROVEX خوش آمدی</b><div>از فهرست گفتگوها یک مخاطب انتخاب کن یا گفتگوی تازه‌ای بساز.</div></div></section>
+      <button id="jumpLatest" class="jump-latest" type="button" aria-label="رفتن به آخرین پیام" hidden>⌄ <span id="jumpCount" class="jump-count">0</span></button>
+      <form id="composer" class="composer">
+        <input id="messageInput" maxlength="20000" placeholder="پیامت را بنویس…" autocomplete="off" disabled>
+        <input id="fileInput" type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,audio/mpeg,audio/mp4,audio/ogg,audio/webm,video/mp4,video/webm">
+        <button id="fileBtn" type="button" class="btn filebtn" disabled>پیوست</button>
+        <button id="sendBtn" class="btn primary" disabled>ارسال</button>
+      </form>
+      <div class="hint">نسخهٔ آزمایشی وب • از ارسال اطلاعات حساس خودداری کن.</div>
+    </section>
+
+    <section id="workspaceView" class="workspace-panel" hidden>
+      <div class="workspace-head"><div><h2 id="workspaceTitle">برنامه‌ها</h2><p id="workspaceSubtitle">فضای ابزارها و قابلیت‌های KROVEX</p></div><button id="workspaceBack" class="btn" type="button">بازگشت به گفتگو</button></div>
+      <div id="programsPanel">
+        <div class="workspace-card"><h3>برنامه‌های KROVEX</h3><div class="workspace-empty">برنامه‌ها پس از اتصال سرویس‌های مربوط در این بخش نمایش داده می‌شوند.</div></div>
+        <div class="workspace-card"><h3>ابزارهای کاربردی</h3><div class="workspace-empty">قابلیت‌های آماده‌سازی‌شده به‌صورت مرحله‌ای اینجا در دسترس قرار می‌گیرند.</div></div>
+      </div>
+      <div id="windowPanel" hidden>
+        <div class="workspace-card"><h3>پنجره</h3><div class="workspace-empty">بخش پنجره برای دسترسی سریع به امکانات و میان‌برهای KROVEX آماده می‌شود.</div></div>
+      </div>
+      <div id="settingsPanel" hidden>
+        <div class="profile-hero"><div class="profile-avatar" id="profileAvatar">K</div><div class="profile-name" id="profileName">حساب کاربری</div><div class="profile-handle" id="profileHandle"></div></div>
+        <div class="workspace-card profile-account"><div><strong>حساب‌های کاربری</strong><small>مدیریت حساب فعلی</small></div><span class="workspace-icon" aria-hidden="true">◉</span></div>
+        <div class="workspace-card">
+          <button class="workspace-row" type="button"><span class="workspace-icon">♙</span><span><b>حساب کاربری</b><small>نام، شناسه و اطلاعات نمایه</small></span></button>
+          <button class="workspace-row" type="button"><span class="workspace-icon">☷</span><span><b>تنظیمات گفتگو</b><small>پس‌زمینه، نمایش و انیمیشن‌ها</small></span></button>
+          <button class="workspace-row" type="button"><span class="workspace-icon">◆</span><span><b>حریم خصوصی و امنیت</b><small>نشست‌ها و کنترل‌های حساب</small></span></button>
+          <button class="workspace-row" type="button"><span class="workspace-icon">◖</span><span><b>اعلان‌ها</b><small>صداها و اعلان‌های گفتگو</small></span></button>
+          <button class="workspace-row" type="button"><span class="workspace-icon">◫</span><span><b>داده‌ها و ذخیره‌سازی</b><small>مدیریت داده و رسانه</small></span></button>
+          <button class="workspace-row" type="button"><span class="workspace-icon">▣</span><span><b>پوشه‌های گفتگو</b><small>مرتب‌سازی گفتگوها</small></span></button>
+          <button class="workspace-row" type="button"><span class="workspace-icon">▤</span><span><b>دستگاه‌ها</b><small>نشست‌های متصل</small></span></button>
+        </div>
+        <div class="workspace-empty">KROVEX Web • نسخه آزمایشی</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="ناوبری اصلی">
+    <button class="nav-item active" type="button" data-tab="chats" aria-current="page"><span class="nav-glyph" aria-hidden="true">☏</span><span>گفتگوها</span><span id="navUnread" class="nav-badge" hidden>0</span></button>
+    <button class="nav-item" type="button" data-tab="programs"><span class="nav-glyph" aria-hidden="true">▦</span><span>برنامه‌ها</span></button>
+    <button class="nav-item" type="button" data-tab="window"><span class="nav-glyph" aria-hidden="true">▣</span><span>پنجره</span></button>
+    <button class="nav-item" type="button" data-tab="settings"><span class="nav-glyph" aria-hidden="true">⚙</span><span>تنظیمات</span></button>
+  </nav>
+</div>
 <script src="./boot.js" defer></script>
 <script type="module" src="./app.js"></script>
 </body></html>
