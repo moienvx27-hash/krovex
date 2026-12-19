@@ -2,7 +2,7 @@ name: Phase 1 message core tests
 
 on:
   push:
-    branches: [feature/phase1-message-core]
+    branches: [feature/phase1-message-core, launch/web-monday]
   pull_request:
     branches: [main]
 
