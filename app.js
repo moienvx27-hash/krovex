@@ -120,6 +120,8 @@ async function openConversation(id){
   }
   if(conversationSwitchToken!==switchToken)return;
   active=c;
+  $('jumpCount').textContent='0';
+  $('jumpLatest').hidden=true;
   activeLoadToken=null;
   say('chatTitle',c.title||c.peer?.full_name||c.peer?.username||'گفتگوی خصوصی');
   say('chatSub','در حال اتصال…');
