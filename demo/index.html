@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08070b">
+<title>KROVEX AI — Visual Security Demo</title>
+<style>
+:root{color-scheme:dark;--red:#ff5268;--orange:#ff9b55;--text:#f4edf0;--muted:#bcaab0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px;display:grid;place-items:center;background:radial-gradient(ellipse at top,#3b1018,#08070b 68%);color:var(--text);font-family:system-ui,Tahoma,sans-serif}
+main{width:min(720px,100%);border:1px solid #6b2733;border-radius:18px;background:#100b10f5;box-shadow:0 20px 70px #000b;overflow:hidden}
+header{padding:22px;border-bottom:1px solid #55202c;background:#211018}
+h1{margin:0;color:var(--red);letter-spacing:2px;font:800 28px ui-monospace,monospace}
+.sub{margin-top:6px;color:#c5aab2;font-size:12px;direction:ltr;text-align:right}
+.notice{margin:18px 20px 0;padding:12px;border:1px solid #a87b2c;background:#332710;color:#ffe1a0;border-radius:10px;font-weight:700;text-align:center}
+.content{padding:20px}.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#c3aeb5;font:12px ui-monospace,monospace;direction:ltr}
+.panel{margin-top:18px;padding:18px;min-height:190px;background:#050306;border:1px solid #542331;border-radius:12px;font:14px/1.9 ui-monospace,monospace;direction:ltr;text-align:left}
+.line{color:#ff7184}.orange{color:var(--orange)}.red{color:var(--red)}
+.track{height:12px;margin:16px 0 8px;background:#2c1820;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ff334f,#ff9b55);transition:width .12s}
+.percent{direction:ltr;text-align:left;color:#ff7184;font:13px ui-monospace,monospace}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--red);color:#19060a;font-size:16px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+footer{padding:0 20px 20px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header><h1>KROVEX AI</h1><div class="sub">SECURITY ALERT INTERFACE · VISUAL DEMO</div></header>
+<div class="notice">هشدار نمایشی KROVEX — شبیه‌سازی سینمایی؛ هیچ دستگاهی اسکن یا کنترل نمی‌شود.</div>
+<section class="content">
+<div class="status"><span>MODE: VISUAL SIMULATION ONLY</span><span id="clock">--:--:--</span></div>
+<div class="panel" aria-live="polite">
+<div class="line">[!] KROVEX SECURITY DISPLAY INITIALIZED</div>
+<div class="orange">[i] VISUAL SIMULATION ONLY — NO DEVICE ACCESS</div>
+<div id="log">[ ] Press the button to start the animation.</div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="percent" id="pct">0%</div>
+<div id="finish"></div>
+<div id="toast" role="status" aria-live="polite" style="display:none;margin-top:14px;padding:12px;border:1px solid #ff9b55;border-radius:10px;background:#24121a;color:#fff"></div>
+</div>
+<button id="start">شروع نمایش نمایشی</button>
+</section>
+<footer>بدون نصب · بدون پیامک · بدون دسترسی به اطلاعات · فقط انیمیشن داخل همین صفحه</footer>
+</main>
+<script>
+const clock=document.getElementById('clock');
+function tick(){clock.textContent=new Date().toLocaleTimeString('en-GB')}tick();setInterval(tick,1000);
+const btn=document.getElementById('start'),fill=document.getElementById('fill'),pct=document.getElementById('pct'),log=document.getElementById('log'),finish=document.getElementById('finish'),toast=document.getElementById('toast');
+btn.addEventListener('click',()=>{btn.disabled=true;finish.textContent='';toast.style.display='none';let n=0;log.textContent='[+] Starting a pretend visual scan...';
+const timer=setInterval(()=>{n=Math.min(100,n+4);fill.style.width=n+'%';pct.textContent=n+'%';
+if(n===28)log.textContent='[i] Animating interface elements...';
+if(n===64)log.textContent='[i] No network connection or device scan is taking place.';
+if(n===100){clearInterval(timer);log.textContent='[+] Demo sequence completed.';finish.innerHTML='<div class="red">[!] DISPLAY COMPLETE</div><div class="line">[+] No device was accessed or changed.</div>';toast.style.display='block';toast.textContent='پیام نمایشی برای مبین: «مبین، این نمایش توسط معین آماده شده بود.» — KROVEX AI';btn.textContent='اجرای دوباره';btn.disabled=false;fill.style.width='0%';pct.textContent='100%'}},90)});
+</script>
+</body></html>
