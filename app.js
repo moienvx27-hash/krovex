@@ -16,6 +16,7 @@ const SUPABASE_KEY='sb_publishable_rJavpeh3GhCHeCSIkeJDVg_swXynLhd';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let user=null, active=null, channel=null, presenceChannel=null, presenceUserId=null, conversations=[], messageIds=new Set(), signupMode=false;
+let loginMethod='email';
 let activeMessages=[];
 let activeFilter='all';
 const pendingMessageClientIds=new Map();
@@ -46,8 +47,71 @@ function openDrawer(){ $('chatDrawer').classList.add('drawer-open');$('drawerScr
 function closeDrawer(){ $('chatDrawer').classList.remove('drawer-open');$('drawerScrim').classList.add('hidden');}
 $('drawerToggle').addEventListener('click',openDrawer);
 $('drawerScrim').addEventListener('click',closeDrawer);
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;say('authStatus',signupMode?'در حال ساخت حساب…':'در حال ورود…');try{let result;if(signupMode){const username=$('username').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('نام کاربری باید ۳ تا ۲۴ حرف کوچک انگلیسی، عدد یا زیرخط باشد.');if(!$('fullName').value.trim())throw new Error('نام نمایشی را وارد کن.');result=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value,options:{data:{username,full_name:$('fullName').value.trim()}}});}else{result=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});}const {data,error}=result;if(error)throw error;say('authStatus',signupMode?(data.session?'حساب ساخته شد؛ در حال ورود…':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.'):'ورود موفق؛ در حال بارگذاری پیام‌رسان…');}catch(err){say('authStatus',err.message||'ورود یا ثبت‌نام ناموفق بود.');console.error(err);}finally{btn.disabled=false;}});
-$('signupBtn').addEventListener('click',()=>{signupMode=!signupMode;$('fullName').classList.toggle('hidden',!signupMode);$('username').classList.toggle('hidden',!signupMode);$('fullName').required=signupMode;$('username').required=signupMode;$('password').value='';$('password').setAttribute('autocomplete',signupMode?'new-password':'current-password');$('password').placeholder=signupMode?'رمز عبور (حداقل ۱۰ نویسه)':'رمز عبور';$('loginBtn').textContent=signupMode?'ثبت‌نام':'ورود';$('signupBtn').textContent=signupMode?'بازگشت به ورود':'ساخت حساب';say('authStatus',signupMode?'نام نمایشی و نام کاربری را هم وارد کن.':'');});
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('loginBtn');
+  btn.disabled=true;
+  say('authStatus',signupMode?'در حال ساخت حساب…':'در حال ورود…');
+  try{
+    let result;
+    if(signupMode){
+      const username=$('username').value.trim().toLowerCase();
+      if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('نام کاربری باید ۳ تا ۲۴ حرف کوچک انگلیسی، عدد یا زیرخط باشد.');
+      if(!$('fullName').value.trim())throw new Error('نام نمایشی را وارد کن.');
+      result=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value,options:{data:{username,full_name:$('fullName').value.trim()}}});
+    }else if(loginMethod==='username'){
+      const {data,error}=await db.functions.invoke('username-login',{body:{username:$('loginUsername').value.trim().toLowerCase(),password:$('password').value}});
+      if(error)throw new Error('نام کاربری یا رمز عبور صحیح نیست، یا سرویس ورود در دسترس نیست.');
+      if(!data?.access_token||!data?.refresh_token)throw new Error('پاسخ سرویس ورود معتبر نیست.');
+      result=await db.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+    }else{
+      result=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    }
+    const {data,error}=result;
+    if(error)throw error;
+    say('authStatus',signupMode?(data.session?'حساب ساخته شد؛ در حال ورود…':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.'):'ورود موفق؛ در حال بارگذاری پیام‌رسان…');
+  }catch(err){
+    say('authStatus',err.message||'ورود یا ثبت‌نام ناموفق بود.');
+    console.error(err);
+  }finally{
+    btn.disabled=false;
+  }
+});
+function setLoginMethod(method){
+  loginMethod=method==='username'?'username':'email';
+  const usernameMode=loginMethod==='username'&&!signupMode;
+  $('loginMethodSwitch').querySelectorAll('button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.id===(loginMethod==='username'?'usernameLoginMode':'emailLoginMode')));
+  });
+  $('email').classList.toggle('hidden',usernameMode);
+  $('email').required=!usernameMode;
+  $('loginUsername').classList.toggle('hidden',!usernameMode);
+  $('loginUsername').required=usernameMode;
+  $('loginUsername').value='';
+}
+$('emailLoginMode').addEventListener('click',()=>setLoginMethod('email'));
+$('usernameLoginMode').addEventListener('click',()=>setLoginMethod('username'));
+$('signupBtn').addEventListener('click',()=>{
+  signupMode=!signupMode;
+  if(signupMode)loginMethod='email';
+  $('loginMethodSwitch').classList.toggle('hidden',signupMode);
+  $('fullName').classList.toggle('hidden',!signupMode);
+  $('username').classList.toggle('hidden',!signupMode);
+  $('fullName').required=signupMode;
+  $('username').required=signupMode;
+  $('email').classList.remove('hidden');
+  $('email').required=true;
+  $('loginUsername').classList.add('hidden');
+  $('loginUsername').required=false;
+  $('emailLoginMode').setAttribute('aria-pressed','true');
+  $('usernameLoginMode').setAttribute('aria-pressed','false');
+  $('password').value='';
+  $('password').setAttribute('autocomplete',signupMode?'new-password':'current-password');
+  $('password').placeholder=signupMode?'رمز عبور (حداقل ۱۰ نویسه)':'رمز عبور';
+  $('loginBtn').textContent=signupMode?'ثبت‌نام':'ورود';
+  $('signupBtn').textContent=signupMode?'بازگشت به ورود':'ساخت حساب';
+  say('authStatus',signupMode?'نام نمایشی و نام کاربری را هم وارد کن.':'');
+});
 $('logoutBtn').addEventListener('click',async()=>{if(presenceChannel){await db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;}await db.auth.signOut();});
 $('refreshBtn').addEventListener('click',loadConversations);
 $('searchBox').addEventListener('input',renderConversations);
