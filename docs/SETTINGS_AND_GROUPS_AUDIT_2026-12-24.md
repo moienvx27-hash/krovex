@@ -7,9 +7,10 @@ This document records the experimental-branch implementation and a read-only rev
 - Account profile form: update own `full_name` and `bio`.
 - Account preferences: theme (`light`, `dark`, `system`), accent (`emerald`, `blue`), font family preference, font scale (80–150%), and notification preference JSON.
 - Password update through Supabase Auth `updateUser({ password })`.
+- Email change request through Supabase Auth `updateUser({ email })`, with input validation and explicit confirmation-flow messaging. The app does not claim the address changed before the provider confirmation flow completes.
 - Group/channel settings dialog: rename for owner/admin, list member roles, remove eligible non-owner members where RLS permits, and leave as a non-owner member.
 - Responsive layout and light/system theme styles.
-- Browser mock tests for settings persistence and group rename flow.
+- Browser mock tests for settings persistence, profile update, email-change request messaging, group rename, and the intentional privacy gate for member lookup.
 
 ## Live schema evidence (read-only)
 ### `public.user_settings`
