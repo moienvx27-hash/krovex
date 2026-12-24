@@ -265,3 +265,7 @@ body{font-size:calc(14px * var(--kx-font-scale))}
   :root[data-theme="system"] .conv{background:#fff;color:#172033;border-color:#e4e9f2}
   :root[data-theme="system"] .search input,:root[data-theme="system"] .newrow input,:root[data-theme="system"] .composer input{background:#f7f9fd;color:#172033;border-color:#d4ddeb}
 }
+
+.bubble .message-media{display:block;width:min(100%,360px);max-height:300px;object-fit:contain;margin-top:10px;border-radius:12px;background:#111;}
+.bubble audio.message-media{width:min(100%,320px);height:42px;max-height:none;background:transparent;}
+.bubble video.message-media{aspect-ratio:16/9;}
