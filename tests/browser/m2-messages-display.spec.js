@@ -98,7 +98,9 @@ test('M2 — loads exactly three filtered messages in chronological DOM order', 
 
   await expect(page.locator('#appView')).toBeVisible();
   // Open the real mobile drawer before selecting a conversation.
-  await page.locator('#drawerToggle').click();
+  if (!(await page.locator('#chatDrawer').evaluate(el => el.classList.contains('drawer-open')))) {
+    await page.locator('#drawerToggle').click();
+  }
   await expect(page.locator('#chatDrawer')).toHaveClass(/drawer-open/);
 
   const conversation = page.locator('.conv[data-id="conv-1"]');
