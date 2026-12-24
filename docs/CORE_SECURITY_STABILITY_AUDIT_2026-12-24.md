@@ -123,3 +123,9 @@ This report is documentation only. No production migration, Auth setting, Storag
 - Regression test: the browser mock can deliberately delay the first `getSession()` response by 250 ms, allowing sign-in to complete first. The test waits for the delayed stale response and verifies the app remains visible.
 - Verification: GitHub Actions run 131, commit `e48cc43965adb66254cecd179afb796a93e0c337`, completed successfully; Playwright reported `19 passed (11.9s)`, with no flaky test in this run.
 - Remaining caveat: this is one clean run of the mock-browser suite. Repeat-run stability and real Supabase Auth/Realtime behavior remain unverified. The fix is on the experimental branch only; no production deployment occurred.
+
+## Deployed Edge Function source parity
+- Supabase currently reports `username-login` ACTIVE at version 1 with `verify_jwt=false`. This is expected for a username/password resolver that must run before a user session exists, but it increases the importance of strict origin allowlisting, request validation, generic failures, rate limiting, and secret handling.
+- Read-only inspection of the deployed function source confirmed: allowed-origin check, POST/OPTIONS-only behavior, JSON body size cap, username/password shape checks, HMAC username rate-limit key, fail-closed rate-limit handling, generic auth failure, and no credential/token logging.
+- The deployed function source is not present at the expected `supabase/functions/username-login/index.ts` path on the reviewed experimental branch. Its source therefore is not yet reproducibly version-controlled alongside the client.
+- Classification: **ERROR for reproducible release/deployment workflow**, not a confirmed live authentication bypass. Do not redeploy or modify the function until its exact source, environment variable names, and deployment settings are reviewed and placed under controlled source management.
