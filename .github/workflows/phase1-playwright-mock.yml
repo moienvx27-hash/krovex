@@ -15,6 +15,8 @@ on:
       - 'boot.js'
       - 'styles.css'
       - 'tests/browser/**'
+      - 'tests/unit/**'
+      - 'supabase/functions/username-login/**'
       - 'playwright.config.js'
       - 'package.json'
       - '.github/workflows/phase1-playwright-mock.yml'
@@ -39,6 +41,8 @@ jobs:
           node-version: 20
       - name: Install pinned test dependency
         run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+      - name: Run isolated unit tests
+        run: npm run test:unit
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run mock browser suite
