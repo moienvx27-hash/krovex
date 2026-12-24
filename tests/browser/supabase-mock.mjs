@@ -22,6 +22,7 @@ let authListener = null;
 let currentSession = null;
 let mockMessageSequence = 0;
 let mockClientMessageSequence = 0;
+let mockConversationSequence = 0;
 const mockChannels = [];
 globalThis.__KROVEX_MOCK_CHANNELS__ = mockChannels;
 
@@ -260,6 +261,12 @@ export function createClient() {
         authListener?.('SIGNED_IN', currentSession);
         return { data: { session: currentSession, user: currentSession.user }, error: null };
       },
+      async setSession({ access_token, refresh_token }) {
+        const user = mockState.currentUser || { id: 'mock-user-1', email: 'mock@example.test' };
+        currentSession = { access_token, refresh_token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user };
+        authListener?.('SIGNED_IN', currentSession);
+        return { data: { session: currentSession, user }, error: null };
+      },
       async signUp({ email }) {
         const user = { id: mockState.currentUser?.id || 'mock-user-1', email };
         return { data: { session: null, user }, error: null };
@@ -269,6 +276,37 @@ export function createClient() {
         authListener?.('SIGNED_OUT', null);
         return { error: null };
       }
+    },
+    functions: {
+      async invoke(name, options = {}) {
+        if (name !== 'username-login' || options.body?.username !== 'browsertester' || !options.body?.password) {
+          return { data: null, error: { message: 'نام کاربری یا رمز عبور صحیح نیست.' } };
+        }
+        return { data: { access_token: 'mock-username-access', refresh_token: 'mock-username-refresh', expires_in: 3600, token_type: 'bearer' }, error: null };
+      }
+    },
+    async rpc(name, args = {}) {
+      if (name !== 'create_krovex_conversation') {
+        return { data: null, error: { message: 'RPC is not enabled in the browser mock.' } };
+      }
+      const kind = args.p_kind;
+      const title = typeof args.p_title === 'string' ? args.p_title.trim() : '';
+      if (!['group', 'channel'].includes(kind) || !title) {
+        return { data: null, error: { message: 'Invalid mock conversation arguments.' } };
+      }
+      const id = `mock-room-${++mockConversationSequence}`;
+      mockState.conversations.push({
+        id,
+        kind,
+        title,
+        last_message_at: null
+      });
+      mockState.conversation_members.push({
+        conversation_id: id,
+        user_id: mockState.currentUser?.id || 'mock-user-1',
+        role: 'owner'
+      });
+      return { data: id, error: null };
     },
     from(table) {
       return new QueryBuilder(table);

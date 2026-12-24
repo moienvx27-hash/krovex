@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div id="authView" class="authwrap"><section class="auth"><div class="mark">K</div><h1>KROVEX</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="email" autocomplete="email" placeholder="ایمیل" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit" disabled>ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
+<div id="authView" class="authwrap"><section class="auth"><div class="mark">K</div><h1>KROVEX</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="text" inputmode="email" autocomplete="username" placeholder="ایمیل یا نام کاربری" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit" disabled>ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
 
 <div id="appView" class="shell hidden">
   <aside id="chatDrawer" class="sidebar" aria-label="فهرست گفتگوها">
@@ -44,6 +44,7 @@
         <button id="drawerToggle" class="iconbtn" type="button" aria-label="باز کردن فهرست گفتگوها">☰</button>
         <div class="avatar" id="chatAvatar">K</div>
         <div><b id="chatTitle">به KROVEX خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div>
+        <button id="conversationSettingsBtn" class="iconbtn group-settings-trigger" type="button" aria-label="تنظیمات گروه" hidden>⚙</button>
       </header>
       <div id="pinnedStrip" class="pinned-strip" hidden>
         <div class="pinned-icon" aria-hidden="true">⌖</div>
@@ -69,22 +70,24 @@
       <div id="windowPanel" hidden>
         <div class="workspace-card"><h3>پنجره</h3><div class="workspace-empty">بخش پنجره برای دسترسی سریع به امکانات و میان‌برهای KROVEX آماده می‌شود.</div></div>
       </div>
-      <div id="settingsPanel" hidden>
+      <div id="settingsPanel" hidden class="settings-grid">
         <div class="profile-hero"><div class="profile-avatar" id="profileAvatar">K</div><div class="profile-name" id="profileName">حساب کاربری</div><div class="profile-handle" id="profileHandle"></div></div>
-        <div class="workspace-card profile-account"><div><strong>حساب‌های کاربری</strong><small>مدیریت حساب فعلی</small></div><span class="workspace-icon" aria-hidden="true">◉</span></div>
-        <div class="workspace-card">
-          <div class="workspace-row"><span class="workspace-icon">♙</span><span><b>حساب کاربری</b><small>نام، شناسه و اطلاعات نمایه</small></span></div>
-          <div class="workspace-row"><span class="workspace-icon">☷</span><span><b>تنظیمات گفتگو</b><small>پس‌زمینه، نمایش و انیمیشن‌ها</small></span></div>
-          <div class="workspace-row"><span class="workspace-icon">◆</span><span><b>حریم خصوصی و امنیت</b><small>نشست‌ها و کنترل‌های حساب</small></span></div>
-          <div class="workspace-row"><span class="workspace-icon">◖</span><span><b>اعلان‌ها</b><small>صداها و اعلان‌های گفتگو</small></span></div>
-          <div class="workspace-row"><span class="workspace-icon">◫</span><span><b>داده‌ها و ذخیره‌سازی</b><small>مدیریت داده و رسانه</small></span></div>
-          <div class="workspace-row"><span class="workspace-icon">▣</span><span><b>پوشه‌های گفتگو</b><small>مرتب‌سازی گفتگوها</small></span></div>
-          <div class="workspace-row"><span class="workspace-icon">▤</span><span><b>دستگاه‌ها</b><small>نشست‌های متصل</small></span></div>
-        </div>
-        <div class="workspace-empty">KROVEX Web • نسخه آزمایشی</div>
-      </div>
-    </section>
+        <section class="settings-card"><h3>حساب کاربری</h3><label>نام نمایشی<input id="settingsFullName" maxlength="80" autocomplete="name"></label><label>درباره من<textarea id="settingsBio" maxlength="500" rows="3"></textarea></label><div class="settings-actions"><button id="saveProfileBtn" class="btn primary" type="button">ذخیره اطلاعات</button><span id="profileSettingsStatus" role="status"></span></div></section>
+        <section class="settings-card"><h3>ظاهر و نمایش</h3><div class="settings-fields"><label>پوسته<select id="settingTheme"><option value="dark">تیره</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select></label><label>رنگ اصلی<select id="settingAccent"><option value="emerald">سبز زمردی</option><option value="blue">آبی</option></select></label><label>فونت<select id="settingFont"><option value="system">پیش‌فرض دستگاه</option><option value="Vazirmatn">Vazirmatn</option><option value="Inter">Inter</option></select></label><label>اندازه نوشته <output id="fontScaleValue">۱۰۰٪</output><input id="settingFontScale" type="range" min="80" max="150" step="5" value="100"></label></div><p class="settings-note" id="appearanceStatus" role="status">تنظیمات ظاهری برای حساب شما ذخیره می‌شوند.</p></section>
+        <section class="settings-card"><h3>اعلان‌ها و صدا</h3><label class="setting-toggle"><span><b>ترجیحات اعلان پیام</b><small>ذخیره انتخاب شما برای پیام‌های جدید</small></span><input id="notifyMessages" type="checkbox" checked></label><label class="setting-toggle"><span><b>ترجیحات اعلان گروه‌ها</b><small>ذخیره انتخاب شما برای فعالیت گروهی</small></span><input id="notifyGroups" type="checkbox" checked></label><label class="setting-toggle"><span><b>صداهای رابط</b><small>ترجیح پخش صدا در رابط کاربری</small></span><input id="notifySounds" type="checkbox"></label><p class="settings-note">این نسخه ترجیحات را ذخیره می‌کند؛ ارسال اعلان Push و صدای پس‌زمینه هنوز به سرویس جداگانه نیاز دارد.</p></section>
+        <section class="settings-card"><h3>حریم خصوصی و امنیت</h3><p class="settings-note">نشست‌ها و کنترل‌های پیشرفتهٔ حریم خصوصی تا تکمیل آزمون‌های امنیتی فعال نمی‌شوند.</p><label>رمز عبور جدید<input id="newPassword" type="password" minlength="10" autocomplete="new-password" placeholder="حداقل ۱۰ نویسه"></label><button id="changePasswordBtn" class="btn" type="button">به‌روزرسانی رمز عبور</button><div id="securitySettingsStatus" class="settings-note" role="status"></div></section>
+        <section class="settings-card"><h3>داده‌ها و ذخیره‌سازی</h3><div class="settings-info"><span>حداکثر حجم هر فایل</span><b>۵۰ مگابایت</b></div><div class="settings-info"><span>انواع مجاز</span><b>تصویر، PDF، متن، صدا و ویدئو</b></div><p class="settings-note">حذف دسته‌جمعی داده‌ها و مدیریت نشست دستگاه‌ها تا آماده‌شدن مسیر امن و قابل بازیابی ارائه نمی‌شوند.</p></section>
+        <div class="workspace-empty">KROVEX • تنظیمات نسخهٔ آزمایشی</div>
+      </div>    </section>
   </main>
+  <div id="groupSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="groupSettingsTitle">
+    <section class="group-settings-dialog"><header><h2 id="groupSettingsTitle">تنظیمات گروه</h2><button id="closeGroupSettings" class="iconbtn" type="button" aria-label="بستن">×</button></header>
+      <label>نام گروه<input id="groupTitleInput" maxlength="120"></label><button id="saveGroupTitleBtn" class="btn primary" type="button">ذخیره نام</button>
+      <div class="group-member-heading"><b>اعضا</b><span id="groupMemberCount"></span></div><div id="groupMembersList" class="group-members-list"></div>
+      <div class="group-add-member"><label>نام کاربری عضو جدید<input id="groupMemberUsername" maxlength="24" placeholder="username"></label><button id="groupAddMemberBtn" class="btn" type="button">افزودن عضو</button></div>
+      <button id="leaveGroupBtn" class="btn danger" type="button">خروج از گروه</button><p id="groupSettingsStatus" class="settings-note" role="status"></p>
+    </section>
+  </div>
 
   <nav class="bottom-nav" aria-label="ناوبری اصلی">
     <button class="nav-item active" type="button" data-tab="chats" aria-current="page"><span class="nav-glyph" aria-hidden="true">☏</span><span>گفتگوها</span><span id="navUnread" class="nav-badge" hidden>0</span></button>

@@ -6,6 +6,7 @@ on:
       - feature/phase1-message-core
       - launch/web-monday
       - release/auth-init-guard
+      - feature/username-login-ui
   pull_request:
     branches:
       - main
