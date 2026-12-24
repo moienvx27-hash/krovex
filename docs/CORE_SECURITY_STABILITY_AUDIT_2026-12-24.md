@@ -1,0 +1,81 @@
+# KROVEX Core Security & Stability Audit — 2026-12-24
+
+Status: READ-ONLY AUDIT — findings are not a production approval.
+Target backend: Supabase project idptmiyntxcleikqtswp.
+Code reviewed: branch season2/playwright-mobile-regression.
+No database, Auth, Storage, Edge Function, deployment, or production source changes were made.
+
+## Executive summary
+The backend has several good foundations: RLS is enabled on the reviewed public tables; conversation/message access is membership-scoped; the chat Storage bucket is private; Storage object paths are scoped to conversation and uploader; message IDs have a sender/client-message uniqueness constraint; attachment metadata is linked to its message and conversation by a composite foreign key.
+
+The core is not yet security/stability accepted. Static review found one Supabase security warning and several unverified or incomplete controls. No isolated adversarial integration test was run during this audit.
+
+## Findings
+
+### WARN-01 — Leaked-password protection is disabled
+- Evidence: Supabase Security Issues reports `auth_leaked_password_protection` as a warning.
+- Impact: Auth does not currently reject passwords known to be compromised through the configured leaked-password check.
+- Required action: enable the provider's leaked-password protection after reviewing the Auth setting and user impact.
+- Boundary: no Auth setting was changed. This is an operational change and requires explicit owner approval.
+
+### WARN-02 — Username login rate limiting is username-keyed only
+- Evidence: `username-login` invokes `consume_krovex_auth_attempt` with an HMAC of `username:<username>`, limit 8, window 900 seconds. The SQL function stores a counter keyed by identifier hash and action.
+- Positive controls: unknown usernames follow the same password-auth path and generic failure response; rate-limit errors fail closed; the service-role function is not executable by anon/authenticated according to the privilege check.
+- Remaining risk: the observed control does not independently limit by source network/device or provide adaptive friction. Distributed attempts against many accounts need a separate abuse-control design.
+- Required action: design privacy-conscious layered rate limiting and test bypass resistance in the isolated environment. Do not log raw usernames, passwords, emails, or tokens.
+
+### WARN-03 — Authenticated profile directory is broadly readable
+- Evidence: `profiles_authenticated_directory_read` has SELECT policy `USING (true)` for authenticated users. The profile table includes username, full_name, avatar_url, is_verified, account_type, and bio.
+- Impact: any authenticated user can query all exposed profile columns, not just the fields currently used by the UI. This may exceed the intended directory/privacy model.
+- Required action: owner must define which profile fields are discoverable. Consider a deliberately limited directory view/API and keep private account attributes out of broadly readable tables. Verify PostgREST grants and view security before implementing.
+
+### ERROR-01 — File fingerprinting reads the entire file into memory
+- Evidence: `getFileAttemptKey` calls `file.arrayBuffer()` before SHA-256. This allocates a full-file buffer in the browser.
+- Impact: selecting large files can cause memory spikes and UI stalls on lower-memory phones; this becomes more significant as file sizes grow.
+- Required action: replace with a reviewed chunked fingerprint strategy that hashes bounded chunks and combines chunk digests, then add deterministic, memory-bounded tests. Do not replace with a weak metadata-only fingerprint.
+
+### ERROR-02 — Upload path is not resumable and orphan cleanup is not implemented
+- Evidence: upload uses Storage `.upload()`; attempt identity is held only in an in-memory Map; object upload precedes message and attachment-index creation. On ambiguous failures the code deliberately retains the object, but no verified cleanup/reconciliation worker was found in the reviewed functions.
+- Impact: interrupted large uploads cannot resume through TUS; refresh can lose the attempt key; failed later steps can leave orphan objects.
+- Required action: implement resumable upload and a safe reconciliation/cleanup design in an isolated environment. Cleanup must prove that no committed message or attachment index references an object before deletion.
+
+### WARN-04 — Client MIME validation is not trusted content validation
+- Evidence: the browser checks `file.type`; Storage bucket allows a MIME list; attachment metadata stores the client-reported MIME. No dedicated file-inspection Edge Function was found in the reviewed deployed functions.
+- Impact: MIME metadata can be spoofed by a custom client. Provider allow-lists do not prove the bytes match the declared format.
+- Required action: define server-side validation/content-signature checks and safe download headers/behavior; test malformed and spoofed files in isolation.
+
+### INFO-01 — Supabase reports 24 unused-index notices
+- Evidence: performance issues list 24 unused indexes, severity info.
+- Impact: not evidence of a defect by itself; low traffic or reset statistics can produce this signal.
+- Required action: do not drop indexes automatically. Compare query plans and production-like isolated workload before any index change.
+
+## Verified positive controls
+- RLS enabled on the reviewed public tables.
+- Conversation and message reads are membership-scoped.
+- Message insert requires sender identity and conversation membership; channel posting requires conversation admin.
+- Conversation member insert is restricted to admins for non-direct conversations or the direct-conversation creator.
+- Storage bucket `krovex-chat-files` is private.
+- Storage SELECT requires conversation membership; INSERT/DELETE require membership and uploader path ownership.
+- Attachment row policy checks uploader identity, conversation membership, and a message sent by that user in the same conversation.
+- Attachment path constraint binds path prefix to conversation_id and uploaded_by.
+- Message uniqueness constraint on (sender_id, client_message_id) supports idempotent retry.
+- Attachment composite foreign key binds message_id and conversation_id.
+- `consume_krovex_auth_attempt` is SECURITY DEFINER but privilege inspection showed EXECUTE only for service_role, not anon or authenticated.
+
+## Test status
+- This was a read-only static/configuration audit.
+- No production tests, load tests, destructive tests, or user-data exports were run.
+- No isolated backend adversarial test run is claimed.
+- The previous CI pass, if any, does not cover these new findings and was not rerun by this audit.
+
+## Required next sequence
+1. Define profile directory privacy requirements.
+2. Approve and enable leaked-password protection (Auth configuration change).
+3. Implement bounded-memory file fingerprinting in the isolated branch.
+4. Implement TUS resumable uploads, progress/cancel/retry, and orphan reconciliation in isolation.
+5. Add server-trusted file validation and layered rate-limit tests.
+6. Run cross-user RLS/Storage tests, malformed-file tests, retry/reconnect tests, and regression CI against a dedicated isolated backend.
+7. Re-audit and require zero open BLOCKER/ERROR findings before any release decision.
+
+## Change boundary
+This report is documentation only. No production migration, Auth setting, Storage setting, Edge Function, schema, branch deployment, or paid plan was changed.
