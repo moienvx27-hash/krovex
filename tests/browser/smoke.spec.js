@@ -23,6 +23,26 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
+test('login stays disabled until the authentication module has initialized', async ({ page }) => {
+  let releaseApp;
+  const appGate = new Promise(resolve => { releaseApp = resolve; });
+  let markIntercepted;
+  const appIntercepted = new Promise(resolve => { markIntercepted = resolve; });
+
+  await page.route('**/app.js', async route => {
+    markIntercepted();
+    await appGate;
+    await route.continue();
+  });
+
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await appIntercepted;
+  await expect(page.locator('#loginBtn')).toBeDisabled();
+
+  releaseApp();
+  await expect(page.locator('#loginBtn')).toBeEnabled();
+});
+
 test('renders Persian login screen and signup mode', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
