@@ -127,3 +127,28 @@ test('M7 — media attachments preview only after an explicit signed-URL request
   await expect(page.locator('#feed img.message-media')).toBeVisible();
   await expect(page.locator('#feed img.message-media')).toHaveAttribute('src', /storage\.example\.test\/signed/);
 });
+
+
+test('M7 — audio and video attachments use native controls after consent click', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-8', email: 'media8@example.test' },
+    profiles: [{ id: 'media-user-8', username: 'mediauser8', full_name: 'کاربر رسانه' }],
+    conversations: [{ id: 'media-room-8', kind: 'direct', title: 'گفتگوی صوتی و تصویری' }],
+    conversation_members: [{ conversation_id: 'media-room-8', user_id: 'media-user-8', role: 'member' }],
+    messages: [
+      { id: 'media-audio-8', conversation_id: 'media-room-8', sender_id: 'media-user-8', body: 'voice.ogg', kind: 'file', created_at: '2026-12-24T10:01:00.000Z', metadata: { storage_path: 'media-room-8/media-user-8/voice.ogg', file_name: 'voice.ogg', mime_type: 'audio/ogg', byte_size: 1200 } },
+      { id: 'media-video-8', conversation_id: 'media-room-8', sender_id: 'media-user-8', body: 'clip.mp4', kind: 'file', created_at: '2026-12-24T10:02:00.000Z', metadata: { storage_path: 'media-room-8/media-user-8/clip.mp4', file_name: 'clip.mp4', mime_type: 'video/mp4', byte_size: 2400 } }
+    ],
+    user_settings: []
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  const audioButton = page.locator('#feed .filelink').filter({ hasText: 'پخش صدا' });
+  const videoButton = page.locator('#feed .filelink').filter({ hasText: 'پخش ویدیو' });
+  await expect(audioButton).toBeVisible();
+  await expect(videoButton).toBeVisible();
+  await audioButton.click();
+  await videoButton.click();
+  await expect(page.locator('#feed audio.message-media[controls]')).toBeVisible();
+  await expect(page.locator('#feed video.message-media[controls]')).toBeVisible();
+});
