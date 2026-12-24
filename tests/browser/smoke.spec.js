@@ -212,8 +212,13 @@ test('rejects unsupported attachments before attempting an upload', async ({ pag
   await page.getByRole('button', { name: /گروه آزمون فایل/ }).click();
   await expect(page.locator('#fileBtn')).toBeEnabled();
 
+  const fileInput = page.locator('#fileInput');
+  // The production input is intentionally hidden behind the attachment button.
+  // Reveal it only in this browser test so Playwright can exercise the change event.
+  await fileInput.evaluate(input => input.classList.remove('hidden'));
+
   const dialogPromise = page.waitForEvent('dialog');
-  await page.locator('#fileInput').setInputFiles({
+  await fileInput.setInputFiles({
     name: 'unsupported-test.bin',
     mimeType: 'application/x-unsupported',
     buffer: Buffer.from('not an allowed attachment')
