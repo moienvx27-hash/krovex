@@ -23,6 +23,8 @@ test('M6 — saves profile and account preferences to isolated mock state', asyn
   };
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, seed);
+  // The mobile layout opens the chat drawer after sign-in; close it before using the floating tab bar.
+  await page.locator('#drawerScrim').click();
   await page.locator('[data-tab="settings"]').click();
 
   await page.locator('#settingTheme').selectOption('light');
