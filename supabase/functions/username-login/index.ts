@@ -158,9 +158,14 @@ Deno.serve(async (req: Request) => {
 
     // Always perform a password-auth request, including for unknown usernames,
     // and return the same error to avoid exposing username/email mappings.
+    // Use an unpredictable dummy password for unknown usernames so a real account
+    // that happens to use the reserved sentinel email cannot be signed into here.
+    const authPassword = resolvedEmail
+      ? password
+      : crypto.randomUUID() + crypto.randomUUID();
     const { data, error } = await authClient.auth.signInWithPassword({
       email: resolvedEmail || "unknown-account@krovex.invalid",
-      password,
+      password: authPassword,
     });
 
     if (profileError || !profile?.id || !resolvedEmail || error || !data.session) {
