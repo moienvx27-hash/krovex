@@ -301,3 +301,39 @@ test('M7 — attachment index failure does not delete an already-sent file', asy
     attachments: window.__KROVEX_MOCK_STATE__.message_attachments.length
   }))).toEqual({ messages: 1, uploads: 1, attachments: 0 });
 });
+
+
+test('M7 — authenticated member can send a text message into an existing direct conversation', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'sender-user-21', email: 'sender21@example.test' },
+    profiles: [
+      { id: 'sender-user-21', username: 'sender21', full_name: 'فرستنده آزمایشی' },
+      { id: 'receiver-user-21', username: 'receiver21', full_name: 'گیرنده آزمایشی' }
+    ],
+    conversations: [{ id: 'direct-room-21', kind: 'direct', title: 'گفتگوی دو نفره آزمایشی' }],
+    conversation_members: [
+      { conversation_id: 'direct-room-21', user_id: 'sender-user-21', role: 'member' },
+      { conversation_id: 'direct-room-21', user_id: 'receiver-user-21', role: 'member' }
+    ],
+    messages: [],
+    message_attachments: [],
+    user_settings: []
+  };
+
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  await expect(page.locator('#messageInput')).toBeEnabled();
+  await page.locator('#messageInput').fill('پیام آزمایشی از فرستنده به گیرنده');
+  await page.locator('#sendBtn').click();
+
+  await expect(page.locator('#feed .bubble.mine')).toContainText('پیام آزمایشی از فرستنده به گیرنده');
+  await expect.poll(async () => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+
+  const saved = await page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages[0]);
+  expect(saved.conversation_id).toBe('direct-room-21');
+  expect(saved.sender_id).toBe('sender-user-21');
+  expect(saved.body).toBe('پیام آزمایشی از فرستنده به گیرنده');
+  expect(seed.conversation_members.some(member =>
+    member.conversation_id === saved.conversation_id && member.user_id === 'receiver-user-21'
+  )).toBe(true);
+});
