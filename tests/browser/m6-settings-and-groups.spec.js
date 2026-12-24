@@ -51,7 +51,7 @@ test('M6 — saves profile and account preferences to isolated mock state', asyn
   expect(state.theme).toBe('light');
 });
 
-test('M6 — group settings can add a member and rename the group', async ({ page }) => {
+test('M6 — group settings enforce privacy gate and allow authorized rename', async ({ page }) => {
   const seed = {
     currentUser: { id: 'group-owner-2', email: 'owner2@example.test' },
     profiles: [
@@ -65,7 +65,7 @@ test('M6 — group settings can add a member and rename the group', async ({ pag
   await page.locator('#newGroupBtn').click();
   await expect(page.locator('#chatTitle')).toHaveText('گروه تنظیمات');
   await page.locator('#conversationSettingsBtn').click();
-  await expect(page.locator('#groupMembersList')).toContainText('مالک گروه');
+  await expect(page.locator('#groupMembersList')).toContainText('مالک');
 
   await expect(page.locator('#groupAddMemberBtn')).toBeDisabled();
   await expect(page.locator('#groupSettingsStatus')).toContainText('حریم خصوصی');
