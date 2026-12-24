@@ -1,4 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
+import {
+  getPasswordForAuth,
+  isValidUsernameLogin,
+  normalizeUsername,
+} from "./auth-helpers.mjs";
 
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
@@ -102,12 +107,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const body = payload as Record<string, unknown>;
-  const username = typeof body.username === "string"
-    ? body.username.trim().toLowerCase()
-    : "";
+  const username = normalizeUsername(body.username);
   const password = typeof body.password === "string" ? body.password : "";
 
-  if (!/^[a-z0-9_]{3,24}$/.test(username) || !password || password.length > 1024) {
+  if (!isValidUsernameLogin(username, password)) {
     return genericAuthFailure(origin);
   }
 
@@ -160,9 +163,7 @@ Deno.serve(async (req: Request) => {
     // and return the same error to avoid exposing username/email mappings.
     // Use an unpredictable dummy password for unknown usernames so a real account
     // that happens to use the reserved sentinel email cannot be signed into here.
-    const authPassword = resolvedEmail
-      ? password
-      : crypto.randomUUID() + crypto.randomUUID();
+    const authPassword = getPasswordForAuth(Boolean(resolvedEmail), password);
     const { data, error } = await authClient.auth.signInWithPassword({
       email: resolvedEmail || "unknown-account@krovex.invalid",
       password: authPassword,
