@@ -35,11 +35,12 @@ Observed policies:
 ## Security gates — do not bypass
 1. **Profile directory privacy ERROR remains open.** The current `profiles_authenticated_directory_read` SELECT policy has predicate `true`. No dedicated secure exact-username lookup RPC was found in the read-only routine search.
 2. For that reason, group member lookup/add by username is deliberately disabled in the current UI. Member labels are generic rather than querying profile directory fields.
-3. Owner transfer is not available; an owner cannot leave until a secure transfer flow exists.
-4. Admin promotion/demotion is unavailable until an audited server-side authorization path and real-JWT tests exist.
-5. Mute/unmute is unavailable until a scoped member-update policy or RPC is reviewed and tested.
-6. Push notifications are not delivered by merely saving notification preferences. Push delivery, device registration, and permission lifecycle are separate work.
-7. Session/device management, account deletion, privacy controls, and export are not represented as working controls yet.
+3. Direct-chat creation by username is temporarily disabled because the client previously queried the broadly readable profiles directory. Restore it only through a reviewed exact-match server-side lookup with anti-enumeration controls.
+4. Owner transfer is not available; an owner cannot leave until a secure transfer flow exists.
+5. Admin promotion/demotion is unavailable until an audited server-side authorization path and real-JWT tests exist.
+6. Mute/unmute is unavailable until a scoped member-update policy or RPC is reviewed and tested.
+7. Push notifications are not delivered by merely saving notification preferences. Push delivery, device registration, and permission lifecycle are separate work.
+8. Session/device management, account deletion, privacy controls, and export are not represented as working controls yet.
 
 ## Required acceptance tests before calling settings/group management complete
 - RLS tests using at least two real authenticated users: own settings read/write succeeds; cross-user settings read/write fails.
