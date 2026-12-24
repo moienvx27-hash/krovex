@@ -34,7 +34,9 @@ async function openSeededConversation(page, messages) {
   await page.locator('#password').fill('MockPassword123!');
   await page.locator('#loginBtn').click();
   await expect(page.locator('#appView')).toBeVisible();
-  await page.locator('#drawerToggle').click();
+  if (!(await page.locator('#chatDrawer').evaluate(el => el.classList.contains('drawer-open')))) {
+    await page.locator('#drawerToggle').click();
+  }
   await expect(page.locator('#chatDrawer')).toHaveClass(/drawer-open/);
   const conversation = page.locator('.conv[data-id="conv-1"]');
   await expect(conversation).toBeVisible();

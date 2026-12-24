@@ -58,7 +58,9 @@ test('mock login opens messenger and sign-out clears the visible session', async
   await expect(page.locator('#myName')).toHaveText('Browser Tester');
 
   // The sidebar is intentionally a closed drawer until the user opens it.
-  await page.locator('#drawerToggle').click();
+  if (!(await page.locator('#chatDrawer').evaluate(el => el.classList.contains('drawer-open')))) {
+    await page.locator('#drawerToggle').click();
+  }
   await expect(page.locator('#chatDrawer')).toHaveClass(/drawer-open/);
   await page.locator('#logoutBtn').click();
   await expect(page.locator('#authView')).toBeVisible();
@@ -69,4 +71,25 @@ test('mock login opens messenger and sign-out clears the visible session', async
   await expect(page.locator('#chatTitle')).toHaveText('گفتگویی انتخاب نشده');
   await expect(page.locator('#feed')).toBeEmpty();
   expect(pageErrors).toEqual([]);
+});
+
+
+test('login stays disabled until the authentication module has initialized', async ({ page }) => {
+  let releaseApp;
+  const appGate = new Promise(resolve => { releaseApp = resolve; });
+  let markIntercepted;
+  const appIntercepted = new Promise(resolve => { markIntercepted = resolve; });
+
+  await page.route('**/app.js', async route => {
+    markIntercepted();
+    await appGate;
+    await route.continue();
+  });
+
+  await page.goto('/', { waitUntil: 'commit' });
+  await appIntercepted;
+  await expect(page.locator('#loginBtn')).toBeDisabled();
+
+  releaseApp();
+  await expect(page.locator('#loginBtn')).toBeEnabled();
 });
