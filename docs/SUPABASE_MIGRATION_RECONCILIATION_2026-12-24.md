@@ -99,3 +99,20 @@ A read-only scan of all visible repository branches found eight additional SQL f
 ### Updated safe next step
 
 Build a provenance matrix across every branch and every applied ledger version. Keep candidate SQL in an isolated review document or recovery branch only after exact file hashes and branch commits are captured. Do not copy candidate files into the active experimental branch as executable migrations yet.
+
+## Historical reconciliation note and corrected static finding
+
+An older repository document dated 2026-12-18 recorded a 15-entry live migration ledger and six candidate migration files in the `core-v1-foundation` branch. The current live ledger has 21 entries: those original 15 plus six later migrations:
+
+- `20261218111406 secure_private_posts_and_complete_fk_indexes`
+- `20261218135908 fix_conversation_creator_membership`
+- `20261218135939 correct_conversation_rpc_builtin_resolution`
+- `20261218135955 move_conversation_definer_into_private_schema`
+- `20261218140057 respect_creator_membership_trigger_in_conversation_rpc`
+- `20261218140132 upsert_conversation_creator_membership`
+
+The six later corrective entries are not represented by exact-version SQL files in the current branch or the candidate migration lists found so far. The conversation-related corrections are particularly important: do not reconstruct the earlier conversation RPC and assume it represents the final deployed behavior.
+
+An older note described the legacy `20261218123000_krovex_messaging_core_v1.sql` as having malformed dollar quoting. A fresh static scan of that exact candidate found seven balanced `$$ ... $$` function blocks plus one balanced `DO $$ ... END $$` block. That scan does **not** prove the whole SQL parses or is safe to execute; it means the earlier dollar-quote warning was not reproduced by this simple delimiter check. Treat the old warning as unverified, and keep the file non-executable until a proper PostgreSQL parser/isolated replay validates it.
+
+The older document's 15-entry count is historical, not the current ledger count. The current 21-entry read-only Supabase ledger remains the authoritative applied-version inventory.
