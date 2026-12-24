@@ -42,6 +42,82 @@ function setWorkspaceTab(tab){
     say('workspaceTitle',labels[tab][0]);say('workspaceSubtitle',labels[tab][1]);closeDrawer();
   }else if(window.matchMedia('(max-width: 899px)').matches)openDrawer();
 }
+
+let accountSettings={theme:'dark',accent_color:'emerald',font_scale:1,font_family:'system',notification_preferences:{messages:true,groups:true,sounds:false},privacy_preferences:{}};
+function applyAccountSettings(){
+  const root=document.documentElement;
+  root.dataset.theme=accountSettings.theme||'dark';
+  root.dataset.accent=accountSettings.accent_color||'emerald';
+  root.style.setProperty('--kx-font-scale',String(Number(accountSettings.font_scale)||1));
+  root.style.setProperty('--kx-font-family',accountSettings.font_family==='Vazirmatn'?'Vazirmatn, Tahoma, sans-serif':accountSettings.font_family==='Inter'?'Inter, Arial, sans-serif':'Tahoma, "Segoe UI", Arial, sans-serif');
+}
+async function loadAccountSettings(profile=null){
+  if(profile){
+    $('settingsFullName').value=profile.full_name||'';
+    $('settingsBio').value=profile.bio||'';
+  }
+  const {data,error}=await db.from('user_settings').select('theme,accent_color,font_scale,font_family,notification_preferences,privacy_preferences').eq('user_id',user.id).maybeSingle();
+  if(error){console.warn('Settings load failed:',error);say('appearanceStatus','تنظیمات ذخیره‌شده بارگذاری نشد؛ مقادیر پیش‌فرض فعال‌اند.');}
+  else if(data){
+    accountSettings={...accountSettings,...data,notification_preferences:{...accountSettings.notification_preferences,...(data.notification_preferences||{})},privacy_preferences:data.privacy_preferences||{}};
+  }
+  $('settingTheme').value=accountSettings.theme;
+  $('settingAccent').value=accountSettings.accent_color;
+  $('settingFont').value=accountSettings.font_family;
+  $('settingFontScale').value=String(Math.round(Number(accountSettings.font_scale)*100));
+  $('fontScaleValue').textContent=Math.round(Number(accountSettings.font_scale)*100)+'٪';
+  $('notifyMessages').checked=accountSettings.notification_preferences.messages!==false;
+  $('notifyGroups').checked=accountSettings.notification_preferences.groups!==false;
+  $('notifySounds').checked=accountSettings.notification_preferences.sounds===true;
+  applyAccountSettings();
+}
+let settingsSaveTimer=null;
+async function saveAccountSettings(){
+  if(!user)return;
+  const payload={
+    user_id:user.id,
+    locale:'fa',
+    theme:$('settingTheme').value,
+    accent_color:$('settingAccent').value,
+    font_scale:Number($('settingFontScale').value)/100,
+    font_family:$('settingFont').value,
+    notification_preferences:{messages:$('notifyMessages').checked,groups:$('notifyGroups').checked,sounds:$('notifySounds').checked},
+    privacy_preferences:accountSettings.privacy_preferences||{},
+    updated_at:new Date().toISOString()
+  };
+  accountSettings={...accountSettings,...payload};
+  applyAccountSettings();
+  say('appearanceStatus','در حال ذخیره تنظیمات…');
+  const {error}=await db.from('user_settings').upsert(payload,{onConflict:'user_id'});
+  say('appearanceStatus',error?'ذخیره تنظیمات ناموفق بود: '+error.message:'تنظیمات ذخیره شد.');
+}
+function scheduleSettingsSave(){
+  clearTimeout(settingsSaveTimer);
+  settingsSaveTimer=setTimeout(()=>saveAccountSettings().catch(error=>{console.error(error);say('appearanceStatus','ذخیره تنظیمات انجام نشد.');}),250);
+}
+$('settingTheme').addEventListener('change',scheduleSettingsSave);
+$('settingAccent').addEventListener('change',scheduleSettingsSave);
+$('settingFont').addEventListener('change',scheduleSettingsSave);
+$('settingFontScale').addEventListener('input',()=>{$('fontScaleValue').textContent=$('settingFontScale').value+'٪';applyAccountSettings();});
+$('settingFontScale').addEventListener('change',scheduleSettingsSave);
+['notifyMessages','notifyGroups','notifySounds'].forEach(id=>$(id).addEventListener('change',scheduleSettingsSave));
+$('saveProfileBtn').addEventListener('click',async()=>{
+  if(!user)return;
+  const full_name=$('settingsFullName').value.trim(),bio=$('settingsBio').value.trim();
+  if(!full_name){say('profileSettingsStatus','نام نمایشی نمی‌تواند خالی باشد.');return;}
+  const {error}=await db.from('profiles').update({full_name,bio,updated_at:new Date().toISOString()}).eq('id',user.id);
+  if(error){say('profileSettingsStatus','ذخیره اطلاعات ناموفق بود: '+error.message);return;}
+  say('myName',full_name);say('profileName',full_name);say('profileAvatar',(full_name[0]||'K').toUpperCase());
+  say('profileSettingsStatus','اطلاعات حساب ذخیره شد.');
+});
+$('changePasswordBtn').addEventListener('click',async()=>{
+  const password=$('newPassword').value;
+  if(password.length<10){say('securitySettingsStatus','رمز عبور باید حداقل ۱۰ نویسه باشد.');return;}
+  const {error}=await db.auth.updateUser({password});
+  if(error){say('securitySettingsStatus','به‌روزرسانی رمز عبور ناموفق بود: '+error.message);return;}
+  $('newPassword').value='';say('securitySettingsStatus','رمز عبور به‌روزرسانی شد.');
+});
+
 function openDrawer(){ $('chatDrawer').classList.add('drawer-open');$('drawerScrim').classList.remove('hidden');document.querySelector('.bottom-nav')?.classList.add('hidden');}
 function closeDrawer(){ $('chatDrawer').classList.remove('drawer-open');$('drawerScrim').classList.add('hidden');document.querySelector('.bottom-nav')?.classList.remove('hidden');}
 $('drawerToggle').addEventListener('click',openDrawer);
@@ -72,6 +148,74 @@ $('feed').addEventListener('scroll',()=>{
 async function createChat(){const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle||!user)return;const btn=$('newChatBtn');btn.disabled=true;try{const {data:person,error:pe}=await db.from('profiles').select('id,username,full_name').eq('username',handle).maybeSingle();if(pe||!person){alert(pe?.message||'این نام کاربری پیدا نشد.');return;}if(person.id===user.id){alert('نمی‌توانی با خودت گفتگو بسازی.');return;}const {data,error}=await db.rpc('create_direct_conversation',{p_other_user_id:person.id});if(error){alert(error.message);return;}$('usernameInput').value='';await loadConversations();if(data)await openConversation(data);}catch(err){console.error(err);alert('خطا در ساخت گفتگو؛ دوباره تلاش کن.');}finally{btn.disabled=false;}}$('newChatBtn').addEventListener('click',createChat);$('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createChat();}});
 async function createRoom(kind){if(!user)return;const title=prompt(kind==='group'?'نام گروه را وارد کن:':'نام کانال را وارد کن:');if(!title?.trim())return;const clean=title.trim().slice(0,120);try{const {data,error}=await db.rpc('create_krovex_conversation',{p_kind:kind,p_title:clean,p_other_user_id:null});if(error)throw error;await loadConversations();if(data)await openConversation(data);}catch(err){console.error(err);alert('ساخت '+(kind==='group'?'گروه':'کانال')+' انجام نشد: '+(err.message||'خطای اتصال'));}}
 $('newGroupBtn').addEventListener('click',()=>createRoom('group'));$('newChannelBtn').addEventListener('click',()=>createRoom('channel'));
+
+let groupSettingsConversationId=null;
+function setGroupSettingsStatus(message){say('groupSettingsStatus',message);}
+async function openGroupSettings(){
+  if(!active||active.kind==='direct')return;
+  groupSettingsConversationId=active.id;
+  $('groupSettingsTitle').textContent=active.kind==='channel'?'تنظیمات کانال':'تنظیمات گروه';
+  $('groupTitleInput').value=active.title||'';
+  $('groupSettingsModal').classList.remove('hidden');
+  $('groupMembersList').innerHTML='<div class="empty">در حال بارگذاری اعضا…</div>';
+  setGroupSettingsStatus('');
+  $('leaveGroupBtn').textContent=active.role==='owner'?'خروج (نیازمند انتقال مالکیت)':'خروج از '+(active.kind==='channel'?'کانال':'گروه');
+  try{
+    const {data:members,error}=await db.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',active.id).order('joined_at',{ascending:true});
+    if(error)throw error;
+    const ids=(members||[]).map(item=>item.user_id);
+    const {data:profiles,error:profileError}=await db.from('profiles').select('id,username,full_name').in('id',ids);
+    if(profileError)throw profileError;
+    const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+    $('groupMemberCount').textContent=String(members?.length||0)+' عضو';
+    $('groupMembersList').innerHTML=(members||[]).map(member=>{
+      const profile=profileMap.get(member.user_id)||{};
+      const label=profile.full_name||profile.username||'عضو';
+      const role=member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'عضو';
+      const canRemove=['owner','admin'].includes(active.role)&&member.role!=='owner'&&member.user_id!==user.id;
+      return '<div class="group-member-row"><span class="group-member-avatar">'+escapeHtml(label.slice(0,1))+'</span><span class="group-member-copy"><b>'+escapeHtml(label)+'</b><small>@'+escapeHtml(profile.username||'—')+' · '+role+'</small></span>'+(canRemove?'<button type="button" class="btn danger member-remove" data-member-id="'+escapeHtml(member.user_id)+'">حذف</button>':'')+'</div>';
+    }).join('')||'<div class="empty">هنوز عضوی ثبت نشده است.</div>';
+    $('groupMembersList').querySelectorAll('[data-member-id]').forEach(button=>button.addEventListener('click',()=>removeGroupMember(button.dataset.memberId,button)));
+  }catch(error){console.error(error);$('groupMembersList').innerHTML='<div class="empty">دریافت اعضا ناموفق بود: '+escapeHtml(error.message||'خطای نامشخص')+'</div>';}
+}
+async function removeGroupMember(memberId,button){
+  if(!groupSettingsConversationId||!['owner','admin'].includes(active?.role))return;
+  if(!confirm('این عضو از گفتگو حذف شود؟'))return;
+  button.disabled=true;
+  const {error}=await db.from('conversation_members').delete().eq('conversation_id',groupSettingsConversationId).eq('user_id',memberId);
+  if(error){setGroupSettingsStatus('حذف عضو ناموفق بود: '+error.message);button.disabled=false;return;}
+  setGroupSettingsStatus('عضو حذف شد.');await openGroupSettings();await loadConversations();
+}
+$('conversationSettingsBtn').addEventListener('click',openGroupSettings);
+$('closeGroupSettings').addEventListener('click',()=>$('groupSettingsModal').classList.add('hidden'));
+$('groupSettingsModal').addEventListener('click',event=>{if(event.target===$('groupSettingsModal'))$('groupSettingsModal').classList.add('hidden');});
+$('saveGroupTitleBtn').addEventListener('click',async()=>{
+  const title=$('groupTitleInput').value.trim();
+  if(!active||!groupSettingsConversationId||!['owner','admin'].includes(active.role)){setGroupSettingsStatus('فقط مالک یا مدیر می‌تواند نام را تغییر دهد.');return;}
+  if(!title||title.length>120){setGroupSettingsStatus('نام باید بین ۱ تا ۱۲۰ نویسه باشد.');return;}
+  const {error}=await db.from('conversations').update({title,updated_at:new Date().toISOString()}).eq('id',groupSettingsConversationId);
+  if(error){setGroupSettingsStatus('ذخیره نام ناموفق بود: '+error.message);return;}
+  active.title=title;say('chatTitle',title);await loadConversations();setGroupSettingsStatus('نام گفتگو ذخیره شد.');
+});
+$('groupAddMemberBtn').addEventListener('click',async()=>{
+  const username=$('groupMemberUsername').value.trim().replace(/^@/,'').toLowerCase();
+  if(!username||!groupSettingsConversationId)return;
+  if(!['owner','admin'].includes(active?.role)){setGroupSettingsStatus('فقط مالک یا مدیر می‌تواند عضو اضافه کند.');return;}
+  const {data:person,error:profileError}=await db.from('profiles').select('id').eq('username',username).maybeSingle();
+  if(profileError||!person){setGroupSettingsStatus(profileError?.message||'کاربر پیدا نشد.');return;}
+  const {error}=await db.from('conversation_members').insert({conversation_id:groupSettingsConversationId,user_id:person.id,role:'member'});
+  if(error){setGroupSettingsStatus('افزودن عضو ناموفق بود: '+error.message);return;}
+  $('groupMemberUsername').value='';setGroupSettingsStatus('عضو اضافه شد.');await openGroupSettings();await loadConversations();
+});
+$('leaveGroupBtn').addEventListener('click',async()=>{
+  if(!active||!groupSettingsConversationId)return;
+  if(active.role==='owner'){setGroupSettingsStatus('مالک گروه فعلاً نمی‌تواند خارج شود؛ انتقال مالکیت هنوز پیاده‌سازی نشده است.');return;}
+  if(!confirm('از این گفتگو خارج می‌شوی. ادامه می‌دهی؟'))return;
+  const {error}=await db.from('conversation_members').delete().eq('conversation_id',groupSettingsConversationId).eq('user_id',user.id);
+  if(error){setGroupSettingsStatus('خروج ناموفق بود: '+error.message);return;}
+  $('groupSettingsModal').classList.add('hidden');active=null;await loadConversations();$('feed').innerHTML='<div class="welcome">از گفتگوها یک مورد را انتخاب کن.</div>';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;
+});
+
 $('addMemberBtn').addEventListener('click',async()=>{if(!active||active.kind==='direct'){alert('ابتدا یک گروه یا کانال را باز کن.');return;}const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle)return;try{const {data:p,error:pe}=await db.from('profiles').select('id,username').eq('username',handle).maybeSingle();if(pe||!p)throw pe||new Error('کاربر پیدا نشد.');const {error}=await db.from('conversation_members').insert({conversation_id:active.id,user_id:p.id,role:'member'});if(error)throw error;$('usernameInput').value='';alert('عضو با موفقیت اضافه شد.');}catch(err){console.error(err);alert('افزودن عضو ناموفق بود: '+(err.message||''));}});
 function renderConversations(){
   const q=$('searchBox').value.trim().toLowerCase();
@@ -134,6 +278,7 @@ async function openConversation(id){
   $('messageInput').disabled=false;
   $('sendBtn').disabled=false;
   $('fileBtn').disabled=false;
+  $('conversationSettingsBtn').hidden=c.kind==='direct';
 
   const newChannel=db.channel('messages-'+id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+id},payload=>{
@@ -344,8 +489,8 @@ $('composer').addEventListener('submit',async e=>{
     $('sendBtn').disabled=!active;
   }
 });
-async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);say('profileName',displayName);say('profileHandle',profile?.username?'@'+profile.username:user.email||'');say('profileAvatar',(displayName.trim()[0]||'K').toUpperCase());setWorkspaceTab('chats');if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
-db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user){setTimeout(()=>start().catch(err=>{console.error(err);showAuth();say('authStatus','ورود انجام شد، اما بارگذاری پیام‌رسان با خطا روبه‌رو شد: '+(err.message||'خطای نامشخص'));}),0);}else{pendingMessageClientIds.clear();conversationSwitchToken=null;activeLoadToken=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations();$('feed').innerHTML='';$('messageInput').value='';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;$('fileInput').value='';say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');showAuth();}});
+async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name,bio').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);say('profileName',displayName);say('profileHandle',profile?.username?'@'+profile.username:user.email||'');say('profileAvatar',(displayName.trim()[0]||'K').toUpperCase());await loadAccountSettings(profile);setWorkspaceTab('chats');if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
+db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user){setTimeout(()=>start().catch(err=>{console.error(err);showAuth();say('authStatus','ورود انجام شد، اما بارگذاری پیام‌رسان با خطا روبه‌رو شد: '+(err.message||'خطای نامشخص'));}),0);}else{pendingMessageClientIds.clear();conversationSwitchToken=null;activeLoadToken=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations();$('feed').innerHTML='';$('messageInput').value='';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;$('fileInput').value='';say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');$('conversationSettingsBtn').hidden=true;showAuth();}});
 // Keep login disabled until all form handlers and the auth listener are registered.
 $('loginBtn').disabled=false;
 start().catch(err=>{console.error(err);showAuth();say('authStatus','بارگذاری پیام‌رسان ناموفق بود: '+(err.message||'خطای نامشخص'));});
