@@ -218,14 +218,17 @@ test('rejects unsupported attachments before attempting an upload', async ({ pag
   await fileInput.evaluate(input => input.classList.remove('hidden'));
 
   const dialogPromise = page.waitForEvent('dialog');
-  await fileInput.setInputFiles({
+  const setFilesPromise = fileInput.setInputFiles({
     name: 'unsupported-test.bin',
     mimeType: 'application/x-unsupported',
     buffer: Buffer.from('not an allowed attachment')
   });
+  // The change handler displays a blocking alert. Accept it while setInputFiles
+  // is pending, otherwise the browser action and alert wait can deadlock.
   const dialog = await dialogPromise;
   expect(dialog.message()).toContain('این نوع فایل پشتیبانی نمی‌شود');
   await dialog.accept();
+  await setFilesPromise;
 
   await expect.poll(() => page.locator('#fileInput').evaluate(input => input.files.length)).toBe(0);
   await expect(page.locator('#fileBtn')).toBeEnabled();
@@ -262,7 +265,6 @@ const smallPdf = {
 test('recovers a Storage upload whose success response was lost', async ({ page }) => {
   const fileInput = await openFileTestConversation(page);
   await page.evaluate(() => { window.__KROVEX_MOCK_DROP_NEXT_STORAGE_RESPONSE = true; });
-  const dialogPromise = page.waitForEvent('dialog');
   await fileInput.setInputFiles(smallPdf);
   // A verified object after response loss is treated as an already-completed upload.
   await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
