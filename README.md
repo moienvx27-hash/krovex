@@ -39,13 +39,13 @@ The username login path is implemented in the Season 2 branch. Its Edge Function
 
 - The browser submits username and password to the username-login Edge Function; Playwright covers the UI switch and client session handoff with a mock.
 - The function resolves the account email only on the server, authenticates with Supabase Auth, and returns session tokens without returning the email mapping.
-- Username and IP identifiers are HMAC-hashed before using the existing database rate-limit function (8 attempts per username and 20 per IP per 15 minutes).
+- Username identifiers are HMAC-hashed before using the existing database rate-limit function (8 attempts per username per 15 minutes). No client-supplied IP header is trusted as a rate-limit identity.
 - Unknown usernames and incorrect passwords receive the same authentication error.
 - The deployed function has JWT verification disabled because password login begins before a user session exists; it enforces the configured browser-origin allowlist and account-level rate limit.
 - The function uses Supabase's standard server environment keys. Its default origin allowlist is the existing GitHub Pages origin; set KROVEX_ALLOWED_ORIGINS only if the app moves to a different domain. The service-role key must remain server-side.
-- No Edge Function has been deployed or changed and no Supabase setting or database object has been modified for this work.
+- Only the new `username-login` Edge Function was deployed (version 1, ACTIVE, `verify_jwt=false`). The existing `swift-task` function, Supabase Auth settings, database schema, RLS policies, and stored user data were not changed.
 
-Remaining verification: run an HTTP smoke test against the deployed function, then run real-account acceptance tests for both login methods, generic failures, rate limits, CORS, session refresh, and account identity consistency. The local execution environment could not resolve the Supabase host during this session, so no direct HTTP smoke-test result is claimed.
+Remaining verification: the Season 2 GitHub Actions workflow now performs an HTTP CORS preflight smoke test against the deployed function. Real-account acceptance tests for both login methods, generic failures, rate limits, session refresh, and account identity consistency remain pending. The local execution environment could not resolve the Supabase host, so the HTTP check must be confirmed by the GitHub runner.
 
 ## First portfolio milestone (target: first third)
 
