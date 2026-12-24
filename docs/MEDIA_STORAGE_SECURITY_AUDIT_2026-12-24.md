@@ -40,6 +40,9 @@ The current `storage.objects` policies inspected are:
 5. **WARNING — browser mock is not a security test.** Mock tests validate UI behavior only; they do not exercise Supabase JWT, Storage RLS, signed URL authorization, or membership removal.
 6. **INFO — size limit.** The current bucket maximum is 50 MiB. A 100 MB target is not supported by this configuration.
 
+## Reliability correction applied in experimental branch
+A code-path review found that the upload handler previously removed the uploaded object from its catch block even when the message row had already been persisted. A later message refresh failure could therefore leave a persisted message pointing at a deleted object. Commit `2099ff3f4639108973968af16c8dcdd16b6d28be` adds a `messagePersisted` guard: object cleanup is now attempted only before the message insert succeeds; if refresh fails after persistence, the UI reports that the file was sent and asks the user to reopen the conversation instead of deleting the object. This correction is in the experimental branch and is awaiting the browser CI run. It does not solve interrupted-client orphan cleanup or the attachment-index failure case.
+
 ## Browser test evidence
 - Run: https://github.com/moienvx27-hash/krovex/actions/runs/51570089470
 - Commit tested: `e4cea0fef25be36177044db1ac6d460a7ed46a1d`
