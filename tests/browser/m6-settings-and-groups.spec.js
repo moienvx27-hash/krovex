@@ -14,7 +14,8 @@ async function signIn(page, seed) {
   await page.locator('#loginBtn').click();
   await expect(page.locator('#appView')).toBeVisible();
   const scrim = page.locator('#drawerScrim');
-  if (await scrim.isVisible()) await scrim.click({ position: { x: 8, y: 8 } });
+  await expect(scrim).toBeVisible();
+  await scrim.click({ position: { x: 8, y: 8 } });
 }
 
 test('M6 — saves profile and account preferences to isolated mock state', async ({ page }) => {
