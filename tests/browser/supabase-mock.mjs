@@ -16,7 +16,10 @@ export const mockState = {
   messages: clone(seed.messages || []),
   user_settings: clone(seed.user_settings || []),
   message_attachments: clone(seed.message_attachments || []),
-  uploadedFiles: []
+  uploadedFiles: [],
+  failUpload: Boolean(seed.failUpload),
+  failMessageInsert: Boolean(seed.failMessageInsert),
+  failAttachmentInsert: Boolean(seed.failAttachmentInsert)
 };
 
 globalThis.__KROVEX_MOCK_STATE__ = mockState;
@@ -133,6 +136,7 @@ class QueryBuilder {
         return {data:this.returning?projectRows(inserted,this.selectedFields):null,error:null};
       }
       if (this.table === 'message_attachments') {
+        if (mockState.failAttachmentInsert) return { data: null, error: { message: 'Mock attachment index insert failure.' } };
         const inserted=[];
         for (const value of this.insertValues) {
           if (!value?.message_id || !value?.conversation_id || !value?.storage_path) return {data:null,error:{message:'message_attachments insert requires message, conversation, and storage path.'}};
@@ -144,6 +148,7 @@ class QueryBuilder {
       if (this.table !== 'messages') {
         return { data: null, error: { message: 'Only message inserts are enabled in the M3 browser mock.' } };
       }
+      if (mockState.failMessageInsert) return { data: null, error: { message: 'Mock message insert failure.' } };
 
       const reservedIds = new Set(mockState.messages.map(existing => existing.id));
       const reservedClientKeys = new Set(mockState.messages
@@ -365,6 +370,7 @@ export function createClient() {
       from(bucket) {
         return {
           async upload(path, file, options = {}) {
+            if (mockState.failUpload) return { data: null, error: { message: 'Mock storage upload failure.' } };
             if (bucket !== 'krovex-chat-files' || !path || !file || options.upsert === true) {
               return { data: null, error: { message: 'Invalid mock storage upload.' } };
             }
