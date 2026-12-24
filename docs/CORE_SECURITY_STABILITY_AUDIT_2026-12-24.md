@@ -194,3 +194,9 @@ This report is documentation only. No production migration, Auth setting, Storag
 - Updated the experimental browser workflow to `actions/checkout@v7` and `actions/setup-node@v7.2.0`.
 - Run `51552990537` completed successfully: 4 isolated unit tests and 20 mock-browser tests passed (10.5s). The earlier Node.js 20 action-runtime and Node `punycode` deprecation warnings were absent from the filtered log output for this run.
 - Artifact upload remains conditional on failure; its action version is reviewed separately.
+
+## Final CI and advisory snapshot
+- The workflow now pins `actions/checkout@v7`, `actions/setup-node@v7.2.0`, and `actions/upload-artifact@v7.0.2`.
+- Latest full run `51553225917` completed successfully: 4 isolated unit tests and 20 mock-browser tests passed (11.7s).
+- The latest run log contains no Node.js 20 action-runtime or `punycode` deprecation warnings. A Git author-identity hint remains informational only.
+- Supabase's all-category advisor scan reported 24 unused-index INFO findings in addition to the single leaked-password-protection WARNING. These are not automatic deletion recommendations; do not remove indexes without query-plan and workload evidence.
