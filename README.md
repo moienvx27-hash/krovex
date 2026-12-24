@@ -37,7 +37,7 @@ Working branch: `season2/playwright-mobile-regression`
 
 The username login path is implemented in the Season 2 branch but is not active in production yet.
 
-- The browser submits username and password to the username-login Edge Function.
+- The browser submits username and password to the username-login Edge Function; Playwright covers the UI switch and client session handoff with a mock.
 - The function resolves the account email only on the server, authenticates with Supabase Auth, and returns session tokens without returning the email mapping.
 - Username and IP identifiers are HMAC-hashed before using the existing database rate-limit function (8 attempts per username and 20 per IP per 15 minutes).
 - Unknown usernames and incorrect passwords receive the same authentication error.
