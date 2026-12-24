@@ -86,3 +86,16 @@ test('M6 — group settings enforce privacy gate and allow authorized rename', a
   expect(state.members).toHaveLength(1);
   expect(state.members.map(member => member.role)).toEqual(['owner']);
 });
+
+test('M6 — username-based member and direct-chat lookup stay disabled until secure lookup exists', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'lookup-user-3', email: 'lookup@example.test' },
+    profiles: [{ id: 'lookup-user-3', username: 'lookupuser', full_name: 'کاربر آزمایشی' }],
+    conversations: [], conversation_members: [], messages: [], user_settings: []
+  };
+  await signIn(page, seed);
+  await expect(page.locator('#newChatBtn')).toBeDisabled();
+  await expect(page.locator('#addMemberBtn')).toBeDisabled();
+  await expect(page.locator('#groupAddMemberBtn')).toBeDisabled();
+  await expect(page.locator('#memberLookupStatus')).toContainText('جست‌وجوی امن');
+});
