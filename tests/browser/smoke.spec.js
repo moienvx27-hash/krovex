@@ -230,3 +230,86 @@ test('rejects unsupported attachments before attempting an upload', async ({ pag
   await expect.poll(() => page.locator('#fileInput').evaluate(input => input.files.length)).toBe(0);
   await expect(page.locator('#fileBtn')).toBeEnabled();
 });
+
+
+async function openFileTestConversation(page) {
+  await page.addInitScript(() => {
+    window.__KROVEX_MOCK_SEED__.conversations = [
+      { id: 'group-files', kind: 'group', title: 'گروه آزمون فایل', last_message_at: null }
+    ];
+    window.__KROVEX_MOCK_SEED__.conversation_members = [
+      { conversation_id: 'group-files', user_id: 'browser-user-1', role: 'owner' }
+    ];
+  });
+  await page.goto('/');
+  await page.locator('#email').fill('browser@example.test');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#appView')).toBeVisible();
+  await page.locator('#drawerToggle').click();
+  await page.getByRole('button', { name: /گروه آزمون فایل/ }).click();
+  const fileInput = page.locator('#fileInput');
+  await fileInput.evaluate(input => input.classList.remove('hidden'));
+  return fileInput;
+}
+
+const smallPdf = {
+  name: 'recovery-test.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from('%PDF-1.4 KROVEX test')
+};
+
+test('recovers a Storage upload whose success response was lost', async ({ page }) => {
+  const fileInput = await openFileTestConversation(page);
+  await page.evaluate(() => { window.__KROVEX_MOCK_DROP_NEXT_STORAGE_RESPONSE = true; });
+  const dialogPromise = page.waitForEvent('dialog');
+  await fileInput.setInputFiles(smallPdf);
+  // A verified object after response loss is treated as an already-completed upload.
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.message_attachments.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.storage_objects.length)).toBe(1);
+  expect(await page.evaluate(() => window.__KROVEX_MOCK_REMOVED_PATHS__ || [])).toEqual([]);
+  await expect(page.locator('#feed')).toContainText('recovery-test.pdf');
+  // No alert should be required for a response loss that was successfully reconciled.
+  expect(await page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages[0].metadata.storage_path))
+    .toContain('recovery-test.pdf');
+});
+
+test('recovers a file message committed before its response was lost without deleting its object', async ({ page }) => {
+  const fileInput = await openFileTestConversation(page);
+  await page.evaluate(() => { window.__KROVEX_MOCK_DROP_NEXT_INSERT_RESPONSE = true; });
+  await fileInput.setInputFiles(smallPdf);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.storage_objects.length)).toBe(1);
+  expect(await page.evaluate(() => window.__KROVEX_MOCK_REMOVED_PATHS__ || [])).toEqual([]);
+
+  await fileInput.setInputFiles(smallPdf);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.message_attachments.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.storage_objects.length)).toBe(1);
+  const state = await page.evaluate(() => ({
+    messagePath: window.__KROVEX_MOCK_STATE__.messages[0].metadata.storage_path,
+    attachmentPath: window.__KROVEX_MOCK_STATE__.message_attachments[0].storage_path,
+    clientId: window.__KROVEX_MOCK_STATE__.messages[0].client_message_id,
+    removed: window.__KROVEX_MOCK_REMOVED_PATHS__ || []
+  }));
+  expect(state.messagePath).toBe(state.attachmentPath);
+  expect(state.clientId).toBeTruthy();
+  expect(state.removed).toEqual([]);
+});
+
+test('repairs a missing attachment index on retry without duplicating the file message', async ({ page }) => {
+  const fileInput = await openFileTestConversation(page);
+  await page.evaluate(() => { window.__KROVEX_MOCK_ATTACHMENT_INSERT_ERROR = true; });
+  await fileInput.setInputFiles(smallPdf);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.storage_objects.length)).toBe(1);
+  expect(await page.evaluate(() => window.__KROVEX_MOCK_STATE__.message_attachments.length)).toBe(0);
+  expect(await page.evaluate(() => window.__KROVEX_MOCK_REMOVED_PATHS__ || [])).toEqual([]);
+
+  await page.evaluate(() => { window.__KROVEX_MOCK_ATTACHMENT_INSERT_ERROR = false; });
+  await fileInput.setInputFiles(smallPdf);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.message_attachments.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.storage_objects.length)).toBe(1);
+});
