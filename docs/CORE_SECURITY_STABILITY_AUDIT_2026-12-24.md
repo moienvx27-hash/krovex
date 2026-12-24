@@ -136,3 +136,10 @@ This report is documentation only. No production migration, Auth setting, Storag
 - The exposed table currently includes `id`, `created_at`, `username`, `full_name`, `avatar_url`, `is_verified`, `account_type`, `bio`, and `updated_at`.
 - This permits any signed-in user to read every profile row and all columns covered by the table-level SELECT grant. The application currently relies on profile lookups by username and id for direct chats and member display, but that does not establish that unrestricted access to every profile field is necessary.
 - Classification: **ERROR — profile privacy scope is broader than demonstrated application need**. Define which directory fields are intentionally public, then design a narrow directory view/RPC or column-grant policy with safe search semantics. Do not change production grants or RLS until the migration history is reconciled and an owner-reviewed migration is approved.
+
+## Username login isolated CI verification
+- Workflow run `51552115746` completed successfully on experimental commit `dcf251e3ba008ad77a615283874fdbe08adeb4dc`.
+- The CI job explicitly completed the `Run isolated unit tests` step successfully and then completed the mock-browser suite with `19 passed (11.7s)`.
+- The new isolated Node test file covers username normalization, format and password bounds, preservation of the supplied password for resolved usernames, and unpredictable dummy-password generation for unresolved usernames.
+- Scope remains limited: helper-level unit tests and mocked browser tests do not prove deployed Edge Function behavior, real Supabase Auth behavior, distributed rate-limit resistance, or RLS isolation. Those require isolated backend integration infrastructure.
+- Workflow warnings remain: Node 20 action-runtime deprecation and Node `punycode` deprecation. No production service or database was changed.
