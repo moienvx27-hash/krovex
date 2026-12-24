@@ -219,7 +219,7 @@ $('leaveGroupBtn').addEventListener('click',async()=>{
   $('groupSettingsModal').classList.add('hidden');active=null;await loadConversations();$('feed').innerHTML='<div class="welcome">از گفتگوها یک مورد را انتخاب کن.</div>';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;
 });
 
-$('addMemberBtn').addEventListener('click',async()=>{if(!active||active.kind==='direct'){alert('ابتدا یک گروه یا کانال را باز کن.');return;}const handle=$('usernameInput').value.trim().replace(/^@/,'').toLowerCase();if(!handle)return;try{const {data:p,error:pe}=await db.from('profiles').select('id,username').eq('username',handle).maybeSingle();if(pe||!p)throw pe||new Error('کاربر پیدا نشد.');const {error}=await db.from('conversation_members').insert({conversation_id:active.id,user_id:p.id,role:'member'});if(error)throw error;$('usernameInput').value='';alert('عضو با موفقیت اضافه شد.');}catch(err){console.error(err);alert('افزودن عضو ناموفق بود: '+(err.message||''));}});
+$('addMemberBtn').addEventListener('click',()=>{say('memberLookupStatus','افزودن عضو موقتاً غیرفعال است؛ جست‌وجوی امن نام کاربری هنوز تأیید نشده است.');});
 function renderConversations(){
   const q=$('searchBox').value.trim().toLowerCase();
   const counts={all:conversations.length,direct:0,channel:0,group:0,manager:0};
