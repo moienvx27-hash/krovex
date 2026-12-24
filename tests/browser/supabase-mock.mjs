@@ -260,6 +260,12 @@ export function createClient() {
         authListener?.('SIGNED_IN', currentSession);
         return { data: { session: currentSession, user: currentSession.user }, error: null };
       },
+      async setSession({ access_token, refresh_token }) {
+        const user = mockState.currentUser || { id: 'mock-user-1', email: 'mock@example.test' };
+        currentSession = { access_token, refresh_token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user };
+        authListener?.('SIGNED_IN', currentSession);
+        return { data: { session: currentSession, user }, error: null };
+      },
       async signUp({ email }) {
         const user = { id: mockState.currentUser?.id || 'mock-user-1', email };
         return { data: { session: null, user }, error: null };
@@ -268,6 +274,14 @@ export function createClient() {
         currentSession = null;
         authListener?.('SIGNED_OUT', null);
         return { error: null };
+      }
+    },
+    functions: {
+      async invoke(name, options = {}) {
+        if (name !== 'username-login' || options.body?.username !== 'browsertester' || !options.body?.password) {
+          return { data: null, error: { message: 'نام کاربری یا رمز عبور صحیح نیست.' } };
+        }
+        return { data: { access_token: 'mock-username-access', refresh_token: 'mock-username-refresh', expires_in: 3600, token_type: 'bearer' }, error: null };
       }
     },
     from(table) {
