@@ -27,12 +27,13 @@
     <div class="section">گفتگوهای من</div>
     <div id="conversationList" class="list"><div class="empty">برای شروع، یک گفتگوی جدید بساز.</div></div>
     <button id="newChatFab" class="floating-compose" type="button" aria-label="ساخت گفتگوی جدید">+</button>
+    <p id="memberLookupStatus" class="settings-note" role="status">افزودن عضو تا رفع محدودیت حریم خصوصی جست‌وجوی پروفایل غیرفعال است.</p>
     <div class="newrow">
       <input id="usernameInput" placeholder="نام کاربری مخاطب">
       <button id="newChatBtn" class="btn primary" title="گفتگوی خصوصی">چت</button>
       <button id="newGroupBtn" class="btn" title="ساخت گروه">گروه +</button>
       <button id="newChannelBtn" class="btn" title="ساخت کانال">کانال +</button>
-      <button id="addMemberBtn" class="btn" title="افزودن عضو به گروه یا کانال">افزودن</button>
+      <button id="addMemberBtn" class="btn" title="افزودن عضو موقتاً غیرفعال است" disabled aria-describedby="memberLookupStatus">افزودن</button>
     </div>
     <div class="sidefoot"><button id="refreshBtn" class="btn">به‌روزرسانی</button><button id="logoutBtn" class="btn">خروج</button></div>
   </aside>
