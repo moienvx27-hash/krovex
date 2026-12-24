@@ -331,7 +331,84 @@ function appendMessage(message){
   }
 }
 
-$('fileBtn').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',async()=>{const file=$('fileInput').files?.[0],conversationId=active?.id;if(!file||!conversationId||!user)return;const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);if(!allowedTypes.has(file.type)){alert('این نوع فایل پشتیبانی نمی‌شود. تصویر، PDF، متن، صدا یا ویدیوی مجاز انتخاب کن.');$('fileInput').value='';return;}if(file.size>50*1024*1024){alert('حداکثر حجم فایل ۵۰ مگابایت است.');$('fileInput').value='';return;}const btn=$('fileBtn');btn.disabled=true;btn.textContent='در حال ارسال…';let path=null;try{const safeName=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_').slice(0,180)||'file';path=conversationId+'/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;const {error:uploadError}=await db.storage.from('krovex-chat-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(uploadError)throw uploadError;const kind=file.type.startsWith('image/')?'image':'file';const {data:msg,error:messageError}=await db.from('messages').insert({conversation_id:conversationId,sender_id:user.id,kind,body:file.name,metadata:{storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size}}).select('id').single();if(messageError)throw messageError;const {error:attachmentError}=await db.from('message_attachments').insert({message_id:msg.id,conversation_id:conversationId,uploaded_by:user.id,storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size});if(attachmentError)console.warn('Attachment index insert failed:',attachmentError);if(active?.id===conversationId)await loadMessages();}catch(err){console.error(err);if(path)await db.storage.from('krovex-chat-files').remove([path]);alert('ارسال فایل انجام نشد: '+(err.message||'خطای اتصال'));}finally{btn.disabled=!active;btn.textContent='پیوست';$('fileInput').value='';}});
+const pendingFileAttempts=new Map();
+async function getFileAttemptKey(file,conversationId){
+  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  const fingerprint=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+  return JSON.stringify([user.id,conversationId,fingerprint]);
+}
+async function ensureStorageObject(bucket,path,file){
+  const folder=path.slice(0,path.lastIndexOf('/'));
+  const name=path.slice(path.lastIndexOf('/')+1);
+  const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+  if(!error)return;
+  // Upload may have committed even when its response was lost, or the retry may
+  // encounter the already-created object. Verify the exact path before proceeding.
+  const {data,error:listError}=await db.storage.from(bucket).list(folder,{search:name});
+  if(listError||!data?.some(item=>item.name===name))throw error;
+}
+async function ensureAttachmentIndex(message,conversationId,path,file){
+  const query=()=>db.from('message_attachments').select('message_id')
+    .eq('message_id',message.id).eq('conversation_id',conversationId)
+    .eq('storage_path',path).maybeSingle();
+  const existing=await query();
+  if(existing.error)throw existing.error;
+  if(existing.data)return;
+  const {error}=await db.from('message_attachments').insert({
+    message_id:message.id,conversation_id:conversationId,uploaded_by:user.id,
+    storage_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',
+    byte_size:file.size
+  });
+  if(!error)return;
+  // An insert response can be lost after commit. Confirm the exact index row.
+  const recovered=await query();
+  if(recovered.error||!recovered.data)throw error;
+}
+$('fileBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',async()=>{
+  const file=$('fileInput').files?.[0],conversationId=active?.id;
+  if(!file||!conversationId||!user)return;
+  const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);
+  if(!allowedTypes.has(file.type)){
+    alert('این نوع فایل پشتیبانی نمی‌شود. تصویر، PDF، متن، صدا یا ویدیوی مجاز انتخاب کن.');
+    $('fileInput').value='';return;
+  }
+  if(file.size>50*1024*1024){
+    alert('حداکثر حجم فایل ۵۰ مگابایت است.');
+    $('fileInput').value='';return;
+  }
+  const btn=$('fileBtn');btn.disabled=true;btn.textContent='در حال ارسال…';
+  try{
+    const attemptKey=await getFileAttemptKey(file,conversationId);
+    let attempt=pendingFileAttempts.get(attemptKey);
+    if(!attempt){
+      const safeName=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_').slice(0,180)||'file';
+      const clientMessageId=crypto.randomUUID();
+      attempt={clientMessageId,path:conversationId+'/'+user.id+'/'+clientMessageId+'-'+safeName};
+      pendingFileAttempts.set(attemptKey,attempt);
+    }
+    const bucket='krovex-chat-files';
+    await ensureStorageObject(bucket,attempt.path,file);
+    const kind=file.type.startsWith('image/')?'image':'file';
+    const result=await insertMessageIdempotently({
+      conversation_id:conversationId,sender_id:user.id,
+      client_message_id:attempt.clientMessageId,kind,body:file.name,
+      metadata:{storage_path:attempt.path,file_name:file.name,mime_type:file.type||'application/octet-stream',byte_size:file.size}
+    });
+    if(result.error)throw result.error;
+    await ensureAttachmentIndex(result.data,conversationId,attempt.path,file);
+    pendingFileAttempts.delete(attemptKey);
+    if(active?.id===conversationId)await loadMessages();
+  }catch(err){
+    console.error(err);
+    // Never delete an uploaded object after an ambiguous message/index outcome:
+    // a committed message may already reference it. Keep the attempt identity
+    // so selecting the same file again can safely recover.
+    alert('ارسال یا تکمیل اطلاعات فایل انجام نشد؛ فایل را نگه داشتیم. همان فایل را دوباره انتخاب کن تا عملیات بازیابی شود. '+(err.message||''));
+  }finally{
+    btn.disabled=!active;btn.textContent='پیوست';$('fileInput').value='';
+  }
+});
 async function loadMessages(){
   const conversationId=active?.id;
   if(!conversationId)return;
