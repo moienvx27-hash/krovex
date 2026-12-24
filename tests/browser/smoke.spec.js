@@ -33,7 +33,13 @@ test('renders Persian login screen and signup mode', async ({ page }) => {
   await expect(page.locator('#email')).toBeVisible();
   await expect(page.locator('#password')).toBeVisible();
 
+  await page.locator('#usernameLoginMode').click();
+  await expect(page.locator('#email')).toBeHidden();
+  await expect(page.locator('#loginUsername')).toBeVisible();
+
   await page.locator('#signupBtn').click();
+  await expect(page.locator('#loginMethodSwitch')).toBeHidden();
+  await expect(page.locator('#email')).toBeVisible();
   await expect(page.locator('#fullName')).toBeVisible();
   await expect(page.locator('#username')).toBeVisible();
   await expect(page.locator('#loginBtn')).toHaveText('ثبت‌نام');
@@ -41,6 +47,8 @@ test('renders Persian login screen and signup mode', async ({ page }) => {
   await page.locator('#signupBtn').click();
   await expect(page.locator('#fullName')).toBeHidden();
   await expect(page.locator('#username')).toBeHidden();
+  await expect(page.locator('#loginMethodSwitch')).toBeVisible();
+  await expect(page.locator('#email')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
 
