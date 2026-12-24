@@ -116,3 +116,10 @@ This report is documentation only. No production migration, Auth setting, Storag
 - Therefore the earlier shorthand “19/19 passed” is not an accurate stability claim. Correct status: 19 tests completed successfully after retry, with 1 flaky test; clean first-attempt stability is not established.
 - The flaky test currently clicks the login button and immediately waits for the app view. The mock auth event and startup/profile/conversation initialization are asynchronous. This requires deterministic synchronization and repeat-run verification before marking stable.
 - CI also reports Node.js 20 deprecation for `actions/checkout@v4` and `actions/setup-node@v4` (forced to Node 24 by runner), plus a Node `punycode` deprecation warning. Keep both visible as warnings until resolved.
+
+## Auth initialization race — correction and verification
+- Finding: startup could perform an initial `getSession()` while a sign-in event started a second initialization. A slower stale initial lookup could resolve afterward and hide the signed-in UI.
+- Code fix on the experimental branch: added an auth-state generation counter. Each auth event advances the generation; stale startup/profile reads return without overwriting newer auth state. Stale initialization errors are also ignored.
+- Regression test: the browser mock can deliberately delay the first `getSession()` response by 250 ms, allowing sign-in to complete first. The test waits for the delayed stale response and verifies the app remains visible.
+- Verification: GitHub Actions run 131, commit `e48cc43965adb66254cecd179afb796a93e0c337`, completed successfully; Playwright reported `19 passed (11.9s)`, with no flaky test in this run.
+- Remaining caveat: this is one clean run of the mock-browser suite. Repeat-run stability and real Supabase Auth/Realtime behavior remain unverified. The fix is on the experimental branch only; no production deployment occurred.
