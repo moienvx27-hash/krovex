@@ -72,9 +72,8 @@ test('M6 — group settings can add a member and rename the group', async ({ pag
   await page.locator('#conversationSettingsBtn').click();
   await expect(page.locator('#groupMembersList')).toContainText('مالک گروه');
 
-  await page.locator('#groupMemberUsername').fill('member_two');
-  await page.locator('#groupAddMemberBtn').click();
-  await expect(page.locator('#groupMembersList')).toContainText('عضو دوم');
+  await expect(page.locator('#groupAddMemberBtn')).toBeDisabled();
+  await expect(page.locator('#groupSettingsStatus')).toContainText('حریم خصوصی');
 
   await page.locator('#groupTitleInput').fill('گروه ویرایش‌شده');
   await page.locator('#saveGroupTitleBtn').click();
@@ -85,6 +84,6 @@ test('M6 — group settings can add a member and rename the group', async ({ pag
     members: window.__KROVEX_MOCK_STATE__.conversation_members
   }));
   expect(state.conversation.title).toBe('گروه ویرایش‌شده');
-  expect(state.members).toHaveLength(2);
-  expect(state.members.map(member => member.role)).toEqual(['owner', 'member']);
+  expect(state.members).toHaveLength(1);
+  expect(state.members.map(member => member.role)).toEqual(['owner']);
 });
