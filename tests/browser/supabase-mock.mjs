@@ -357,6 +357,9 @@ export function createClient() {
             if (bucket !== 'krovex-chat-files' || !path || expiresIn > 60) {
               return { data: null, error: { message: 'Invalid mock storage request.' } };
             }
+            if (path.includes('signed-url-error')) {
+              return { data: null, error: { message: 'Mock signed URL failure.' } };
+            }
             return { data: { signedUrl: 'https://storage.example.test/signed/' + encodeURIComponent(path) }, error: null };
           }
         };
