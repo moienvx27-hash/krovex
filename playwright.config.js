@@ -10,9 +10,18 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    ...devices['Desktop Chrome']
+    ...devices['Desktop Chrome'],
+    // The browser tests exercise the mobile drawer, which is intentionally
+    // hidden by the desktop layout at widths >= 900px.
+    viewport: { width: 390, height: 844 }
   },
-  projects: [{ name: 'chromium-mock', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{
+    name: 'chromium-mock',
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: { width: 390, height: 844 }
+    }
+  }],
   webServer: {
     command: 'python3 -m http.server 4173 --bind 127.0.0.1',
     url: 'http://127.0.0.1:4173',
