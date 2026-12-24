@@ -350,6 +350,18 @@ export function createClient() {
       });
       return { data: id, error: null };
     },
+    storage: {
+      from(bucket) {
+        return {
+          async createSignedUrl(path, expiresIn = 60) {
+            if (bucket !== 'krovex-chat-files' || !path || expiresIn > 60) {
+              return { data: null, error: { message: 'Invalid mock storage request.' } };
+            }
+            return { data: { signedUrl: 'https://storage.example.test/signed/' + encodeURIComponent(path) }, error: null };
+          }
+        };
+      }
+    },
     from(table) {
       return new QueryBuilder(table);
     },
