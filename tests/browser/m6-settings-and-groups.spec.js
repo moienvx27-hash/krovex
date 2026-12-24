@@ -240,3 +240,64 @@ test('M7 — successful upload persists the message and attachment index', async
   expect(state.upload.bucket).toBe('krovex-chat-files');
   expect(state.upload.name).toBe('guide.pdf');
 });
+
+
+test('M7 — storage upload failure creates no message or stored object', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-12', email: 'media12@example.test' },
+    profiles: [{ id: 'media-user-12', username: 'mediauser12', full_name: 'کاربر بارگذاری' }],
+    conversations: [{ id: 'media-room-12', kind: 'direct', title: 'گفتگوی خطای بارگذاری' }],
+    conversation_members: [{ conversation_id: 'media-room-12', user_id: 'media-user-12', role: 'member' }],
+    messages: [], message_attachments: [], user_settings: [], failUpload: true
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#fileInput').setInputFiles({
+    name: 'upload-fail.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF mock')
+  });
+  await expect.poll(async () => page.evaluate(() => ({
+    messages: window.__KROVEX_MOCK_STATE__.messages.length,
+    uploads: window.__KROVEX_MOCK_STATE__.uploadedFiles.length
+  }))).toEqual({ messages: 0, uploads: 0 });
+});
+
+test('M7 — message insert failure removes the uploaded object', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-13', email: 'media13@example.test' },
+    profiles: [{ id: 'media-user-13', username: 'mediauser13', full_name: 'کاربر پاکسازی' }],
+    conversations: [{ id: 'media-room-13', kind: 'direct', title: 'گفتگوی پاکسازی' }],
+    conversation_members: [{ conversation_id: 'media-room-13', user_id: 'media-user-13', role: 'member' }],
+    messages: [], message_attachments: [], user_settings: [], failMessageInsert: true
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#fileInput').setInputFiles({
+    name: 'message-fail.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF mock')
+  });
+  await expect.poll(async () => page.evaluate(() => ({
+    messages: window.__KROVEX_MOCK_STATE__.messages.length,
+    uploads: window.__KROVEX_MOCK_STATE__.uploadedFiles.length
+  }))).toEqual({ messages: 0, uploads: 0 });
+});
+
+test('M7 — attachment index failure does not delete an already-sent file', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-14', email: 'media14@example.test' },
+    profiles: [{ id: 'media-user-14', username: 'mediauser14', full_name: 'کاربر پیوست' }],
+    conversations: [{ id: 'media-room-14', kind: 'direct', title: 'گفتگوی پیوست' }],
+    conversation_members: [{ conversation_id: 'media-room-14', user_id: 'media-user-14', role: 'member' }],
+    messages: [], message_attachments: [], user_settings: [], failAttachmentInsert: true
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  await page.locator('#fileInput').setInputFiles({
+    name: 'index-fail.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF mock')
+  });
+  await expect.poll(async () => page.evaluate(() => ({
+    messages: window.__KROVEX_MOCK_STATE__.messages.length,
+    uploads: window.__KROVEX_MOCK_STATE__.uploadedFiles.length,
+    attachments: window.__KROVEX_MOCK_STATE__.message_attachments.length
+  }))).toEqual({ messages: 1, uploads: 1, attachments: 0 });
+});
