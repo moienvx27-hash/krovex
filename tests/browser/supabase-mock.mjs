@@ -13,7 +13,8 @@ export const mockState = {
   profiles: clone(seed.profiles || []),
   conversations: clone(seed.conversations || []),
   conversation_members: clone(seed.conversation_members || []),
-  messages: clone(seed.messages || [])
+  messages: clone(seed.messages || []),
+  user_settings: clone(seed.user_settings || [])
 };
 
 globalThis.__KROVEX_MOCK_STATE__ = mockState;
@@ -80,6 +81,13 @@ class QueryBuilder {
     return this;
   }
 
+  upsert(values, options = {}) {
+    this.operation = 'upsert';
+    this.upsertValues = Array.isArray(values) ? values : [values];
+    this.upsertConflict = options.onConflict || 'id';
+    return this;
+  }
+
   insert(values) {
     this.operation = 'insert';
     this.insertValues = Array.isArray(values) ? values : [values];
@@ -99,6 +107,18 @@ class QueryBuilder {
   }
 
   async execute(singleMode = null) {
+    if (this.operation === 'upsert') {
+      if (!Array.isArray(mockState[this.table])) mockState[this.table] = [];
+      const saved = [];
+      for (const value of this.upsertValues) {
+        const keys = this.upsertConflict.split(',').map(key => key.trim());
+        const existing = mockState[this.table].find(row => keys.every(key => row[key] === value[key]));
+        if (existing) Object.assign(existing, clone(value));
+        else mockState[this.table].push(clone(value));
+        saved.push(existing || mockState[this.table][mockState[this.table].length - 1]);
+      }
+      return { data: this.returning ? projectRows(saved, this.selectedFields) : null, error: null };
+    }
     if (this.operation === 'insert') {
       if (this.table !== 'messages') {
         return { data: null, error: { message: 'Only message inserts are enabled in the M3 browser mock.' } };
@@ -175,11 +195,18 @@ class QueryBuilder {
       return { data: projectedInserted, error: null };
     }
 
-    if (this.operation !== 'select') {
-      return { data: null, error: { message: 'Update and delete operations are not enabled in the M3 browser mock.' } };
+    if (!Array.isArray(mockState[this.table])) mockState[this.table] = [];
+    if (this.operation === 'update') {
+      const changed = mockState[this.table].filter(row => this.filters.every(filter => filter(row)));
+      changed.forEach(row => Object.assign(row, clone(this.updateValues)));
+      return { data: this.returning ? projectRows(changed, this.selectedFields) : null, error: null };
     }
-
-    let rows = Array.isArray(mockState[this.table]) ? [...mockState[this.table]] : [];
+    if (this.operation === 'delete') {
+      const removed = mockState[this.table].filter(row => this.filters.every(filter => filter(row)));
+      mockState[this.table] = mockState[this.table].filter(row => !this.filters.every(filter => filter(row)));
+      return { data: this.returning ? projectRows(removed, this.selectedFields) : null, error: null };
+    }
+    let rows = [...mockState[this.table]];
     for (const filter of this.filters) rows = rows.filter(filter);
 
     if (this.ordering.length) {
@@ -270,6 +297,11 @@ export function createClient() {
       async signUp({ email }) {
         const user = { id: mockState.currentUser?.id || 'mock-user-1', email };
         return { data: { session: null, user }, error: null };
+      },
+      async updateUser(attributes = {}) {
+        if (!currentSession?.user) return { data: null, error: { message: 'Not authenticated.' } };
+        currentSession.user = { ...currentSession.user, ...attributes };
+        return { data: { user: currentSession.user }, error: null };
       },
       async signOut() {
         currentSession = null;
