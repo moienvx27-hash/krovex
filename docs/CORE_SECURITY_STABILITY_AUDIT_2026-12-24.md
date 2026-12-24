@@ -100,3 +100,11 @@ This report is documentation only. No production migration, Auth setting, Storag
 - GitHub Actions run 124 passed 19/19 mock-browser tests, but its suite is not the full project or backend integration suite.
 - A separate workflow named `phase1-message-core-tests.yml` runs syntax checks and Node regression assertions only on `feature/phase1-message-core` and `launch/web-monday` pushes, and PRs targeting `main`; it was not triggered by this experimental branch push.
 - The CI workflow warning about Node.js 20 deprecation remains open.
+
+## Migration-history reconciliation — strengthened finding
+- The live Supabase migration inventory contains exactly 21 applied versions, from `20261218085151` through `20261218140132`.
+- The GitHub repository migration directory contains exactly 3 files: `20261218134500_secure_poll_results_and_entitlements.sql`, `20261218135000_isolate_bot_tokens_and_poll_permissions.sql`, and `20261218143000_add_atomic_poll_creation_rpc.sql`.
+- None of those three repository filenames/versions appears in the live applied migration inventory.
+- This is not merely an incomplete history count: the checked-in migration chain and live migration ledger are demonstrably divergent. The latest checked-in migration timestamp (`20261218143000`) is later than the latest live applied version (`20261218140132`).
+- Classification: **BLOCKER for any schema-changing integration test or deployment planning** until the owner-approved source of truth is established and a complete, ordered migration chain is reconciled. Do not apply any of the three checked-in migrations to production or assume they represent current production state.
+- Safe next action: obtain an approved schema-only snapshot or reconstruct migration files from verified source-control history, compare schema/functions/policies/triggers against the live read-only catalog, then review the resulting baseline. Do not export production rows or secrets.
