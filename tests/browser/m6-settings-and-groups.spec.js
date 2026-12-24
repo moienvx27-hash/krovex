@@ -35,6 +35,10 @@ test('M6 — saves profile and account preferences to isolated mock state', asyn
   await page.locator('#saveProfileBtn').click();
   await expect(page.locator('#profileSettingsStatus')).toContainText('ذخیره شد');
 
+  await page.locator('#settingsNewEmail').fill('updated@example.test');
+  await page.locator('#changeEmailBtn').click();
+  await expect(page.locator('#emailSettingsStatus')).toContainText('پیام تأیید');
+
   const state = await page.evaluate(() => ({
     settings: window.__KROVEX_MOCK_STATE__.user_settings,
     profile: window.__KROVEX_MOCK_STATE__.profiles[0],
