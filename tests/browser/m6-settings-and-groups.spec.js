@@ -337,3 +337,45 @@ test('M7 — authenticated member can send a text message into an existing direc
     member.conversation_id === saved.conversation_id && member.user_id === 'receiver-user-21'
   )).toBe(true);
 });
+
+
+test('M7 — Realtime INSERT event from the other member appears in the open conversation', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'receiver-user-22', email: 'receiver22@example.test' },
+    profiles: [
+      { id: 'sender-user-22', username: 'sender22', full_name: 'فرستنده دیگر' },
+      { id: 'receiver-user-22', username: 'receiver22', full_name: 'گیرنده آزمایشی' }
+    ],
+    conversations: [{ id: 'direct-room-22', kind: 'direct', title: 'گفتگوی دریافت زنده' }],
+    conversation_members: [
+      { conversation_id: 'direct-room-22', user_id: 'sender-user-22', role: 'member' },
+      { conversation_id: 'direct-room-22', user_id: 'receiver-user-22', role: 'member' }
+    ],
+    messages: [],
+    message_attachments: [],
+    user_settings: []
+  };
+
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  await expect(page.locator('#chatSub')).toContainText('اتصال زنده');
+
+  // The mock exposes a deliberate event injector; this tests the app callback/UI,
+  // not Supabase transport, authorization, or delivery between real accounts.
+  await page.evaluate(() => {
+    const channel = window.__KROVEX_MOCK_CHANNELS__.find(item => item.name === 'messages-direct-room-22');
+    if (!channel) throw new Error('Expected conversation Realtime channel was not created');
+    channel.__emit({ new: {
+      id: 'realtime-message-22',
+      conversation_id: 'direct-room-22',
+      sender_id: 'sender-user-22',
+      body: 'پیام دریافتی زنده از کاربر دیگر',
+      kind: 'text',
+      created_at: '2026-12-24T11:00:00.000Z',
+      metadata: {}
+    }});
+  });
+
+  await expect(page.locator('#feed .bubble:not(.mine)')).toContainText('پیام دریافتی زنده از کاربر دیگر');
+  await expect(page.locator('#feed .bubble.mine')).toHaveCount(0);
+});
