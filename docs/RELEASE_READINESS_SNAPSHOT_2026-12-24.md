@@ -58,3 +58,11 @@ The current Supabase Free project limit was previously observed at 50 MiB. The 1
 ## Safety boundary
 
 This document changes no Supabase data, policies, Auth settings, Edge Functions, Storage configuration, production branch, or deployment. It records evidence and outstanding work only.
+
+
+## 2026-12-24 follow-up — M5 evidence
+
+- Mock browser suite on commit `c823149525670fb6486a72e3be3f411d6ce20089`: **13/13 passed**, including M5 group creation and creator-owner assignment.
+- Live catalog review found a SECURITY DEFINER group-creation RPC with empty search_path and authenticated-only EXECUTE ACL; the live membership INSERT policy requires owner/admin for non-direct conversations.
+- This does not close the live group verification gate: multi-user JWT tests, member-add authorization tests, Realtime, and message-isolation tests remain outstanding.
+- The profile-directory privacy ERROR, migration-history BLOCKER, and deployed/source parity ERROR remain open. No production or database changes were made.
