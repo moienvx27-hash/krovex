@@ -203,3 +203,40 @@ test('M7 — failed signed-URL requests keep the attachment retryable', async ({
   await expect(button).toHaveText('دریافت فایل');
   await expect(page.locator('#feed a.filelink')).toHaveCount(0);
 });
+
+
+test('M7 — successful upload persists the message and attachment index', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-11', email: 'media11@example.test' },
+    profiles: [{ id: 'media-user-11', username: 'mediauser11', full_name: 'کاربر بارگذاری' }],
+    conversations: [{ id: 'media-room-11', kind: 'direct', title: 'گفتگوی بارگذاری' }],
+    conversation_members: [{ conversation_id: 'media-room-11', user_id: 'media-user-11', role: 'member' }],
+    messages: [],
+    message_attachments: [],
+    user_settings: []
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  await expect(page.locator('#fileBtn')).toBeEnabled();
+  await page.locator('#fileInput').setInputFiles({
+    name: 'guide.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 mock document')
+  });
+  await expect.poll(async () => page.evaluate(() => ({
+    messages: window.__KROVEX_MOCK_STATE__.messages.length,
+    attachments: window.__KROVEX_MOCK_STATE__.message_attachments.length,
+    uploads: window.__KROVEX_MOCK_STATE__.uploadedFiles.length
+  }))).toEqual({ messages: 1, attachments: 1, uploads: 1 });
+
+  const state = await page.evaluate(() => ({
+    message: window.__KROVEX_MOCK_STATE__.messages[0],
+    attachment: window.__KROVEX_MOCK_STATE__.message_attachments[0],
+    upload: window.__KROVEX_MOCK_STATE__.uploadedFiles[0]
+  }));
+  expect(state.message.metadata.storage_path).toBe(state.upload.path);
+  expect(state.attachment.storage_path).toBe(state.upload.path);
+  expect(state.attachment.message_id).toBe(state.message.id);
+  expect(state.upload.bucket).toBe('krovex-chat-files');
+  expect(state.upload.name).toBe('guide.pdf');
+});
