@@ -13,6 +13,8 @@ async function signIn(page, seed) {
   await page.locator('#password').fill('MockPassword123!');
   await page.locator('#loginBtn').click();
   await expect(page.locator('#appView')).toBeVisible();
+  const scrim = page.locator('#drawerScrim');
+  if (await scrim.isVisible()) await scrim.click({ position: { x: 8, y: 8 } });
 }
 
 test('M6 — saves profile and account preferences to isolated mock state', async ({ page }) => {
@@ -26,7 +28,7 @@ test('M6 — saves profile and account preferences to isolated mock state', asyn
 
   await page.locator('#settingTheme').selectOption('light');
   await page.locator('#settingAccent').selectOption('emerald');
-  await page.locator('#settingFontScale').fill('110');
+  await page.locator('#settingFontScale').evaluate(element => { element.value = '110'; element.dispatchEvent(new Event('input', { bubbles: true })); element.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.locator('#notifyGroups').uncheck();
   await expect(page.locator('#appearanceStatus')).toContainText('ذخیره شد');
 
