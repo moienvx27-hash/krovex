@@ -79,3 +79,12 @@ The core is not yet security/stability accepted. Static review found one Supabas
 
 ## Change boundary
 This report is documentation only. No production migration, Auth setting, Storage setting, Edge Function, schema, branch deployment, or paid plan was changed.
+
+## Follow-up verification — CI run 124
+- Workflow run: https://github.com/moienvx27-hash/krovex/actions/runs/51550197762
+- Commit: `e41e4bea1b95050e457a3b04b347651f5435c34c`
+- Result: `19 passed (11.0s)` in the mock-browser Playwright suite; job completed successfully.
+- The runner used a local test web server and the test harness; the workflow no longer contains the production Supabase username-login CORS smoke request.
+- This is evidence for browser behavior against mocks only. It is not a Supabase integration, RLS adversarial, Storage TUS, 100 MiB, load, or production test.
+- CI emitted a Node.js 20 deprecation warning for GitHub Actions runtime compatibility. Track workflow/action runtime upgrades separately; do not hide the warning.
+- TDD limitation: the current run proves the added tests pass on the resulting code, but no recorded pre-fix failing run was captured. Therefore the red-green regression proof is incomplete.
