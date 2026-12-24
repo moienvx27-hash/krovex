@@ -72,3 +72,30 @@ This is stronger and more precise than saying simply that 18 files are missing: 
 - No Supabase development branch was created (to avoid unapproved cost).
 - No migration was applied, repaired, marked as applied, renamed, deleted, or reordered.
 - No production schema, data, RLS, grants, Auth, Storage, or Edge Function was changed.
+
+## Additional candidate source artifacts discovered in other branches
+
+A read-only scan of all visible repository branches found eight additional SQL files in older feature/integration branches. These files are **candidate source material**, not verified originals for the applied ledger. Their timestamps do not exactly match the live migration versions, and at least one explicitly labels itself source-only.
+
+| Candidate branch | Candidate file | Candidate topic | Verification status |
+|---|---|---|---|
+| `core/v1-foundation` (`42108cfb424efea13e206550ead9586d8c150c01`) | `20261218123000_krovex_messaging_core_v1.sql` | Messaging foundation | Candidate; applied version not matched |
+| `core-v1-foundation` (`1fc69df7acc57f90dfb2cc0d224084a88d44d3ce`) | `20261218130000_krovex_core_v1_expansion.sql` | Core schema/policy expansion | Candidate; applied version not matched |
+| `core-v1-foundation` | `20261218131500_krovex_idempotency_poll_results_and_gifts.sql` | Message idempotency, poll results, entitlements/gifts | Strong topic overlap with applied `20261218093206`; exact SQL/version unverified |
+| `core-v1-foundation` | `20261218133000_tighten_poll_and_bot_secrets.sql` | Poll mutation restrictions and private bot tokens | Strong topic overlap with applied `20261218093341`; exact SQL/version unverified |
+| `core-v1-foundation` | `20261218140000_private_conversation_realtime_broadcast.sql` | Conversation-scoped Realtime | Strong topic overlap with applied `20261218093447`; exact SQL/version unverified |
+| `core-v1-foundation` | `20261218142000_secure_direct_conversation_creation.sql` | Direct-chat membership and RPC | Strong topic overlap with applied `20261218093515`; exact SQL/version unverified |
+| `core-v1-foundation` | `20261218150000_krovex_social_posts_statuses_live.sql` | Posts, statuses, live metadata | Strong topic overlap with applied `20261218094341`; exact SQL/version unverified |
+| `feature/krovex-storage-memory-foundation` (`866421a0aef7a47af7f0074048d93b4b63b157a6`) | `20261218170000_harden_social_status_and_live_controls.sql` | Social visibility and server-managed live fields | Explicitly marked source-only; do not apply |
+
+### Interpretation
+
+- These discoveries improve provenance and may recover much of the intended SQL history.
+- They do not recover the five early auth/profile migrations or all later corrective conversation migrations by exact applied version.
+- The current branch's three migration files remain separate artifacts. Similar topic/name is not sufficient to choose one version over another.
+- The source-only `20261218170000` file is especially important: its own header says not to apply it to the live database before reconciliation.
+- Before any recovery commit, obtain complete candidate files, compare each against the deployed definitions and later corrective migrations, preserve SHA-256 hashes, and document the chosen canonical source and reason.
+
+### Updated safe next step
+
+Build a provenance matrix across every branch and every applied ledger version. Keep candidate SQL in an isolated review document or recovery branch only after exact file hashes and branch commits are captured. Do not copy candidate files into the active experimental branch as executable migrations yet.
