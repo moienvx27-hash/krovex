@@ -12,6 +12,7 @@
 - No existing public/private function with a profile-lookup or username-lookup name was found in the inspected routine list.
 - Existing direct-conversation RPCs accept a target user UUID. The browser currently resolved usernames by querying `profiles` first; that client-side directory lookup is now disabled in the experimental branch.
 - Group member lookup/add by username is also disabled. The older sidebar add-member path that queried `profiles` directly has been replaced with a non-querying guard.
+- Existing direct-conversation rendering still fetches the peer's `username,full_name` by the peer UUID obtained from the current user's own `conversation_members` rows. This is a member-context UI query, but the broad SELECT policy does not enforce that context. Replace it with a reviewed member-scoped peer-profile RPC/view before removing the broad policy; otherwise existing direct-chat display may lose peer names or fail.
 
 These are a read-only snapshot, not proof of the complete schema history or a substitute for JWT testing.
 
