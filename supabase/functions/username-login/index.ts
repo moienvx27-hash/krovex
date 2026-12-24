@@ -154,25 +154,24 @@ Deno.serve(async (req: Request) => {
       .eq("username", username)
       .maybeSingle();
 
-    let email = "unknown-account@krovex.invalid";
+    let resolvedEmail: string | null = null;
     const lookupId = !profileError && profile?.id
       ? profile.id
       : "00000000-0000-0000-0000-000000000000";
     const { data: userData, error: userError } = await admin.auth.admin
       .getUserById(lookupId);
     if (!profileError && profile?.id && !userError && userData.user?.email) {
-      email = userData.user.email;
+      resolvedEmail = userData.user.email;
     }
 
     // Always perform a password-auth request, including for unknown usernames,
     // and return the same error to avoid exposing username/email mappings.
     const { data, error } = await authClient.auth.signInWithPassword({
-      email,
+      email: resolvedEmail || "unknown-account@krovex.invalid",
       password,
     });
 
-    if (profileError || !profile?.id || email.endsWith("@krovex.invalid") ||
-      error || !data.session) {
+    if (profileError || !profile?.id || !resolvedEmail || error || !data.session) {
       return genericAuthFailure(origin);
     }
 
