@@ -13,7 +13,9 @@ export const mockState = {
   profiles: clone(seed.profiles || []),
   conversations: clone(seed.conversations || []),
   conversation_members: clone(seed.conversation_members || []),
-  messages: clone(seed.messages || [])
+  messages: clone(seed.messages || []),
+  message_attachments: clone(seed.message_attachments || []),
+  storage_objects: clone(seed.storage_objects || [])
 };
 
 globalThis.__KROVEX_MOCK_STATE__ = mockState;
@@ -99,8 +101,32 @@ class QueryBuilder {
 
   async execute(singleMode = null) {
     if (this.operation === 'insert') {
+      if (this.table === 'message_attachments') {
+        if (globalThis.__KROVEX_MOCK_ATTACHMENT_INSERT_ERROR) {
+          return { data: null, error: { message: 'Simulated attachment index failure.', code: 'MOCK_ATTACHMENT_ERROR' } };
+        }
+        const inserted = [];
+        for (const value of this.insertValues) {
+          if (!value?.message_id || !value?.conversation_id || !value?.storage_path) {
+            return { data: null, error: { message: 'Mock attachment insert requires message_id, conversation_id, and storage_path.' } };
+          }
+          if (mockState.message_attachments.some(row => row.message_id === value.message_id)) {
+            return { data: null, error: { message: 'Duplicate attachment message_id.', code: '23505' } };
+          }
+          const row = { id: value.id || `mock-attachment-${mockState.message_attachments.length + inserted.length + 1}`, ...clone(value) };
+          inserted.push(row);
+        }
+        mockState.message_attachments.push(...inserted);
+        if (globalThis.__KROVEX_MOCK_DROP_NEXT_ATTACHMENT_RESPONSE) {
+          globalThis.__KROVEX_MOCK_DROP_NEXT_ATTACHMENT_RESPONSE = false;
+          return { data: null, error: { message: 'Simulated attachment response loss after commit.', code: 'FETCH_ERROR' } };
+        }
+        if (!this.returning) return { data: null, error: null };
+        const projected = projectRows(inserted, this.selectedFields);
+        return singleMode === 'single' ? { data: projected[0] || null, error: projected.length === 1 ? null : { message: 'Expected one row.', code: 'PGRST116' } } : { data: projected, error: null };
+      }
       if (this.table !== 'messages') {
-        return { data: null, error: { message: 'Only message inserts are enabled in the M3 browser mock.' } };
+        return { data: null, error: { message: 'This table is not enabled in the browser mock.' } };
       }
 
       const reservedIds = new Set(mockState.messages.map(existing => existing.id));
@@ -302,6 +328,36 @@ export function createClient() {
     },
     from(table) {
       return new QueryBuilder(table);
+    },
+    storage: {
+      from(bucket) {
+        return {
+          async upload(path, file, options = {}) {
+            if (globalThis.__KROVEX_MOCK_STORAGE_UPLOAD_ERROR) return { data: null, error: { message: 'Simulated Storage upload failure.', code: 'MOCK_STORAGE_ERROR' } };
+            if (mockState.storage_objects.some(object => object.bucket === bucket && object.path === path)) return { data: null, error: { message: 'Object already exists.', code: 'Duplicate' } };
+            mockState.storage_objects.push({ bucket, path, name: path.split('/').pop(), size: file.size, type: options.contentType || file.type || 'application/octet-stream' });
+            if (globalThis.__KROVEX_MOCK_DROP_NEXT_STORAGE_RESPONSE) {
+              globalThis.__KROVEX_MOCK_DROP_NEXT_STORAGE_RESPONSE = false;
+              return { data: null, error: { message: 'Simulated Storage response loss after commit.', code: 'FETCH_ERROR' } };
+            }
+            return { data: { path }, error: null };
+          },
+          async list(prefix = '') {
+            const normalized = prefix.replace(/\\/$/, '');
+            const entries = mockState.storage_objects.filter(object => object.bucket === bucket && object.path.startsWith(normalized ? normalized + '/' : '')).map(object => ({ name: object.name }));
+            return { data: entries, error: null };
+          },
+          async remove(paths) {
+            globalThis.__KROVEX_MOCK_REMOVED_PATHS__ = [...(globalThis.__KROVEX_MOCK_REMOVED_PATHS__ || []), ...paths];
+            mockState.storage_objects = mockState.storage_objects.filter(object => object.bucket !== bucket || !paths.includes(object.path));
+            return { data: paths.map(path => ({ name: path.split('/').pop() })), error: null };
+          },
+          async createSignedUrl(path) {
+            const exists = mockState.storage_objects.some(object => object.bucket === bucket && object.path === path);
+            return exists ? { data: { signedUrl: 'https://storage.example.test/' + encodeURIComponent(path) }, error: null } : { data: null, error: { message: 'Object not found.' } };
+          }
+        };
+      }
     },
     channel(name) {
       const handlers = [];
