@@ -264,10 +264,40 @@ export function createClient() {
         const user = { id: mockState.currentUser?.id || 'mock-user-1', email };
         return { data: { session: null, user }, error: null };
       },
+      async setSession({ access_token, refresh_token }) {
+        currentSession = {
+          access_token,
+          refresh_token,
+          token_type: 'bearer',
+          expires_in: 3600,
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user: clone(mockState.currentUser || { id: 'mock-user-1', email: 'browser@example.test' })
+        };
+        authListener?.('SIGNED_IN', currentSession);
+        return { data: { session: currentSession, user: currentSession.user }, error: null };
+      },
       async signOut() {
         currentSession = null;
         authListener?.('SIGNED_OUT', null);
         return { error: null };
+      }
+    },
+    functions: {
+      async invoke(name, { body } = {}) {
+        const calls = globalThis.__KROVEX_MOCK_FUNCTION_CALLS__ || [];
+        calls.push({ name, username: body?.username });
+        globalThis.__KROVEX_MOCK_FUNCTION_CALLS__ = calls;
+        if (name !== 'username-login') return { data: null, error: { message: 'Unknown mock function.' } };
+        return {
+          data: {
+            access_token: 'mock-username-access-token',
+            refresh_token: 'mock-username-refresh-token',
+            expires_in: 3600,
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+            token_type: 'bearer'
+          },
+          error: null
+        };
       }
     },
     from(table) {
