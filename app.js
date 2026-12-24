@@ -333,8 +333,24 @@ function appendMessage(message){
 
 const pendingFileAttempts=new Map();
 async function getFileAttemptKey(file,conversationId){
-  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
-  const fingerprint=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+  // Hash bounded 1 MiB slices instead of allocating one ArrayBuffer for the full file.
+  // The domain separator, total size, chunk size, and ordered chunk digests make
+  // the fingerprint deterministic while keeping peak input memory bounded.
+  const chunkSize=1024*1024;
+  const chunkCount=Math.ceil(file.size/chunkSize);
+  const chunkDigests=new Uint8Array(chunkCount*32);
+  for(let index=0;index<chunkCount;index++){
+    const start=index*chunkSize;
+    const end=Math.min(start+chunkSize,file.size);
+    const digest=await crypto.subtle.digest('SHA-256',await file.slice(start,end).arrayBuffer());
+    chunkDigests.set(new Uint8Array(digest),index*32);
+  }
+  const prefix=new TextEncoder().encode('krovex-file-attempt-v1\\0'+file.size+'\\0'+chunkSize+'\\0');
+  const fingerprintInput=new Uint8Array(prefix.length+chunkDigests.length);
+  fingerprintInput.set(prefix,0);
+  fingerprintInput.set(chunkDigests,prefix.length);
+  const fingerprintDigest=await crypto.subtle.digest('SHA-256',fingerprintInput);
+  const fingerprint=[...new Uint8Array(fingerprintDigest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
   return JSON.stringify([user.id,conversationId,fingerprint]);
 }
 async function ensureStorageObject(bucket,path,file){
@@ -368,6 +384,11 @@ $('fileBtn').addEventListener('click',()=>$('fileInput').click());
 $('fileInput').addEventListener('change',async()=>{
   const file=$('fileInput').files?.[0],conversationId=active?.id;
   if(!file||!conversationId||!user)return;
+  if(file.size===0){
+    alert('فایل خالی قابل ارسال نیست.');
+    $('fileInput').value='';
+    return;
+  }
   const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);
   if(!allowedTypes.has(file.type)){
     alert('این نوع فایل پشتیبانی نمی‌شود. تصویر، PDF، متن، صدا یا ویدیوی مجاز انتخاب کن.');
