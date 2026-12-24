@@ -14,6 +14,18 @@ Status: test plan only. No production or database changes are made by this docum
 - The client currently does not supply a stable `client_message_id` for file messages. The database has a unique idempotency index for text-message identity, but the file path does not currently use that mechanism.
 - File downloads request a signed URL with a 60-second lifetime.
 
+## Recommended file-send recovery design (not implemented)
+
+1. Generate a client message UUID before uploading and retain it with the pending file-send attempt.
+2. Derive a stable, user-scoped Storage path from that pending UUID; do not generate a new path on each retry.
+3. Before uploading on retry, look up the message by the authenticated sender and client message UUID. If it exists, verify its conversation and stored path match the pending attempt, then recover or create the attachment-index row. Do not remove the object.
+4. If no message exists, resolve whether the stable Storage object already exists before retrying the upload. A duplicate-path response must not be treated as proof that the object is valid without checking its expected path and metadata.
+5. Insert the message with the same client UUID using the existing idempotent insert-and-recover pattern.
+6. Insert or recover the message_attachments row. If this step fails after the message is committed, preserve the object and message; surface a recoverable pending state rather than deleting the object.
+7. Only remove an uploaded object when it is proven that no committed message references that exact path. If the outcome is ambiguous, preserve it for reconciliation.
+
+This is a design proposal only. The client should not be changed until the Storage retry semantics and attachment RLS policies are tested in the mock suite and with owner-controlled test accounts.
+
 ## Automated browser tests
 
 - [ ] Unsupported MIME is rejected before any Storage upload attempt.
