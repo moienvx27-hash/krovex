@@ -190,3 +190,38 @@ test('switching conversations ignores late Realtime events from the previous cha
   await expect(page.locator('#feed')).not.toContainText('رویداد دیررس گفتگوی قبلی');
   await expect(page.locator('#feed')).toContainText('پیام متعلق به گفتگوی دوم');
 });
+
+
+test('rejects unsupported attachments before attempting an upload', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__KROVEX_MOCK_SEED__.conversations = [
+      { id: 'group-files', kind: 'group', title: 'گروه آزمون فایل', last_message_at: null }
+    ];
+    window.__KROVEX_MOCK_SEED__.conversation_members = [
+      { conversation_id: 'group-files', user_id: 'browser-user-1', role: 'owner' }
+    ];
+  });
+
+  await page.goto('/');
+  await page.locator('#email').fill('browser@example.test');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#appView')).toBeVisible();
+
+  await page.locator('#drawerToggle').click();
+  await page.getByRole('button', { name: /گروه آزمون فایل/ }).click();
+  await expect(page.locator('#fileBtn')).toBeEnabled();
+
+  const dialogPromise = page.waitForEvent('dialog');
+  await page.locator('#fileInput').setInputFiles({
+    name: 'unsupported-test.bin',
+    mimeType: 'application/x-unsupported',
+    buffer: Buffer.from('not an allowed attachment')
+  });
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('این نوع فایل پشتیبانی نمی‌شود');
+  await dialog.accept();
+
+  await expect.poll(() => page.locator('#fileInput').evaluate(input => input.files.length)).toBe(0);
+  await expect(page.locator('#fileBtn')).toBeEnabled();
+});
