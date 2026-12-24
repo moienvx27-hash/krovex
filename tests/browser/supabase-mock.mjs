@@ -120,6 +120,16 @@ class QueryBuilder {
       return { data: this.returning ? projectRows(saved, this.selectedFields) : null, error: null };
     }
     if (this.operation === 'insert') {
+      if (this.table === 'conversation_members') {
+        const inserted=[];
+        for (const value of this.insertValues) {
+          if (!value?.conversation_id || !value?.user_id) return { data:null,error:{message:'conversation_members insert requires conversation_id and user_id.'} };
+          if (mockState.conversation_members.some(row=>row.conversation_id===value.conversation_id&&row.user_id===value.user_id)) return {data:null,error:{message:'Duplicate conversation member.',code:'23505'}};
+          const row={role:'member',joined_at:new Date().toISOString(),...clone(value)};
+          mockState.conversation_members.push(row);inserted.push(row);
+        }
+        return {data:this.returning?projectRows(inserted,this.selectedFields):null,error:null};
+      }
       if (this.table !== 'messages') {
         return { data: null, error: { message: 'Only message inserts are enabled in the M3 browser mock.' } };
       }
