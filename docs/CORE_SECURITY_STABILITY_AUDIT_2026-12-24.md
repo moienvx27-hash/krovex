@@ -143,3 +143,39 @@ This report is documentation only. No production migration, Auth setting, Storag
 - The new isolated Node test file covers username normalization, format and password bounds, preservation of the supplied password for resolved usernames, and unpredictable dummy-password generation for unresolved usernames.
 - Scope remains limited: helper-level unit tests and mocked browser tests do not prove deployed Edge Function behavior, real Supabase Auth behavior, distributed rate-limit resistance, or RLS isolation. Those require isolated backend integration infrastructure.
 - Workflow warnings remain: Node 20 action-runtime deprecation and Node `punycode` deprecation. No production service or database was changed.
+
+## Latest read-only Supabase verification (2026-12-24)
+
+### CI
+- Workflow run `51552586700` completed with conclusion `success` on commit `d9eff241b20ef7da21411dd161082eab9c9be04a`.
+- Logs confirm `# tests 4` for isolated unit tests and `20 passed (12.8s)` for the mock-browser suite.
+- This is mocked/client-side verification only; it does not establish live Auth, RLS, Storage, or Edge Function security.
+- Remaining CI warnings include Node.js 20 action-runtime deprecation and Node `punycode` deprecation.
+
+### Profile directory policy — confirmed
+- Fresh `pg_policies` read confirms `profiles_authenticated_directory_read`: command SELECT, role authenticated, predicate `true`.
+- Fresh `information_schema.role_table_grants` read confirms `authenticated` has table-level SELECT on `public.profiles`.
+- This combination allows any authenticated user to select all profile rows and all columns available through that table grant. RLS does not narrow the row set for this policy.
+- Separate self-only INSERT and UPDATE policies exist, but they do not constrain the broad SELECT policy.
+- Severity remains ERROR for privacy scope. No policy or grant was changed.
+
+### Conversation and attachment policy spot-check
+- `conversation_members_member_select` and `conversations_member_select` require `private.is_conversation_member(...)`.
+- `attachments_member_select` requires conversation membership.
+- `attachments_sender_insert` requires uploader = auth.uid(), conversation membership, and a message in that conversation sent by the caller.
+- `attachments_owner_delete` requires uploader = auth.uid() and current conversation membership.
+- These policy expressions are encouraging but are not a substitute for cross-user tests using real JWT roles and Storage object policies.
+
+### Migration history drift — reconfirmed
+- Live migration ledger currently contains 21 versions (from `20261218085151` through `20261218140132`).
+- Experimental branch contains only three checked-in SQL migration files under `supabase/migrations/`.
+- Therefore the repository migration chain cannot reproduce the live schema as currently checked in. This remains a BLOCKER for safe schema integration, migrations, and any production rollout.
+- Do not create/apply a profile privacy migration until the complete authoritative history is recovered and reconciled.
+
+### Supabase security advisor
+- Current security issue scan is complete and reports one warning: `auth_leaked_password_protection` — leaked-password protection is disabled.
+- This is an outstanding security warning, not evidence that a specific account password is compromised. Remediation depends on the available Auth plan/features; do not change plan or incur cost without owner approval.
+
+### Non-actions
+- All database reads above were read-only.
+- No production policies, grants, Auth settings, Storage settings, Edge Functions, migrations, or project configuration were modified.
