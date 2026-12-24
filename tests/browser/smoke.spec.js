@@ -300,6 +300,46 @@ test('recovers a file message committed before its response was lost without del
   expect(state.removed).toEqual([]);
 });
 
+test('fingerprints large attachments with bounded-memory chunks', async ({ page }) => {
+  const fileInput = await openFileTestConversation(page);
+  await page.evaluate(() => {
+    const originalDigest = crypto.subtle.digest.bind(crypto.subtle);
+    window.__KROVEX_DIGEST_INPUT_SIZES__ = [];
+    Object.defineProperty(crypto.subtle, 'digest', {
+      configurable: true,
+      value: async (algorithm, data) => {
+        window.__KROVEX_DIGEST_INPUT_SIZES__.push(data.byteLength);
+        return originalDigest(algorithm, data);
+      }
+    });
+  });
+  await fileInput.setInputFiles({
+    name: 'chunked-fingerprint.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.alloc(2 * 1024 * 1024 + 123, 0x41)
+  });
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.message_attachments.length)).toBe(1);
+  const sizes = await page.evaluate(() => window.__KROVEX_DIGEST_INPUT_SIZES__);
+  expect(sizes.length).toBeGreaterThanOrEqual(4);
+  expect(Math.max(...sizes)).toBeLessThanOrEqual(1024 * 1024);
+});
+
+test('rejects empty attachments before attempting an upload', async ({ page }) => {
+  const fileInput = await openFileTestConversation(page);
+  const dialogPromise = page.waitForEvent('dialog');
+  const setFilesPromise = fileInput.setInputFiles({
+    name: 'empty.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.alloc(0)
+  });
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('فایل خالی قابل ارسال نیست');
+  await dialog.accept();
+  await setFilesPromise;
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.storage_objects.length)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(0);
+});
+
 test('repairs a missing attachment index on retry without duplicating the file message', async ({ page }) => {
   const fileInput = await openFileTestConversation(page);
   await page.evaluate(() => { window.__KROVEX_MOCK_ATTACHMENT_INSERT_ERROR = true; });
