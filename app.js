@@ -42,8 +42,8 @@ function setWorkspaceTab(tab){
     say('workspaceTitle',labels[tab][0]);say('workspaceSubtitle',labels[tab][1]);closeDrawer();
   }else if(window.matchMedia('(max-width: 899px)').matches)openDrawer();
 }
-function openDrawer(){ $('chatDrawer').classList.add('drawer-open');$('drawerScrim').classList.remove('hidden');}
-function closeDrawer(){ $('chatDrawer').classList.remove('drawer-open');$('drawerScrim').classList.add('hidden');}
+function openDrawer(){ $('chatDrawer').classList.add('drawer-open');$('drawerScrim').classList.remove('hidden');document.querySelector('.bottom-nav')?.classList.add('hidden');}
+function closeDrawer(){ $('chatDrawer').classList.remove('drawer-open');$('drawerScrim').classList.add('hidden');document.querySelector('.bottom-nav')?.classList.remove('hidden');}
 $('drawerToggle').addEventListener('click',openDrawer);
 $('drawerScrim').addEventListener('click',closeDrawer);
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;say('authStatus',signupMode?'در حال ساخت حساب…':'در حال ورود…');try{let result;if(signupMode){const username=$('username').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('نام کاربری باید ۳ تا ۲۴ حرف کوچک انگلیسی، عدد یا زیرخط باشد.');if(!$('fullName').value.trim())throw new Error('نام نمایشی را وارد کن.');result=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value,options:{data:{username,full_name:$('fullName').value.trim()}}});}else{result=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});}const {data,error}=result;if(error)throw error;say('authStatus',signupMode?(data.session?'حساب ساخته شد؛ در حال ورود…':'حساب ساخته شد؛ ایمیل را برای تأیید بررسی کن.'):'ورود موفق؛ در حال بارگذاری پیام‌رسان…');}catch(err){say('authStatus',err.message||'ورود یا ثبت‌نام ناموفق بود.');console.error(err);}finally{btn.disabled=false;}});
