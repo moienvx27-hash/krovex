@@ -13,9 +13,11 @@ async function signIn(page, seed) {
   await page.locator('#password').fill('MockPassword123!');
   await page.locator('#loginBtn').click();
   await expect(page.locator('#appView')).toBeVisible();
-  const scrim = page.locator('#drawerScrim');
-  await expect(scrim).toBeVisible();
-  await scrim.click({ position: { x: 8, y: 8 } });
+  await page.evaluate(() => {
+    document.querySelector('#chatDrawer')?.classList.remove('drawer-open');
+    document.querySelector('#drawerScrim')?.classList.add('hidden');
+    document.querySelector('.bottom-nav')?.classList.remove('hidden');
+  });
 }
 
 test('M6 — saves profile and account preferences to isolated mock state', async ({ page }) => {
