@@ -45,6 +45,7 @@ The username login path is implemented in the Season 2 branch. Its Edge Function
 - The deployed function has JWT verification disabled because password login begins before a user session exists; it enforces the configured browser-origin allowlist and account-level rate limit.
 - The function uses Supabase's standard server environment keys. Its default origin allowlist is the existing GitHub Pages origin; set KROVEX_ALLOWED_ORIGINS only if the app moves to a different domain. The service-role key must remain server-side.
 - Only the new `username-login` Edge Function was deployed (version 1, ACTIVE, `verify_jwt=false`). The existing `swift-task` function, Supabase Auth settings, database schema, RLS policies, and stored user data were not changed.
+- A subsequent branch-only security hardening changes the dummy password used for unknown usernames, preventing a hypothetical account at the reserved sentinel email from being authenticated through the fallback path. This source change is **not deployed**; the live Supabase function remains version 1 until a separately approved deployment.
 
 Remaining verification: real-account acceptance tests for both login methods, generic failure consistency, rate-limit behavior, session refresh, and account identity consistency remain pending. The CORS smoke test is confirmed by GitHub Actions, but it does not submit credentials or create a user session.
 
