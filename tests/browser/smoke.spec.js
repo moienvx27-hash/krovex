@@ -313,6 +313,7 @@ test('fingerprints large attachments with bounded-memory chunks', async ({ page 
       }
     });
   });
+  await page.evaluate(() => { window.__KROVEX_MOCK_DROP_NEXT_STORAGE_RESPONSE = true; });
   await fileInput.setInputFiles({
     name: 'chunked-fingerprint.pdf',
     mimeType: 'application/pdf',
