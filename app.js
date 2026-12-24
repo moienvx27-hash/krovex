@@ -163,19 +163,18 @@ async function openGroupSettings(){
   try{
     const {data:members,error}=await db.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',active.id).order('joined_at',{ascending:true});
     if(error)throw error;
-    const ids=(members||[]).map(item=>item.user_id);
-    const {data:profiles,error:profileError}=await db.from('profiles').select('id,username,full_name').in('id',ids);
-    if(profileError)throw profileError;
-    const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
     $('groupMemberCount').textContent=String(members?.length||0)+' عضو';
-    $('groupMembersList').innerHTML=(members||[]).map(member=>{
-      const profile=profileMap.get(member.user_id)||{};
-      const label=profile.full_name||profile.username||'عضو';
+    $('groupMembersList').innerHTML=(members||[]).map((member,index)=>{
+      const isSelf=member.user_id===user.id;
+      const label=isSelf?'شما':'عضو '+(index);
       const role=member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'عضو';
-      const canRemove=['owner','admin'].includes(active.role)&&member.role!=='owner'&&member.user_id!==user.id;
-      return '<div class="group-member-row"><span class="group-member-avatar">'+escapeHtml(label.slice(0,1))+'</span><span class="group-member-copy"><b>'+escapeHtml(label)+'</b><small>@'+escapeHtml(profile.username||'—')+' · '+role+'</small></span>'+(canRemove?'<button type="button" class="btn danger member-remove" data-member-id="'+escapeHtml(member.user_id)+'">حذف</button>':'')+'</div>';
+      const canRemove=['owner','admin'].includes(active.role)&&member.role!=='owner'&&!isSelf;
+      return '<div class="group-member-row"><span class="group-member-avatar">'+(isSelf?'ش':'ک')+'</span><span class="group-member-copy"><b>'+label+'</b><small>'+role+'</small></span>'+(canRemove?'<button type="button" class="btn danger member-remove" data-member-id="'+escapeHtml(member.user_id)+'">حذف</button>':'')+'</div>';
     }).join('')||'<div class="empty">هنوز عضوی ثبت نشده است.</div>';
     $('groupMembersList').querySelectorAll('[data-member-id]').forEach(button=>button.addEventListener('click',()=>removeGroupMember(button.dataset.memberId,button)));
+    $('groupAddMemberBtn').disabled=true;
+    $('groupMemberUsername').disabled=true;
+    setGroupSettingsStatus('افزودن با نام کاربری موقتاً غیرفعال است؛ ابتدا باید خطای حریم خصوصی فهرست پروفایل‌ها رفع و جست‌وجوی امن نام کاربری آماده شود.');
   }catch(error){console.error(error);$('groupMembersList').innerHTML='<div class="empty">دریافت اعضا ناموفق بود: '+escapeHtml(error.message||'خطای نامشخص')+'</div>';}
 }
 async function removeGroupMember(memberId,button){
@@ -197,16 +196,7 @@ $('saveGroupTitleBtn').addEventListener('click',async()=>{
   if(error){setGroupSettingsStatus('ذخیره نام ناموفق بود: '+error.message);return;}
   active.title=title;say('chatTitle',title);await loadConversations();setGroupSettingsStatus('نام گفتگو ذخیره شد.');
 });
-$('groupAddMemberBtn').addEventListener('click',async()=>{
-  const username=$('groupMemberUsername').value.trim().replace(/^@/,'').toLowerCase();
-  if(!username||!groupSettingsConversationId)return;
-  if(!['owner','admin'].includes(active?.role)){setGroupSettingsStatus('فقط مالک یا مدیر می‌تواند عضو اضافه کند.');return;}
-  const {data:person,error:profileError}=await db.from('profiles').select('id').eq('username',username).maybeSingle();
-  if(profileError||!person){setGroupSettingsStatus(profileError?.message||'کاربر پیدا نشد.');return;}
-  const {error}=await db.from('conversation_members').insert({conversation_id:groupSettingsConversationId,user_id:person.id,role:'member'});
-  if(error){setGroupSettingsStatus('افزودن عضو ناموفق بود: '+error.message);return;}
-  $('groupMemberUsername').value='';setGroupSettingsStatus('عضو اضافه شد.');await openGroupSettings();await loadConversations();
-});
+$('groupAddMemberBtn').addEventListener('click',()=>setGroupSettingsStatus('افزودن عضو تا تکمیل جست‌وجوی امن نام کاربری غیرفعال است.'));
 $('leaveGroupBtn').addEventListener('click',async()=>{
   if(!active||!groupSettingsConversationId)return;
   if(active.role==='owner'){setGroupSettingsStatus('مالک گروه فعلاً نمی‌تواند خارج شود؛ انتقال مالکیت هنوز پیاده‌سازی نشده است.');return;}
