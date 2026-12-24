@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const jsonHeaders = {
   "content-type": "application/json; charset=utf-8",
@@ -118,24 +118,17 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Hash identifiers before storing rate-limit keys; never store raw usernames or IPs.
+  // Hash the username before storing its rate-limit key; never store the raw identifier.
   const hashSecret = Deno.env.get("KROVEX_AUTH_RATE_LIMIT_SECRET") || serviceRoleKey;
-  const identifiers = [{ value: "username:" + username, limit: 8 }];
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  const clientIp = forwardedFor?.split(",")[0]?.trim();
-  if (clientIp && clientIp.length <= 128) {
-    identifiers.push({ value: "ip:" + clientIp, limit: 20 });
-  }
 
   try {
-    for (const identifier of identifiers) {
-      const identifierHash = await hmacHex(hashSecret, identifier.value);
+      const identifierHash = await hmacHex(hashSecret, "username:" + username);
       const { data: allowed, error: rateError } = await admin.rpc(
         "consume_krovex_auth_attempt",
         {
           p_identifier_hash: identifierHash,
           p_action: "login",
-          p_limit: identifier.limit,
+          p_limit: 8,
           p_window_seconds: 900,
         },
       );
@@ -146,7 +139,6 @@ Deno.serve(async (req: Request) => {
       if (allowed !== true) {
         return response({ error: "تعداد تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کن." }, 429, origin);
       }
-    }
 
     const { data: profile, error: profileError } = await admin
       .from("profiles")
