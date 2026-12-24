@@ -84,7 +84,7 @@
     <section class="group-settings-dialog"><header><h2 id="groupSettingsTitle">تنظیمات گروه</h2><button id="closeGroupSettings" class="iconbtn" type="button" aria-label="بستن">×</button></header>
       <label>نام گروه<input id="groupTitleInput" maxlength="120"></label><button id="saveGroupTitleBtn" class="btn primary" type="button">ذخیره نام</button>
       <div class="group-member-heading"><b>اعضا</b><span id="groupMemberCount"></span></div><div id="groupMembersList" class="group-members-list"></div>
-      <div class="group-add-member"><label>نام کاربری عضو جدید<input id="groupMemberUsername" maxlength="24" placeholder="username"></label><button id="groupAddMemberBtn" class="btn" type="button">افزودن عضو</button></div>
+      <div class="group-add-member"><label>نام کاربری عضو جدید<input id="groupMemberUsername" maxlength="24" placeholder="username" disabled aria-describedby="groupSettingsStatus"></label><button id="groupAddMemberBtn" class="btn" type="button" disabled aria-describedby="groupSettingsStatus">افزودن عضو</button></div>
       <button id="leaveGroupBtn" class="btn danger" type="button">خروج از گروه</button><p id="groupSettingsStatus" class="settings-note" role="status"></p>
     </section>
   </div>
