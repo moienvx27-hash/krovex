@@ -97,3 +97,41 @@ test('username login calls the server-side resolver and establishes the same Sup
   expect(calls).toEqual([{ name: 'username-login', username: 'browsertester' }]);
   expect(pageErrors).toEqual([]);
 });
+
+
+test('retries a message safely after the server commits but the response is lost', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__KROVEX_MOCK_SEED__.conversations = [
+      { id: 'group-1', kind: 'group', title: 'گروه آزمایشی', last_message_at: null }
+    ];
+    window.__KROVEX_MOCK_SEED__.conversation_members = [
+      { conversation_id: 'group-1', user_id: 'browser-user-1', role: 'owner' }
+    ];
+  });
+
+  await page.goto('/');
+  await page.locator('#email').fill('browser@example.test');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#appView')).toBeVisible();
+
+  await page.locator('#drawerToggle').click();
+  await page.getByRole('button', { name: /گروه آزمایشی/ }).click();
+  await expect(page.locator('#messageInput')).toBeEnabled();
+
+  await page.evaluate(() => {
+    window.__KROVEX_MOCK_DROP_NEXT_INSERT_RESPONSE = true;
+  });
+  await page.locator('#messageInput').fill('پیام آزمون بازیابی ارسال');
+  await page.locator('#sendBtn').click();
+
+  await expect(page.locator('#messageInput')).toHaveValue('پیام آزمون بازیابی ارسال');
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+
+  // Retrying the same draft must recover the committed row instead of duplicating it.
+  await page.locator('#sendBtn').click();
+  await expect(page.locator('#messageInput')).toHaveValue('');
+  await expect.poll(() => page.evaluate(() => window.__KROVEX_MOCK_STATE__.messages.length)).toBe(1);
+  await expect(page.locator('#feed .bubble')).toHaveCount(1);
+  await expect(page.locator('#feed')).toContainText('پیام آزمون بازیابی ارسال');
+});
