@@ -290,3 +290,9 @@ body{
 @media(max-width:899px){
   .sidebar.drawer-open{z-index:50}
 }
+
+
+/* Authentication method selector — aligned with the existing KROVEX auth card. */
+.auth-method-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+.auth-method-switch button{min-height:42px;border:1px solid var(--kx-border);border-radius:12px;background:rgba(255,255,255,.035);color:var(--kx-muted);font:inherit;font-size:12px;font-weight:700}
+.auth-method-switch button[aria-pressed="true"]{border-color:rgba(32,190,235,.45);background:var(--kx-primary-soft);color:#e4f8ff}
