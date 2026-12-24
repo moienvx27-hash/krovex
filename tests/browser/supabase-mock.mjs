@@ -14,7 +14,9 @@ export const mockState = {
   conversations: clone(seed.conversations || []),
   conversation_members: clone(seed.conversation_members || []),
   messages: clone(seed.messages || []),
-  user_settings: clone(seed.user_settings || [])
+  user_settings: clone(seed.user_settings || []),
+  message_attachments: clone(seed.message_attachments || []),
+  uploadedFiles: []
 };
 
 globalThis.__KROVEX_MOCK_STATE__ = mockState;
@@ -127,6 +129,15 @@ class QueryBuilder {
           if (mockState.conversation_members.some(row=>row.conversation_id===value.conversation_id&&row.user_id===value.user_id)) return {data:null,error:{message:'Duplicate conversation member.',code:'23505'}};
           const row={role:'member',joined_at:new Date().toISOString(),...clone(value)};
           mockState.conversation_members.push(row);inserted.push(row);
+        }
+        return {data:this.returning?projectRows(inserted,this.selectedFields):null,error:null};
+      }
+      if (this.table === 'message_attachments') {
+        const inserted=[];
+        for (const value of this.insertValues) {
+          if (!value?.message_id || !value?.conversation_id || !value?.storage_path) return {data:null,error:{message:'message_attachments insert requires message, conversation, and storage path.'}};
+          const row={id:`mock-attachment-${mockState.message_attachments.length+1}`,...clone(value)};
+          mockState.message_attachments.push(row);inserted.push(row);
         }
         return {data:this.returning?projectRows(inserted,this.selectedFields):null,error:null};
       }
@@ -353,6 +364,18 @@ export function createClient() {
     storage: {
       from(bucket) {
         return {
+          async upload(path, file, options = {}) {
+            if (bucket !== 'krovex-chat-files' || !path || !file || options.upsert === true) {
+              return { data: null, error: { message: 'Invalid mock storage upload.' } };
+            }
+            mockState.uploadedFiles.push({ bucket, path, name: file.name, type: file.type, size: file.size });
+            return { data: { path }, error: null };
+          },
+          async remove(paths = []) {
+            const removed = mockState.uploadedFiles.filter(item => item.bucket === bucket && paths.includes(item.path));
+            mockState.uploadedFiles = mockState.uploadedFiles.filter(item => !(item.bucket === bucket && paths.includes(item.path)));
+            return { data: removed.map(item => ({ name: item.path })), error: null };
+          },
           async createSignedUrl(path, expiresIn = 60) {
             if (bucket !== 'krovex-chat-files' || !path || expiresIn > 60) {
               return { data: null, error: { message: 'Invalid mock storage request.' } };
