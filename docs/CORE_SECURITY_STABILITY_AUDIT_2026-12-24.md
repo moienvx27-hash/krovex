@@ -179,3 +179,18 @@ This report is documentation only. No production migration, Auth setting, Storag
 ### Non-actions
 - All database reads above were read-only.
 - No production policies, grants, Auth settings, Storage settings, Edge Functions, migrations, or project configuration were modified.
+
+## Username login abuse-control review — latest read-only inspection
+
+- `public.consume_krovex_auth_attempt(text,text,integer,integer)` is `SECURITY DEFINER` with an empty `search_path`; its body validates the identifier hash/action/limit/window and atomically increments a per-identifier counter.
+- Its EXECUTE grants currently show only `postgres` and `service_role`; no `PUBLIC`, `anon`, or `authenticated` grant was returned.
+- The private rate-limit table has RLS enabled, a service-role-only ALL policy, and no table grants to `anon` or `authenticated` in the inspected grant results.
+- Username-login currently applies 8 attempts per 900-second window per HMAC(username) key. The HMAC uses `KROVEX_AUTH_RATE_LIMIT_SECRET` when configured, otherwise the service-role key.
+- This is a per-username limiter, not a network-wide/IP/global abuse limiter. A caller can submit many distinct usernames and create distinct keys; the rate-limit table has no expiry/created-at column in the inspected schema. Current row count was 0 at inspection time.
+- The expected `cron.job` relation was unavailable in this database, so a database cron cleanup job could not be verified. Do not infer that no external cleanup exists.
+- Classify missing multi-dimensional abuse controls and unverified key-retention cleanup as WARNING for the authentication service. Before launch, design bounded retention/cleanup and an additional abuse-control layer that does not trust spoofable client headers. No production changes were made.
+
+## CI action runtime update
+- Updated the experimental browser workflow to `actions/checkout@v7` and `actions/setup-node@v7.2.0`.
+- Run `51552990537` completed successfully: 4 isolated unit tests and 20 mock-browser tests passed (10.5s). The earlier Node.js 20 action-runtime and Node `punycode` deprecation warnings were absent from the filtered log output for this run.
+- Artifact upload remains conditional on failure; its action version is reviewed separately.
