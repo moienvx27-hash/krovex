@@ -55,12 +55,20 @@ test('renders Persian login screen and signup mode', async ({ page }) => {
 test('mock login opens messenger and sign-out clears the visible session', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  // Force the initial signed-out session lookup to resolve after the user signs in.
+  // This reproduces the stale-startup race that previously made this test flaky.
+  await page.addInitScript(() => {
+    window.__KROVEX_MOCK_DELAY_FIRST_GET_SESSION_MS = 250;
+  });
 
   await page.goto('/');
   await page.locator('#email').fill('browser@example.test');
   await page.locator('#password').fill('MockPassword123!');
   await page.locator('#loginBtn').click();
 
+  await expect(page.locator('#appView')).toBeVisible();
+  // Let the deliberately delayed, stale initial lookup finish; it must not hide the app.
+  await page.waitForTimeout(350);
   await expect(page.locator('#appView')).toBeVisible();
   await expect(page.locator('#authView')).toBeHidden();
   await expect(page.locator('#myName')).toHaveText('Browser Tester');
