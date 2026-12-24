@@ -52,6 +52,33 @@ test('renders Persian login screen and signup mode', async ({ page }) => {
   expect(pageErrors).toEqual([]);
 });
 
+test('signup validates username before calling Supabase and normalizes profile metadata', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.locator('#signupBtn').click();
+  await page.locator('#email').fill('new-user@example.test');
+  await page.locator('#fullName').fill('  New User  ');
+  await page.locator('#password').fill('MockPassword123!');
+
+  await page.locator('#username').fill('bad-name');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#authStatus')).toContainText('نام کاربری باید');
+  expect(await page.evaluate(() => window.__KROVEX_MOCK_SIGNUP_CALLS__ || [])).toEqual([]);
+
+  await page.locator('#username').fill('  New_User01  ');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#authStatus')).toContainText('ایمیل را برای تأیید بررسی کن');
+  const calls = await page.evaluate(() => window.__KROVEX_MOCK_SIGNUP_CALLS__ || []);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].email).toBe('new-user@example.test');
+  expect(calls[0].options.data).toEqual({
+    username: 'new_user01',
+    full_name: 'New User'
+  });
+  expect(pageErrors).toEqual([]);
+});
+
 test('mock login opens messenger and sign-out clears the visible session', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
