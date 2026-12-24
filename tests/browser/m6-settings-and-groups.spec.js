@@ -1,0 +1,85 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const supabaseMock = readFileSync(new URL('./supabase-mock.mjs', import.meta.url), 'utf8');
+
+async function signIn(page, seed) {
+  await page.addInitScript(value => { window.__KROVEX_MOCK_SEED__ = value; }, seed);
+  await page.route('https://esm.sh/**', route => route.fulfill({
+    status: 200, contentType: 'text/javascript; charset=utf-8', body: supabaseMock
+  }));
+  await page.goto('/');
+  await page.locator('#email').fill(seed.currentUser.email);
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#appView')).toBeVisible();
+}
+
+test('M6 — saves profile and account preferences to isolated mock state', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'settings-user-1', email: 'settings@example.test' },
+    profiles: [{ id: 'settings-user-1', username: 'settingsuser', full_name: 'کاربر آزمایشی', bio: '' }],
+    conversations: [], conversation_members: [], messages: [], user_settings: []
+  };
+  await signIn(page, seed);
+  await page.locator('[data-tab="settings"]').click();
+
+  await page.locator('#settingTheme').selectOption('light');
+  await page.locator('#settingAccent').selectOption('emerald');
+  await page.locator('#settingFontScale').fill('110');
+  await page.locator('#notifyGroups').uncheck();
+  await expect(page.locator('#appearanceStatus')).toContainText('ذخیره شد');
+
+  await page.locator('#settingsFullName').fill('نام جدید آزمایشی');
+  await page.locator('#settingsBio').fill('توضیح آزمایشی');
+  await page.locator('#saveProfileBtn').click();
+  await expect(page.locator('#profileSettingsStatus')).toContainText('ذخیره شد');
+
+  const state = await page.evaluate(() => ({
+    settings: window.__KROVEX_MOCK_STATE__.user_settings,
+    profile: window.__KROVEX_MOCK_STATE__.profiles[0],
+    theme: document.documentElement.dataset.theme
+  }));
+  expect(state.settings).toEqual([
+    expect.objectContaining({
+      user_id: 'settings-user-1', theme: 'light', accent_color: 'emerald',
+      font_scale: 1.1, notification_preferences: expect.objectContaining({ groups: false })
+    })
+  ]);
+  expect(state.profile.full_name).toBe('نام جدید آزمایشی');
+  expect(state.profile.bio).toBe('توضیح آزمایشی');
+  expect(state.theme).toBe('light');
+});
+
+test('M6 — group settings can add a member and rename the group', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'group-owner-2', email: 'owner2@example.test' },
+    profiles: [
+      { id: 'group-owner-2', username: 'owner_two', full_name: 'مالک گروه' },
+      { id: 'group-member-2', username: 'member_two', full_name: 'عضو دوم' }
+    ],
+    conversations: [], conversation_members: [], messages: [], user_settings: []
+  };
+  await signIn(page, seed);
+  page.on('dialog', async dialog => { await dialog.accept('گروه تنظیمات'); });
+  await page.locator('#newGroupBtn').click();
+  await expect(page.locator('#chatTitle')).toHaveText('گروه تنظیمات');
+  await page.locator('#conversationSettingsBtn').click();
+  await expect(page.locator('#groupMembersList')).toContainText('مالک گروه');
+
+  await page.locator('#groupMemberUsername').fill('member_two');
+  await page.locator('#groupAddMemberBtn').click();
+  await expect(page.locator('#groupMembersList')).toContainText('عضو دوم');
+
+  await page.locator('#groupTitleInput').fill('گروه ویرایش‌شده');
+  await page.locator('#saveGroupTitleBtn').click();
+  await expect(page.locator('#chatTitle')).toHaveText('گروه ویرایش‌شده');
+
+  const state = await page.evaluate(() => ({
+    conversation: window.__KROVEX_MOCK_STATE__.conversations[0],
+    members: window.__KROVEX_MOCK_STATE__.conversation_members
+  }));
+  expect(state.conversation.title).toBe('گروه ویرایش‌شده');
+  expect(state.members).toHaveLength(2);
+  expect(state.members.map(member => member.role)).toEqual(['owner', 'member']);
+});
