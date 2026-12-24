@@ -7,6 +7,7 @@ A Persian-first messaging web app. Season 2 is focused on making the existing me
 The current web client contains these flows:
 
 - Email/password sign-in and account creation through Supabase Auth.
+- Username/password login UI and a server-side resolver draft on the Season 2 branch; production activation is pending deployment approval and verification.
 - Conversation list with search and category filters.
 - Direct conversation creation and group/channel creation through database RPCs.
 - Text-message loading, chronological rendering, and sending.
@@ -31,6 +32,20 @@ Working branch: `season2/playwright-mobile-regression`
 - Existing Playwright run on `launch/web-monday`: last observed run failed 6 of 10 tests because the desktop viewport hid the mobile drawer control used by the tests.
 - The Season 2 viewport correction has been committed, but a new CI result has **not yet been observed**.
 - Supabase schema, RLS policies, migrations, storage policies, and production data have not been modified in Season 2.
+
+## Username login rollout status
+
+The username login path is implemented in the Season 2 branch but is not active in production yet.
+
+- The browser submits username and password to the username-login Edge Function.
+- The function resolves the account email only on the server, authenticates with Supabase Auth, and returns session tokens without returning the email mapping.
+- Username and IP identifiers are HMAC-hashed before using the existing database rate-limit function (8 attempts per username and 20 per IP per 15 minutes).
+- Unknown usernames and incorrect passwords receive the same authentication error.
+- The function must be deployed with JWT verification disabled for this unauthenticated login endpoint, while enforcing the configured origin allowlist.
+- Required runtime configuration includes the project URL, anon/publishable key, service-role key, and KROVEX_ALLOWED_ORIGINS. The service-role key must remain server-side.
+- No Edge Function has been deployed or changed and no Supabase setting or database object has been modified for this work.
+
+Before activation, verify the function in a non-production test path, then run real-account acceptance tests for both login methods, generic failures, rate limits, CORS, session refresh, and account identity consistency.
 
 ## First portfolio milestone (target: first third)
 
