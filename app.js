@@ -329,22 +329,61 @@ function buildMessageElement(m){
   const node=document.createElement('div');
   node.className='bubble '+(m.sender_id===user.id?'mine':'');
   node.dataset.messageId=String(m.id);
+  const body=document.createElement('span');
+  body.textContent=m.body||'';
+  node.appendChild(body);
   const filePath=m.metadata?.storage_path;
-  const isFile=m.kind==='file'||m.kind==='image';
-  node.innerHTML=escapeHtml(m.body||'')+(isFile&&filePath?'<button type="button" class="filelink" data-file-path="'+escapeHtml(filePath)+'">دریافت فایل</button>':'')+'<small>'+new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+'</small>';
-  const fileButton=node.querySelector('[data-file-path]');
-  if(fileButton)fileButton.addEventListener('click',async()=>{
-    fileButton.disabled=true;
-    try{
-      const {data,error}=await db.storage.from('krovex-chat-files').createSignedUrl(filePath,60);
-      if(error)throw error;
-      window.open(data.signedUrl,'_blank','noopener');
-    }catch(err){alert('دریافت فایل ممکن نشد: '+(err.message||''));}
-    finally{fileButton.disabled=false;}
-  });
+  const mime=String(m.metadata?.mime_type||'').toLowerCase();
+  const isMedia=Boolean(filePath)&&(m.kind==='image'||m.kind==='file');
+  if(isMedia){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='filelink';
+    button.textContent=m.kind==='image'?'نمایش تصویر / GIF':mime.startsWith('video/')?'پخش ویدیو':mime.startsWith('audio/')?'پخش صدا':'دریافت فایل';
+    button.addEventListener('click',async()=>{
+      if(button.disabled)return;
+      button.disabled=true;
+      try{
+        const {data,error}=await db.storage.from('krovex-chat-files').createSignedUrl(filePath,60);
+        if(error)throw error;
+        const url=data?.signedUrl;
+        if(!url)throw new Error('لینک امن فایل ساخته نشد.');
+        if(mime.startsWith('image/')){
+          const media=document.createElement('img');
+          media.className='message-media';
+          media.alt=m.metadata?.file_name||'تصویر پیوست';
+          media.loading='lazy';
+          media.src=url;
+          button.replaceWith(media);
+        }else if(mime.startsWith('video/')||mime.startsWith('audio/')){
+          const media=document.createElement(mime.startsWith('video/')?'video':'audio');
+          media.className='message-media';
+          media.controls=true;
+          media.preload='metadata';
+          if(mime.startsWith('video/'))media.playsInline=true;
+          media.src=url;
+          button.replaceWith(media);
+        }else{
+          const link=document.createElement('a');
+          link.className='filelink';
+          link.href=url;
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          link.textContent='باز کردن فایل';
+          button.replaceWith(link);
+        }
+      }catch(err){
+        alert('دریافت یا پخش فایل ممکن نشد: '+(err.message||''));
+        button.disabled=false;
+      }
+    });
+    node.appendChild(button);
+  }
+  const time=document.createElement('small');
+  time.textContent=new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+  node.appendChild(time);
   return node;
 }
-
 function isNearBottom(feed){
   return feed.scrollHeight-feed.scrollTop-feed.clientHeight<=80;
 }
