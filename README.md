@@ -35,17 +35,17 @@ Working branch: `season2/playwright-mobile-regression`
 
 ## Username login rollout status
 
-The username login path is implemented in the Season 2 branch but is not active in production yet.
+The username login path is implemented in the Season 2 branch. Its Edge Function has been deployed to the connected Supabase project, but the web client changes remain on this branch and are not published to the production Pages site.
 
 - The browser submits username and password to the username-login Edge Function; Playwright covers the UI switch and client session handoff with a mock.
 - The function resolves the account email only on the server, authenticates with Supabase Auth, and returns session tokens without returning the email mapping.
 - Username and IP identifiers are HMAC-hashed before using the existing database rate-limit function (8 attempts per username and 20 per IP per 15 minutes).
 - Unknown usernames and incorrect passwords receive the same authentication error.
-- The function must be deployed with JWT verification disabled for this unauthenticated login endpoint, while enforcing the configured origin allowlist.
+- The deployed function has JWT verification disabled because password login begins before a user session exists; it enforces the configured browser-origin allowlist and account-level rate limit.
 - The function uses Supabase's standard server environment keys. Its default origin allowlist is the existing GitHub Pages origin; set KROVEX_ALLOWED_ORIGINS only if the app moves to a different domain. The service-role key must remain server-side.
 - No Edge Function has been deployed or changed and no Supabase setting or database object has been modified for this work.
 
-Before activation, verify the function in a non-production test path, then run real-account acceptance tests for both login methods, generic failures, rate limits, CORS, session refresh, and account identity consistency.
+Remaining verification: run an HTTP smoke test against the deployed function, then run real-account acceptance tests for both login methods, generic failures, rate limits, CORS, session refresh, and account identity consistency. The local execution environment could not resolve the Supabase host during this session, so no direct HTTP smoke-test result is claimed.
 
 ## First portfolio milestone (target: first third)
 
