@@ -178,3 +178,28 @@ test('M7 — document attachments become safe external links only after explicit
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(link).toHaveAttribute('href', /storage\.example\.test\/signed/);
 });
+
+
+test('M7 — failed signed-URL requests keep the attachment retryable', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-10', email: 'media10@example.test' },
+    profiles: [{ id: 'media-user-10', username: 'mediauser10', full_name: 'کاربر پیوست' }],
+    conversations: [{ id: 'media-room-10', kind: 'direct', title: 'گفتگوی پیوست' }],
+    conversation_members: [{ conversation_id: 'media-room-10', user_id: 'media-user-10', role: 'member' }],
+    messages: [{
+      id: 'media-fail-10', conversation_id: 'media-room-10', sender_id: 'media-user-10',
+      body: 'private.pdf', kind: 'file', created_at: '2026-12-24T10:04:00.000Z',
+      metadata: { storage_path: 'media-room-10/media-user-10/signed-url-error.pdf', file_name: 'private.pdf', mime_type: 'application/pdf', byte_size: 1200 }
+    }],
+    user_settings: []
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  const button = page.locator('#feed .filelink').filter({ hasText: 'دریافت فایل' });
+  await expect(button).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await button.click();
+  await expect(button).toBeEnabled();
+  await expect(button).toHaveText('دریافت فایل');
+  await expect(page.locator('#feed a.filelink')).toHaveCount(0);
+});
