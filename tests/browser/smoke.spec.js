@@ -70,3 +70,24 @@ test('mock login opens messenger and sign-out clears the visible session', async
   await expect(page.locator('#feed')).toBeEmpty();
   expect(pageErrors).toEqual([]);
 });
+
+
+test('login stays disabled until the authentication module has initialized', async ({ page }) => {
+  let releaseApp;
+  const appGate = new Promise(resolve => { releaseApp = resolve; });
+  let markIntercepted;
+  const appIntercepted = new Promise(resolve => { markIntercepted = resolve; });
+
+  await page.route('**/app.js', async route => {
+    markIntercepted();
+    await appGate;
+    await route.continue();
+  });
+
+  await page.goto('/', { waitUntil: 'commit' });
+  await appIntercepted;
+  await expect(page.locator('#loginBtn')).toBeDisabled();
+
+  releaseApp();
+  await expect(page.locator('#loginBtn')).toBeEnabled();
+});
