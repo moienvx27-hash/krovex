@@ -93,3 +93,16 @@ test('login stays disabled until the authentication module has initialized', asy
   releaseApp();
   await expect(page.locator('#loginBtn')).toBeEnabled();
 });
+
+
+test('username login calls the username-login function and establishes a Supabase session', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.locator('#email').fill('browsertester');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#appView')).toBeVisible();
+  await expect(page.locator('#myName')).toHaveText('Browser Tester');
+  expect(pageErrors).toEqual([]);
+});
