@@ -104,3 +104,26 @@ test('M6 — username-based member and direct-chat lookup stay disabled until se
   await expect(page.locator('#groupAddMemberBtn')).toBeDisabled();
   await expect(page.locator('#memberLookupStatus')).toContainText('جست‌وجوی پروفایل');
 });
+
+
+test('M7 — media attachments preview only after an explicit signed-URL request', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-7', email: 'media@example.test' },
+    profiles: [{ id: 'media-user-7', username: 'mediauser', full_name: 'کاربر رسانه' }],
+    conversations: [{ id: 'media-room-7', kind: 'direct', title: 'گفتگوی رسانه‌ای' }],
+    conversation_members: [{ conversation_id: 'media-room-7', user_id: 'media-user-7', role: 'member' }],
+    messages: [{
+      id: 'media-message-7', conversation_id: 'media-room-7', sender_id: 'media-user-7',
+      body: 'sample.gif', kind: 'image', created_at: '2026-12-24T10:00:00.000Z',
+      metadata: { storage_path: 'media-room-7/media-user-7/sample.gif', file_name: 'sample.gif', mime_type: 'image/gif', byte_size: 1200 }
+    }],
+    user_settings: []
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  const previewButton = page.locator('#feed .filelink');
+  await expect(previewButton).toHaveText('نمایش تصویر / GIF');
+  await previewButton.click();
+  await expect(page.locator('#feed img.message-media')).toBeVisible();
+  await expect(page.locator('#feed img.message-media')).toHaveAttribute('src', /storage\.example\.test\/signed/);
+});
