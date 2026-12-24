@@ -46,7 +46,7 @@ async function hmacHex(secret: string, value: string): Promise<string> {
 }
 
 Deno.serve(async (req: Request) => {
-  const allowedOrigins = (Deno.env.get("KROVEX_ALLOWED_ORIGINS") || "")
+  const allowedOrigins = (Deno.env.get("KROVEX_ALLOWED_ORIGINS") || "https://moienvx27-hash.github.io")
     .split(",")
     .map(value => value.trim())
     .filter(Boolean);
