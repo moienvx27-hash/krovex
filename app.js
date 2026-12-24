@@ -22,6 +22,7 @@ let activeFilter='all';
 const pendingMessageClientIds=new Map();
 let activeLoadToken=null;
 let conversationSwitchToken=null;
+let authStateVersion=0;
 const say=(id,msg)=>$(id).textContent=msg;
 function escapeHtml(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showAuth(){ $('authView').classList.remove('hidden');$('appView').classList.add('hidden'); }
@@ -506,6 +507,56 @@ $('composer').addEventListener('submit',async e=>{
     $('sendBtn').disabled=!active;
   }
 });
-async function start(){const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(!user){showAuth();return;}showApp();const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();const displayName=profile?.full_name||profile?.username||user.email||'کاربر';say('myName',displayName);say('profileName',displayName);say('profileHandle',profile?.username?'@'+profile.username:user.email||'');say('profileAvatar',(displayName.trim()[0]||'K').toUpperCase());setWorkspaceTab('chats');closeDrawer();if(presenceUserId!==user.id){if(presenceChannel)await db.removeChannel(presenceChannel);presenceUserId=user.id;presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}}).on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();const online=Object.keys(state).length;say('onlineState','● '+online+' آنلاین');}).subscribe(async status=>{if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});}});}await loadConversations();}
-db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user){setTimeout(()=>start().catch(err=>{console.error(err);showAuth();say('authStatus','ورود انجام شد، اما بارگذاری پیام‌رسان با خطا روبه‌رو شد: '+(err.message||'خطای نامشخص'));}),0);}else{pendingMessageClientIds.clear();conversationSwitchToken=null;activeLoadToken=null;if(channel)db.removeChannel(channel);channel=null;if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations();$('feed').innerHTML='';$('messageInput').value='';$('messageInput').disabled=true;$('sendBtn').disabled=true;$('fileBtn').disabled=true;$('fileInput').value='';say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');showAuth();}});
-start().catch(err=>{console.error(err);showAuth();say('authStatus','بارگذاری پیام‌رسان ناموفق بود: '+(err.message||'خطای نامشخص'));});
+async function start(expectedVersion=authStateVersion){
+ const {data:{session}}=await db.auth.getSession();
+ if(expectedVersion!==authStateVersion)return;
+ user=session?.user||null;
+ if(!user){showAuth();return;}
+ showApp();
+ const {data:profile}=await db.from('profiles').select('username,full_name').eq('id',user.id).maybeSingle();
+ if(expectedVersion!==authStateVersion)return;
+ const displayName=profile?.full_name||profile?.username||user.email||'کاربر';
+ say('myName',displayName);say('profileName',displayName);
+ say('profileHandle',profile?.username?'@'+profile.username:user.email||'');
+ say('profileAvatar',(displayName.trim()[0]||'K').toUpperCase());
+ setWorkspaceTab('chats');closeDrawer();
+ if(presenceUserId!==user.id){
+  if(presenceChannel)await db.removeChannel(presenceChannel);
+  presenceUserId=user.id;
+  presenceChannel=db.channel('krovex-presence',{config:{presence:{key:user.id}}})
+   .on('presence',{event:'sync'},()=>{
+    const state=presenceChannel.presenceState();
+    const online=Object.keys(state).length;
+    say('onlineState','● '+online+' آنلاین');
+   }).subscribe(async status=>{
+    if(status==='SUBSCRIBED'&&presenceChannel&&presenceUserId===user.id){
+     await presenceChannel.track({user_id:user.id,name:displayName,online_at:new Date().toISOString()});
+    }
+   });
+ }
+ await loadConversations();
+}
+db.auth.onAuthStateChange((_event,session)=>{
+ const version=++authStateVersion;
+ user=session?.user||null;
+ if(user){
+  setTimeout(()=>start(version).catch(err=>{
+   if(version!==authStateVersion)return;
+   console.error(err);showAuth();
+   say('authStatus','ورود انجام شد، اما بارگذاری پیام‌رسان با خطا روبه‌رو شد: '+(err.message||'خطای نامشخص'));
+  }),0);
+ }else{
+  pendingMessageClientIds.clear();conversationSwitchToken=null;activeLoadToken=null;
+  if(channel)db.removeChannel(channel);channel=null;
+  if(presenceChannel)db.removeChannel(presenceChannel);presenceChannel=null;presenceUserId=null;
+  active=null;activeMessages=[];messageIds.clear();conversations=[];renderConversations();
+  $('feed').innerHTML='';$('messageInput').value='';$('messageInput').disabled=true;
+  $('sendBtn').disabled=true;$('fileBtn').disabled=true;$('fileInput').value='';
+  say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');showAuth();
+ }
+});
+start(authStateVersion).catch(err=>{
+ if(authStateVersion!==0)return;
+ console.error(err);showAuth();
+ say('authStatus','بارگذاری پیام‌رسان ناموفق بود: '+(err.message||'خطای نامشخص'));
+});
