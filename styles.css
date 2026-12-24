@@ -183,3 +183,104 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kx-teal);outlin
 }
 
 .chat-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+
+
+/* KROVEX Season 2 — midnight / electric cyan visual direction.
+   Presentation-only overrides; message logic and data flow are unchanged. */
+:root{
+  --kx-primary:#159DFF;
+  --kx-primary-strong:#0879D8;
+  --kx-primary-soft:rgba(21,157,255,.16);
+  --kx-primary-glow:rgba(21,157,255,.30);
+  --kx-teal:#20E3D2;
+  --kx-gold:#D8E4F2;
+  --kx-surface:#0B1424;
+  --kx-surface-raised:#12243A;
+  --kx-border:rgba(151,194,225,.17);
+  --kx-muted:#9DB4C9;
+  --kx-success:#42D6B0;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(0,128,255,.16),transparent 36%),
+    radial-gradient(ellipse at 92% 92%,rgba(0,220,210,.10),transparent 32%),
+    #07111f;
+}
+.sidebar{
+  background:linear-gradient(165deg,#0d1d32 0%,#0b1729 58%,#0b2637 100%);
+}
+.brand{
+  background:linear-gradient(110deg,rgba(21,157,255,.16),rgba(32,227,210,.07));
+}
+.mark{
+  background:linear-gradient(135deg,#dce8f4 0%,#8ca8c5 42%,#19c7d8 100%);
+  color:#071321;
+  box-shadow:0 7px 25px rgba(21,157,255,.24);
+}
+.conv:hover,.conv.active{
+  background:linear-gradient(100deg,rgba(21,157,255,.17),rgba(32,227,210,.08));
+  border-color:rgba(32,190,235,.35);
+}
+.avatar,.profile-avatar{
+  background:linear-gradient(135deg,#167fce,#19b8d5 65%,#20e3d2);
+}
+.btn.primary{
+  background:linear-gradient(120deg,#0879d8,#159dff 58%,#20cfc9);
+  box-shadow:0 6px 18px rgba(21,157,255,.25);
+}
+.chat{
+  background:linear-gradient(160deg,#0c1a2c,#0a1727 62%,#0b2130);
+}
+.chathead{
+  background:rgba(10,25,43,.94);
+}
+.iconbtn{
+  background:rgba(21,157,255,.13);
+  border-color:rgba(32,190,235,.25);
+  color:#d9f6ff;
+}
+.feed{
+  background-image:radial-gradient(rgba(141,192,225,.09) 1px,transparent 1px);
+}
+.bubble{
+  background:linear-gradient(135deg,#173b58,#174c68);
+  border-color:rgba(123,207,237,.18);
+}
+.bubble.mine{
+  background:linear-gradient(135deg,#0879d8,#087fbb 68%,#087e91);
+  border-color:rgba(120,222,255,.24);
+}
+.composer{
+  background:rgba(8,20,35,.97);
+}
+.composer input,.conversation-search input,.auth input,.newrow input{
+  background:#0b1a2c;
+  border-color:var(--kx-border);
+}
+.nav-item.active{
+  color:#e4f8ff;
+  background:rgba(21,157,255,.16);
+  box-shadow:inset 0 0 0 1px rgba(32,190,235,.16);
+}
+.nav-item.active .nav-glyph,.workspace-icon,.pinned-icon{
+  color:#65dff1;
+}
+.nav-badge,.jump-count{
+  background:#087fbb;
+}
+.filter-chip[aria-pressed="true"]{
+  background:rgba(21,157,255,.17);
+  border-color:rgba(32,190,235,.4);
+  color:#d9f6ff;
+}
+.workspace-panel{
+  background:linear-gradient(160deg,#0c1a2c,#0a1727 62%,#0b2130);
+}
+.auth{
+  background:linear-gradient(145deg,#10243a,#0b1b2d);
+}
+@media (min-width:900px){
+  .sidebar{
+    background:linear-gradient(165deg,#0d1d32,#0b1729 60%,#0b2637);
+  }
+}
