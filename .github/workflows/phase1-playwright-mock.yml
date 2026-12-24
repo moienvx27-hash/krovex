@@ -5,6 +5,7 @@ on:
     branches:
       - feature/phase1-message-core
       - launch/web-monday
+      - 'season2/**'
   pull_request:
     branches:
       - main
