@@ -267,7 +267,14 @@ export function createClient() {
   return {
     auth: {
       async getSession() {
-        return { data: { session: currentSession }, error: null };
+        const sessionAtCall = currentSession;
+        const delayMs = Number(globalThis.__KROVEX_MOCK_DELAY_FIRST_GET_SESSION_MS || 0);
+        if (!globalThis.__KROVEX_MOCK_GET_SESSION_CALLS) globalThis.__KROVEX_MOCK_GET_SESSION_CALLS = 0;
+        globalThis.__KROVEX_MOCK_GET_SESSION_CALLS += 1;
+        if (globalThis.__KROVEX_MOCK_GET_SESSION_CALLS === 1 && delayMs > 0) {
+          await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
+        return { data: { session: sessionAtCall }, error: null };
       },
       onAuthStateChange(callback) {
         authListener = callback;
