@@ -108,3 +108,11 @@ This report is documentation only. No production migration, Auth setting, Storag
 - This is not merely an incomplete history count: the checked-in migration chain and live migration ledger are demonstrably divergent. The latest checked-in migration timestamp (`20261218143000`) is later than the latest live applied version (`20261218140132`).
 - Classification: **BLOCKER for any schema-changing integration test or deployment planning** until the owner-approved source of truth is established and a complete, ordered migration chain is reconciled. Do not apply any of the three checked-in migrations to production or assume they represent current production state.
 - Safe next action: obtain an approved schema-only snapshot or reconstruct migration files from verified source-control history, compare schema/functions/policies/triggers against the live read-only catalog, then review the resulting baseline. Do not export production rows or secrets.
+
+## CI run 125 — flaky test correction
+- Workflow run: https://github.com/moienvx27-hash/krovex/actions/runs/51550894617
+- Job conclusion: success after Playwright retry behavior.
+- Raw Playwright summary: `18 passed (14.3s), 1 flaky`. The test `mock login opens messenger and sign-out clears the visible session` timed out waiting for `#appView` to become visible on its first attempt.
+- Therefore the earlier shorthand “19/19 passed” is not an accurate stability claim. Correct status: 19 tests completed successfully after retry, with 1 flaky test; clean first-attempt stability is not established.
+- The flaky test currently clicks the login button and immediately waits for the app view. The mock auth event and startup/profile/conversation initialization are asynchronous. This requires deterministic synchronization and repeat-run verification before marking stable.
+- CI also reports Node.js 20 deprecation for `actions/checkout@v4` and `actions/setup-node@v4` (forced to Node 24 by runner), plus a Node `punycode` deprecation warning. Keep both visible as warnings until resolved.
