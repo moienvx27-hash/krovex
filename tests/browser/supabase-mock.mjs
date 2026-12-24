@@ -293,7 +293,10 @@ export function createClient() {
         authListener?.('SIGNED_IN', currentSession);
         return { data: { session: currentSession, user: currentSession.user }, error: null };
       },
-      async signUp({ email }) {
+      async signUp({ email, password, options }) {
+        const calls = globalThis.__KROVEX_MOCK_SIGNUP_CALLS__ || [];
+        calls.push({ email, password, options: clone(options || {}) });
+        globalThis.__KROVEX_MOCK_SIGNUP_CALLS__ = calls;
         const user = { id: mockState.currentUser?.id || 'mock-user-1', email };
         return { data: { session: null, user }, error: null };
       },
