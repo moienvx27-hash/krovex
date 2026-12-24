@@ -120,20 +120,22 @@ Deno.serve(async (req: Request) => {
 
   // Hash identifiers before storing rate-limit keys; never store raw usernames or IPs.
   const hashSecret = Deno.env.get("KROVEX_AUTH_RATE_LIMIT_SECRET") || serviceRoleKey;
-  const identifiers = ["username:" + username];
+  const identifiers = [{ value: "username:" + username, limit: 8 }];
   const forwardedFor = req.headers.get("x-forwarded-for");
   const clientIp = forwardedFor?.split(",")[0]?.trim();
-  if (clientIp && clientIp.length <= 128) identifiers.push("ip:" + clientIp);
+  if (clientIp && clientIp.length <= 128) {
+    identifiers.push({ value: "ip:" + clientIp, limit: 20 });
+  }
 
   try {
     for (const identifier of identifiers) {
-      const identifierHash = await hmacHex(hashSecret, identifier);
+      const identifierHash = await hmacHex(hashSecret, identifier.value);
       const { data: allowed, error: rateError } = await admin.rpc(
         "consume_krovex_auth_attempt",
         {
           p_identifier_hash: identifierHash,
           p_action: "login",
-          p_limit: 8,
+          p_limit: identifier.limit,
           p_window_seconds: 900,
         },
       );
@@ -153,10 +155,13 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     let email = "unknown-account@krovex.invalid";
-    if (!profileError && profile?.id) {
-      const { data: userData, error: userError } = await admin.auth.admin
-        .getUserById(profile.id);
-      if (!userError && userData.user?.email) email = userData.user.email;
+    const lookupId = !profileError && profile?.id
+      ? profile.id
+      : "00000000-0000-0000-0000-000000000000";
+    const { data: userData, error: userError } = await admin.auth.admin
+      .getUserById(lookupId);
+    if (!profileError && profile?.id && !userError && userData.user?.email) {
+      email = userData.user.email;
     }
 
     // Always perform a password-auth request, including for unknown usernames,
