@@ -113,7 +113,7 @@ $('saveProfileBtn').addEventListener('click',async()=>{
 });
 $('changeEmailBtn').addEventListener('click',async()=>{
   const email=$('settingsNewEmail').value.trim().toLowerCase();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){say('emailSettingsStatus','یک نشانی ایمیل معتبر وارد کن.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('emailSettingsStatus','یک نشانی ایمیل معتبر وارد کن.');return;}
   if(email===String(user?.email||'').toLowerCase()){say('emailSettingsStatus','این همان ایمیل فعلی حساب است.');return;}
   const button=$('changeEmailBtn');button.disabled=true;say('emailSettingsStatus','درخواست تغییر ایمیل در حال ارسال است…');
   try{
