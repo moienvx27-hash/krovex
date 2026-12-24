@@ -135,3 +135,58 @@ test('retries a message safely after the server commits but the response is lost
   await expect(page.locator('#feed .bubble')).toHaveCount(1);
   await expect(page.locator('#feed')).toContainText('پیام آزمون بازیابی ارسال');
 });
+
+
+test('switching conversations ignores late Realtime events from the previous chat', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__KROVEX_MOCK_SEED__.conversations = [
+      { id: 'group-1', kind: 'group', title: 'گفتگوی اول', last_message_at: null },
+      { id: 'group-2', kind: 'group', title: 'گفتگوی دوم', last_message_at: null }
+    ];
+    window.__KROVEX_MOCK_SEED__.conversation_members = [
+      { conversation_id: 'group-1', user_id: 'browser-user-1', role: 'owner' },
+      { conversation_id: 'group-2', user_id: 'browser-user-1', role: 'owner' }
+    ];
+    window.__KROVEX_MOCK_SEED__.messages = [
+      {
+        id: 'message-1', conversation_id: 'group-1', sender_id: 'other-user',
+        body: 'پیام متعلق به گفتگوی اول', kind: 'text',
+        created_at: '2026-12-24T08:00:00.000Z', deleted_at: null
+      },
+      {
+        id: 'message-2', conversation_id: 'group-2', sender_id: 'other-user',
+        body: 'پیام متعلق به گفتگوی دوم', kind: 'text',
+        created_at: '2026-12-24T08:01:00.000Z', deleted_at: null
+      }
+    ];
+  });
+
+  await page.goto('/');
+  await page.locator('#email').fill('browser@example.test');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+  await expect(page.locator('#appView')).toBeVisible();
+
+  await page.locator('#drawerToggle').click();
+  await page.getByRole('button', { name: /گفتگوی اول/ }).click();
+  await expect(page.locator('#feed')).toContainText('پیام متعلق به گفتگوی اول');
+
+  await page.locator('#drawerToggle').click();
+  await page.getByRole('button', { name: /گفتگوی دوم/ }).click();
+  await expect(page.locator('#feed')).toContainText('پیام متعلق به گفتگوی دوم');
+  await expect(page.locator('#feed')).not.toContainText('پیام متعلق به گفتگوی اول');
+
+  // A delayed event from the detached first channel must not leak into the second chat.
+  await page.evaluate(() => {
+    const oldChannel = window.__KROVEX_MOCK_CHANNELS__[0];
+    oldChannel.__emit({
+      new: {
+        id: 'late-message-1', conversation_id: 'group-1', sender_id: 'other-user',
+        body: 'رویداد دیررس گفتگوی قبلی', kind: 'text',
+        created_at: '2026-12-24T08:02:00.000Z'
+      }
+    });
+  });
+  await expect(page.locator('#feed')).not.toContainText('رویداد دیررس گفتگوی قبلی');
+  await expect(page.locator('#feed')).toContainText('پیام متعلق به گفتگوی دوم');
+});
