@@ -14,6 +14,10 @@ Status: test plan only. No production or database changes are made by this docum
 - The client currently does not supply a stable `client_message_id` for file messages. The database has a unique idempotency index for text-message identity, but the file path does not currently use that mechanism.
 - File downloads request a signed URL with a 60-second lifetime.
 
+- The messages insert policy requires the authenticated sender to be a conversation member; channel message insertion additionally requires conversation-admin status.
+- The attachment-index insert policy requires the authenticated uploader to be the current user, a conversation member, and the sender of the referenced message in that same conversation.
+- The Storage read, insert, and delete policies also scope object paths to the conversation and uploader/member checks; the bucket itself is private.
+
 ## Recommended file-send recovery design (not implemented)
 
 1. Generate a client message UUID before uploading and retain it with the pending file-send attempt.
