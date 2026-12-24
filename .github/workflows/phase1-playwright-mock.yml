@@ -52,12 +52,12 @@ jobs:
             -H 'Origin: https://moienvx27-hash.github.io' \
             -H 'Access-Control-Request-Method: POST' \
             -H 'Access-Control-Request-Headers: authorization, apikey, content-type, x-client-info')"
-          printf '%s\\n' "$allowed_headers" | grep -qiE '^HTTP/[0-9.]+ 204'
-          printf '%s\\n' "$allowed_headers" | grep -qi '^access-control-allow-origin: https://moienvx27.github.io'
+          printf '%s\n' "$allowed_headers" | grep -qiE '^HTTP/[0-9.]+ 204'
+          printf '%s\n' "$allowed_headers" | grep -qi '^access-control-allow-origin: https://moienvx27.github.io'
           denied_headers="$(curl --max-time 20 -sS -D - -o /dev/null -X OPTIONS "$FUNCTION_URL" \
             -H 'Origin: https://example.invalid' \
             -H 'Access-Control-Request-Method: POST')"
-          printf '%s\\n' "$denied_headers" | grep -qiE '^HTTP/[0-9.]+ 403'
+          printf '%s\n' "$denied_headers" | grep -qiE '^HTTP/[0-9.]+ 403'
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
