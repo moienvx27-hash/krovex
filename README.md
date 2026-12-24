@@ -48,6 +48,10 @@ The username login path is implemented in the Season 2 branch. Its Edge Function
 
 Remaining verification: real-account acceptance tests for both login methods, generic failure consistency, rate-limit behavior, session refresh, and account identity consistency remain pending. The CORS smoke test is confirmed by GitHub Actions, but it does not submit credentials or create a user session.
 
+## KROVEX AI assistant scope
+
+The initial in-messenger AI is a dedicated conversational assistant for asking questions and receiving answers. It does not control the phone, operate other apps, or perform external actions. The product scope and verification gates are documented in [`docs/AI_ASSISTANT_V1_SCOPE.md`](docs/AI_ASSISTANT_V1_SCOPE.md). This is a requirements document, not an implemented feature.
+
 ## First portfolio milestone (target: first third)
 
 The first milestone is deliberately limited to the messaging foundation:
