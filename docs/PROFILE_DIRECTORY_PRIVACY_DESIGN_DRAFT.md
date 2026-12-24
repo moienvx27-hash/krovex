@@ -79,3 +79,15 @@ Do not mark this issue resolved until:
 ## 7. Explicit non-actions
 
 No production RLS, table grants, functions, migrations, Edge Functions, Auth settings, or Storage settings were changed while preparing this design.
+
+## Client source verification (2026-12-24)
+
+The current `app.js` was re-read to verify the exact profile access paths and required response fields:
+
+1. `createChat()`: exact username query selects `id,username,full_name`, then calls `create_direct_conversation(p_other_user_id)`.
+2. The add-member handler: exact username query selects `id,username`, then inserts a `conversation_members` row. Server-side membership/role checks must remain authoritative; profile lookup must not grant membership.
+3. `loadConversations()`: for each direct conversation, reads the other member ID and then selects `username,full_name` by profile ID to display the peer.
+
+These reads support a minimal directory response containing `id`, `username`, and optionally `full_name` if product policy confirms it is public. The add-member workflow does not need bio, account_type, verification state, or timestamps. The direct-chat display does not need the email address or private metadata.
+
+The UI currently derives peer display text from `full_name` then `username`; the migration must preserve that fallback behavior. A narrowly scoped RPC should return no more fields than the relevant caller flow needs.
