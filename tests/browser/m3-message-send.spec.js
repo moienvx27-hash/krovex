@@ -39,7 +39,9 @@ test('M3 — sends a message, clears the composer, and reloads it from mock stat
   await page.locator('#loginBtn').click();
   await expect(page.locator('#appView')).toBeVisible();
 
-  await page.locator('#drawerToggle').click();
+  if (!(await page.locator('#chatDrawer').evaluate(el => el.classList.contains('drawer-open')))) {
+    await page.locator('#drawerToggle').click();
+  }
   await expect(page.locator('#chatDrawer')).toHaveClass(/drawer-open/);
   await page.locator('.conv[data-id="conv-1"]').click();
 
