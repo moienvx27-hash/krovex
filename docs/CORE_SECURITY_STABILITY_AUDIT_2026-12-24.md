@@ -88,3 +88,15 @@ This report is documentation only. No production migration, Auth setting, Storag
 - This is evidence for browser behavior against mocks only. It is not a Supabase integration, RLS adversarial, Storage TUS, 100 MiB, load, or production test.
 - CI emitted a Node.js 20 deprecation warning for GitHub Actions runtime compatibility. Track workflow/action runtime upgrades separately; do not hide the warning.
 - TDD limitation: the current run proves the added tests pass on the resulting code, but no recorded pre-fix failing run was captured. Therefore the red-green regression proof is incomplete.
+
+## Environment and migration parity finding
+- Read-only Supabase migration inventory reports 21 applied migrations (latest version `20261218140132`).
+- The reviewed Git branch contains only 3 files under `supabase/migrations/`.
+- Therefore the repository does not currently contain a complete reproducible migration history for the live schema. A local Supabase stack cannot be treated as a faithful copy merely by applying the checked-in migrations.
+- Supabase development branch inventory is empty. A new Supabase branch quote was checked: **$0.01344 per hour**. No branch was created and no charge incurred.
+- Before isolated Supabase integration tests, restore and reconcile the complete migration history or create a schema-only test fixture from an approved, reviewed snapshot. Never copy production user data into tests.
+
+## Additional CI/process notes
+- GitHub Actions run 124 passed 19/19 mock-browser tests, but its suite is not the full project or backend integration suite.
+- A separate workflow named `phase1-message-core-tests.yml` runs syntax checks and Node regression assertions only on `feature/phase1-message-core` and `launch/web-monday` pushes, and PRs targeting `main`; it was not triggered by this experimental branch push.
+- The CI workflow warning about Node.js 20 deprecation remains open.
