@@ -116,3 +116,20 @@ The six later corrective entries are not represented by exact-version SQL files 
 An older note described the legacy `20261218123000_krovex_messaging_core_v1.sql` as having malformed dollar quoting. A fresh static scan of that exact candidate found seven balanced `$$ ... $$` function blocks plus one balanced `DO $$ ... END $$` block. That scan does **not** prove the whole SQL parses or is safe to execute; it means the earlier dollar-quote warning was not reproduced by this simple delimiter check. Treat the old warning as unverified, and keep the file non-executable until a proper PostgreSQL parser/isolated replay validates it.
 
 The older document's 15-entry count is historical, not the current ledger count. The current 21-entry read-only Supabase ledger remains the authoritative applied-version inventory.
+
+## Candidate Git blob provenance
+
+Git object IDs below identify the exact candidate file contents recovered from the listed branch trees. They are Git blob IDs (not SHA-256 hashes and not proof that the content was applied to production).
+
+| Candidate file | Git blob object ID |
+|---|---|
+| `20261218123000_krovex_messaging_core_v1.sql` | `2824586f7f5559b16e74dc318d936007cf673443` |
+| `20261218130000_krovex_core_v1_expansion.sql` | `06192f859475525dbc702525d9297eb1ced75435` |
+| `20261218131500_krovex_idempotency_poll_results_and_gifts.sql` | `79d32cc6b58a1fb53a2601e7e64ef3cc77763118` |
+| `20261218133000_tighten_poll_and_bot_secrets.sql` | `226fbefa36525fae386d1a3f30b6b220720c38c0` |
+| `20261218140000_private_conversation_realtime_broadcast.sql` | `99a30b78ce64ab706cfb8a8fa6b36a92c62ff883` |
+| `20261218142000_secure_direct_conversation_creation.sql` | `037fd502f492e4559eaf3bc10c69b5058d3d07bf` |
+| `20261218150000_krovex_social_posts_statuses_live.sql` | `11807a05a001276b9d67fa097007d61e2628b2d2` |
+| `20261218170000_harden_social_status_and_live_controls.sql` | `4d5a40002b5a2f8aa640329c51787469cb73c0b2` |
+
+The six-file set from `core-v1-foundation` is byte-identical by Git blob identity to the same six files found in `feature/krovex-storage-memory-foundation`. This improves provenance confidence but does not establish a match to the live migration versions.
