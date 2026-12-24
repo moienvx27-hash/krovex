@@ -35,7 +35,7 @@ test('login stays disabled until the authentication module has initialized', asy
     await route.continue();
   });
 
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'commit' });
   await appIntercepted;
   await expect(page.locator('#loginBtn')).toBeDisabled();
 
