@@ -52,6 +52,7 @@ function applyAccountSettings(){
   root.style.setProperty('--kx-font-family',accountSettings.font_family==='Vazirmatn'?'Vazirmatn, Tahoma, sans-serif':accountSettings.font_family==='Inter'?'Inter, Arial, sans-serif':'Tahoma, "Segoe UI", Arial, sans-serif');
 }
 async function loadAccountSettings(profile=null){
+  $('settingsCurrentEmail').textContent=user?.email||'—';
   if(profile){
     $('settingsFullName').value=profile.full_name||'';
     $('settingsBio').value=profile.bio||'';
@@ -109,6 +110,18 @@ $('saveProfileBtn').addEventListener('click',async()=>{
   if(error){say('profileSettingsStatus','ذخیره اطلاعات ناموفق بود: '+error.message);return;}
   say('myName',full_name);say('profileName',full_name);say('profileAvatar',(full_name[0]||'K').toUpperCase());
   say('profileSettingsStatus','اطلاعات حساب ذخیره شد.');
+});
+$('changeEmailBtn').addEventListener('click',async()=>{
+  const email=$('settingsNewEmail').value.trim().toLowerCase();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){say('emailSettingsStatus','یک نشانی ایمیل معتبر وارد کن.');return;}
+  if(email===String(user?.email||'').toLowerCase()){say('emailSettingsStatus','این همان ایمیل فعلی حساب است.');return;}
+  const button=$('changeEmailBtn');button.disabled=true;say('emailSettingsStatus','درخواست تغییر ایمیل در حال ارسال است…');
+  try{
+    const {error}=await db.auth.updateUser({email});
+    if(error)throw error;
+    say('emailSettingsStatus','درخواست ثبت شد. برای نهایی‌شدن تغییر، پیام تأیید ایمیل را طبق تنظیمات Supabase دنبال کن.');
+  }catch(error){say('emailSettingsStatus','درخواست تغییر ایمیل ناموفق بود: '+(error.message||'خطای نامشخص'));}
+  finally{button.disabled=false;}
 });
 $('changePasswordBtn').addEventListener('click',async()=>{
   const password=$('newPassword').value;
