@@ -7,7 +7,7 @@ A Persian-first messaging web app. Season 2 is focused on making the existing me
 The current web client contains these flows:
 
 - Email/password sign-in and account creation through Supabase Auth.
-- Username/password login UI and a server-side resolver draft on the Season 2 branch; production activation is pending deployment approval and verification.
+- Username/password login UI on the Season 2 branch, calling the deployed `username-login` Edge Function. The client UI remains unpublished to the production Pages site.
 - Conversation list with search and category filters.
 - Direct conversation creation and group/channel creation through database RPCs.
 - Text-message loading, chronological rendering, and sending.
@@ -28,9 +28,10 @@ Working branch: `season2/playwright-mobile-regression`
 
 ## Verification status
 
-- Existing message-core workflow on `launch/web-monday`: last observed run passed.
-- Existing Playwright run on `launch/web-monday`: last observed run failed 6 of 10 tests because the desktop viewport hid the mobile drawer control used by the tests.
-- The Season 2 viewport correction has been committed, but a new CI result has **not yet been observed**.
+- GitHub Actions run #97 for commit `d7a30206180d81551133f3488a2878c83e2342f6` completed successfully.
+- Playwright mock browser suite: 11/11 tests passed. These tests use an in-memory Supabase mock and do not prove real-account authentication or live messaging.
+- Deployed `username-login` CORS preflight: allowed Pages origin returned HTTP 204 with the expected allow-origin header; an unapproved origin returned HTTP 403.
+- Real-account acceptance tests for email and username login remain pending.
 - Supabase schema, RLS policies, migrations, storage policies, and production data have not been modified in Season 2.
 
 ## Username login rollout status
@@ -45,7 +46,7 @@ The username login path is implemented in the Season 2 branch. Its Edge Function
 - The function uses Supabase's standard server environment keys. Its default origin allowlist is the existing GitHub Pages origin; set KROVEX_ALLOWED_ORIGINS only if the app moves to a different domain. The service-role key must remain server-side.
 - Only the new `username-login` Edge Function was deployed (version 1, ACTIVE, `verify_jwt=false`). The existing `swift-task` function, Supabase Auth settings, database schema, RLS policies, and stored user data were not changed.
 
-Remaining verification: the Season 2 GitHub Actions workflow now performs an HTTP CORS preflight smoke test against the deployed function. Real-account acceptance tests for both login methods, generic failures, rate limits, session refresh, and account identity consistency remain pending. The local execution environment could not resolve the Supabase host, so the HTTP check must be confirmed by the GitHub runner.
+Remaining verification: real-account acceptance tests for both login methods, generic failure consistency, rate-limit behavior, session refresh, and account identity consistency remain pending. The CORS smoke test is confirmed by GitHub Actions, but it does not submit credentials or create a user session.
 
 ## First portfolio milestone (target: first third)
 
