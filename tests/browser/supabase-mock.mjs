@@ -343,7 +343,7 @@ export function createClient() {
             return { data: { path }, error: null };
           },
           async list(prefix = '') {
-            const normalized = prefix.replace(/\\/$/, '');
+            const normalized = prefix.replace(/\/$/, '');
             const entries = mockState.storage_objects.filter(object => object.bucket === bucket && object.path.startsWith(normalized ? normalized + '/' : '')).map(object => ({ name: object.name }));
             return { data: entries, error: null };
           },
