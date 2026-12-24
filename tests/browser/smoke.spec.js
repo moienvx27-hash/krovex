@@ -70,3 +70,22 @@ test('mock login opens messenger and sign-out clears the visible session', async
   await expect(page.locator('#feed')).toBeEmpty();
   expect(pageErrors).toEqual([]);
 });
+
+test('username login calls the server-side resolver and establishes the same Supabase session', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await page.locator('#usernameLoginMode').click();
+  await expect(page.locator('#email')).toBeHidden();
+  await expect(page.locator('#loginUsername')).toBeVisible();
+  await page.locator('#loginUsername').fill('BrowserTester');
+  await page.locator('#password').fill('MockPassword123!');
+  await page.locator('#loginBtn').click();
+
+  await expect(page.locator('#appView')).toBeVisible();
+  await expect(page.locator('#myName')).toHaveText('Browser Tester');
+  const calls = await page.evaluate(() => window.__KROVEX_MOCK_FUNCTION_CALLS__ || []);
+  expect(calls).toEqual([{ name: 'username-login', username: 'browsertester' }]);
+  expect(pageErrors).toEqual([]);
+});
