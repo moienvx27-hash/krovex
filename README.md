@@ -42,7 +42,7 @@ The username login path is implemented in the Season 2 branch but is not active 
 - Username and IP identifiers are HMAC-hashed before using the existing database rate-limit function (8 attempts per username and 20 per IP per 15 minutes).
 - Unknown usernames and incorrect passwords receive the same authentication error.
 - The function must be deployed with JWT verification disabled for this unauthenticated login endpoint, while enforcing the configured origin allowlist.
-- Required runtime configuration includes the project URL, anon/publishable key, service-role key, and KROVEX_ALLOWED_ORIGINS. The service-role key must remain server-side.
+- The function uses Supabase's standard server environment keys. Its default origin allowlist is the existing GitHub Pages origin; set KROVEX_ALLOWED_ORIGINS only if the app moves to a different domain. The service-role key must remain server-side.
 - No Edge Function has been deployed or changed and no Supabase setting or database object has been modified for this work.
 
 Before activation, verify the function in a non-production test path, then run real-account acceptance tests for both login methods, generic failures, rate limits, CORS, session refresh, and account identity consistency.
