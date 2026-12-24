@@ -152,3 +152,29 @@ test('M7 — audio and video attachments use native controls after consent click
   await expect(page.locator('#feed audio.message-media[controls]')).toBeVisible();
   await expect(page.locator('#feed video.message-media[controls]')).toBeVisible();
 });
+
+
+test('M7 — document attachments become safe external links only after explicit request', async ({ page }) => {
+  const seed = {
+    currentUser: { id: 'media-user-9', email: 'media9@example.test' },
+    profiles: [{ id: 'media-user-9', username: 'mediauser9', full_name: 'کاربر سند' }],
+    conversations: [{ id: 'media-room-9', kind: 'direct', title: 'گفتگوی اسناد' }],
+    conversation_members: [{ conversation_id: 'media-room-9', user_id: 'media-user-9', role: 'member' }],
+    messages: [{
+      id: 'media-pdf-9', conversation_id: 'media-room-9', sender_id: 'media-user-9',
+      body: 'guide.pdf', kind: 'file', created_at: '2026-12-24T10:03:00.000Z',
+      metadata: { storage_path: 'media-room-9/media-user-9/guide.pdf', file_name: 'guide.pdf', mime_type: 'application/pdf', byte_size: 3400 }
+    }],
+    user_settings: []
+  };
+  await signIn(page, seed);
+  await page.locator('#conversationList .conv').click();
+  const openButton = page.locator('#feed .filelink').filter({ hasText: 'دریافت فایل' });
+  await expect(openButton).toBeVisible();
+  await openButton.click();
+  const link = page.locator('#feed a.filelink');
+  await expect(link).toHaveText('باز کردن فایل');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(link).toHaveAttribute('href', /storage\.example\.test\/signed/);
+});
