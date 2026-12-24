@@ -46,3 +46,25 @@ The deployed function source was retrieved, but the expected repository path `su
 ## Safety boundary
 
 This audit is documentation only. No Supabase SQL, RLS policy, Auth configuration, Edge Function, Storage configuration, user data, production branch, merge, or deployment was changed.
+
+
+## M5 group-creation test — 2026-12-24 follow-up
+
+- Added `tests/browser/m5-group-create.spec.js` and extended the browser-only Supabase mock with an isolated `create_krovex_conversation` RPC double.
+- GitHub Actions run **51564123498** completed successfully: **13 passed (7.8s)**, including the new M5 browser test.
+- The test verifies the group appears in the conversation list, opens with the expected title, enables the message input, and records the creator as `owner` in mock state.
+- This is mock-only evidence. It does **not** prove the live RPC, database triggers, RLS, multi-user membership, Realtime delivery, or group message isolation.
+
+## Read-only live group authorization review
+
+The live Supabase catalog and RLS policies were queried without modifying the database.
+
+- `public.create_krovex_conversation` delegates to `private.create_krovex_conversation`. The private implementation is SECURITY DEFINER with an empty search_path, validates the conversation kind and title, creates the conversation, and upserts the creator as owner. The observed EXECUTE ACL lists `postgres` and `authenticated` only.
+- `private.is_conversation_admin` is SECURITY DEFINER with an empty search_path and recognizes only `owner` or `admin` membership.
+- The live INSERT policy on `conversation_members` requires the target user to differ from the caller, role to be `member`, and for non-direct conversations requires the caller to be an admin of that conversation.
+- The live message INSERT policy requires sender identity to match `auth.uid()`, membership in the conversation, and admin status for channel messages. Group messages are not restricted to admins by this policy.
+- These are catalog/policy observations, not end-to-end authorization tests with real JWTs. Profile lookup privacy remains a separate ERROR, and multi-user negative/positive tests are still required.
+
+## Updated status
+
+M5 mock group creation: **CI PASS**. Live group creation and role enforcement: **NOT VERIFIED**. No production code, SQL, RLS, Auth, Edge Function, Storage, merge, or deployment was changed by this follow-up.
