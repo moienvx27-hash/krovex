@@ -21,6 +21,7 @@ test('M6 — saves profile and account preferences to isolated mock state', asyn
     profiles: [{ id: 'settings-user-1', username: 'settingsuser', full_name: 'کاربر آزمایشی', bio: '' }],
     conversations: [], conversation_members: [], messages: [], user_settings: []
   };
+  await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, seed);
   await page.locator('[data-tab="settings"]').click();
 
@@ -93,9 +94,11 @@ test('M6 — username-based member and direct-chat lookup stay disabled until se
     profiles: [{ id: 'lookup-user-3', username: 'lookupuser', full_name: 'کاربر آزمایشی' }],
     conversations: [], conversation_members: [], messages: [], user_settings: []
   };
+  await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, seed);
+  await expect(page.locator('#usernameInput')).toBeDisabled();
   await expect(page.locator('#newChatBtn')).toBeDisabled();
   await expect(page.locator('#addMemberBtn')).toBeDisabled();
   await expect(page.locator('#groupAddMemberBtn')).toBeDisabled();
-  await expect(page.locator('#memberLookupStatus')).toContainText('جست‌وجوی امن');
+  await expect(page.locator('#memberLookupStatus')).toContainText('جست‌وجوی پروفایل');
 });
