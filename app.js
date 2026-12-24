@@ -555,6 +555,8 @@ db.auth.onAuthStateChange((_event,session)=>{
   say('chatTitle','گفتگویی انتخاب نشده');say('chatSub','');showAuth();
  }
 });
+// Keep the visible login form inert until its handlers and auth listener are ready.
+$('loginBtn').disabled=false;
 start(authStateVersion).catch(err=>{
  if(authStateVersion!==0)return;
  console.error(err);showAuth();
