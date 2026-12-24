@@ -284,3 +284,9 @@ body{
     background:linear-gradient(165deg,#0d1d32,#0b1729 60%,#0b2637);
   }
 }
+
+
+/* Season 2 mobile drawer must sit above the floating bottom navigation. */
+@media(max-width:899px){
+  .sidebar.drawer-open{z-index:50}
+}
