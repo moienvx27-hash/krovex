@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self' https://idptmiyntxcleikqtswp.supabase.co; img-src 'self' data:; upgrade-insecure-requests">
+<title>KROVEX | پنل مدیریت وب‌سایت</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#8d6a3528,transparent 38%),linear-gradient(140deg,#070707,#171512 55%,#090909);color:#f0e7d5;font-family:Tahoma,"Segoe UI",sans-serif;line-height:1.8}.wrap{width:min(1050px,92%);margin:50px auto}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px;color:#f1dfb6}.mark{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#e3c47d,#8c6932);color:#17130c;font-size:25px}.panel{margin-top:25px;padding:28px;border:1px solid #806638;border-radius:24px;background:linear-gradient(145deg,#1b1915,#0c0c0b);box-shadow:0 25px 70px #0008}.panel h1{margin:0 0 8px;font-size:25px}.muted{color:#c2b69f;font-size:13px}.form{max-width:500px}.form label{display:block;margin:14px 0 6px;color:#e5d2a8;font-size:13px}.form input{width:100%;padding:13px;border-radius:11px;border:1px solid #655331;background:#080808;color:#fff;font-size:15px}.btn{border:1px solid #e4c987;border-radius:999px;padding:12px 22px;margin-top:18px;background:linear-gradient(135deg,#c5a15d,#80602e);color:#17130c;font-weight:900;cursor:pointer}.status{min-height:25px;color:#e5c987;font-size:13px}.hidden{display:none!important}.item{padding:20px;margin:15px 0;border:1px solid #5b4b30;border-radius:16px;background:#12110f}.item h3{margin:0 0 5px;color:#efdba9;font-size:16px}.item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#e5ddcd;font-size:13px}.meta{color:#bcae91;font-size:11px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.actions select{padding:9px;border-radius:9px;background:#080808;color:#f3e7d1;border:1px solid #685532}.actions .btn{margin:0;padding:9px 15px;font-size:12px}.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="brand"><span class="mark">K</span><span>KROVEX • SITE ADMIN</span></div>
+ <section class="panel" id="login-panel">
+  <h1>ورود مدیر وب‌سایت</h1>
+  <p class="muted">این بخش فقط برای حساب‌هایی است که مجوز site_admin در Supabase دارند. اطلاعات ورود در این صفحه ذخیره نمی‌شود.</p>
+  <form class="form" id="login-form">
+   <label for="email">ایمیل حساب مدیر</label><input id="email" type="email" autocomplete="username" required>
+   <label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" required>
+   <button class="btn" type="submit">ورود امن</button><p class="status" id="login-status" role="status"></p>
+  </form>
+ </section>
+ <section class="panel hidden" id="inbox-panel">
+  <div class="topline"><div><h1>صندوق درخواست‌های KROVEX</h1><p class="muted">درخواست‌ها و ایمیل‌های ثبت‌نام، فقط برای مدیر مجاز نمایش داده می‌شوند.</p></div><button class="btn" id="logout">خروج امن</button></div>
+  <p class="status" id="inbox-status" role="status"></p><div id="inbox"></div>
+ </section>
+</main>
+<script src="./admin.js" defer></script>
+</body></html>
