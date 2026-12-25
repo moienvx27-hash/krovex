@@ -1,12 +1,7 @@
--- Correct email regex escaping while preserving stable persisted-row event IDs.
+-- Correct regex escaping while preserving stable persisted-row event IDs.
 create or replace function public.submit_krovex_site_request(
-  p_type text,
-  p_email text,
-  p_consent boolean,
-  p_category text,
-  p_name text,
-  p_message text,
-  p_ip_hash text
+  p_type text, p_email text, p_consent boolean, p_category text,
+  p_name text, p_message text, p_ip_hash text
 )
 returns jsonb
 language plpgsql
@@ -43,7 +38,7 @@ begin
     if p_consent is distinct from true
       or char_length(v_email) < 5
       or char_length(v_email) > 254
-      or v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,} then
+      or v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_{|}~-' || chr(96) || ']+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}$') then
       return jsonb_build_object('ok', false, 'code', 'invalid_waitlist');
     end if;
 
@@ -52,18 +47,14 @@ begin
     on conflict (email) do update set updated_at = now()
     returning id into v_event_id;
 
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'waitlist_saved',
-      'event_id', v_event_id::text
-    );
+    return jsonb_build_object('ok', true, 'code', 'waitlist_saved', 'event_id', v_event_id::text);
   elsif p_type = 'feedback' then
     if p_category not in ('suggestion','bug','partnership','other')
       or char_length(btrim(coalesce(p_message,''))) < 10
       or char_length(p_message) > 3000
       or char_length(coalesce(p_name,'')) > 80
       or char_length(v_email) > 254
-      or (v_email <> '' and v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}) then
+      or (v_email <> '' and v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_{|}~-' || chr(96) || ']+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}$')) then
       return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
     end if;
 
@@ -76,166 +67,7 @@ begin
     )
     returning id into v_event_id;
 
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'feedback_saved',
-      'event_id', v_event_id::text
-    );
-  end if;
-
-  return jsonb_build_object('ok', false, 'code', 'invalid_type');
-end;
-$function$;
-) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_waitlist');
-    end if;
-
-    insert into private.krovex_site_waitlist (email, consent_at)
-    values (v_email, now())
-    on conflict (email) do update set updated_at = now()
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'waitlist_saved',
-      'event_id', v_event_id::text
-    );
-  elsif p_type = 'feedback' then
-    if p_category not in ('suggestion','bug','partnership','other')
-      or char_length(btrim(coalesce(p_message,''))) < 10
-      or char_length(p_message) > 3000
-      or char_length(coalesce(p_name,'')) > 80
-      or char_length(v_email) > 254
-      or (v_email <> '' and v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
-    end if;
-
-    insert into private.krovex_site_feedback (category, name, email, message)
-    values (
-      p_category,
-      nullif(btrim(coalesce(p_name,'')), ''),
-      nullif(v_email, ''),
-      btrim(p_message)
-    )
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'feedback_saved',
-      'event_id', v_event_id::text
-    );
-  end if;
-
-  return jsonb_build_object('ok', false, 'code', 'invalid_type');
-end;
-$function$;
-)) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
-    end if;
-
-    insert into private.krovex_site_feedback (category, name, email, message)
-    values (
-      p_category,
-      nullif(btrim(coalesce(p_name,'')), ''),
-      nullif(v_email, ''),
-      btrim(p_message)
-    )
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'feedback_saved',
-      'event_id', v_event_id::text
-    );
-  end if;
-
-  return jsonb_build_object('ok', false, 'code', 'invalid_type');
-end;
-$function$;
-)) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
-    end if;
-
-    insert into private.krovex_site_feedback (category, name, email, message)
-    values (
-      p_category,
-      nullif(btrim(coalesce(p_name,'')), ''),
-      nullif(v_email, ''),
-      btrim(p_message)
-    )
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'feedback_saved',
-      'event_id', v_event_id::text
-    );
-  end if;
-
-  return jsonb_build_object('ok', false, 'code', 'invalid_type');
-end;
-$function$;
-) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_waitlist');
-    end if;
-
-    insert into private.krovex_site_waitlist (email, consent_at)
-    values (v_email, now())
-    on conflict (email) do update set updated_at = now()
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'waitlist_saved',
-      'event_id', v_event_id::text
-    );
-  elsif p_type = 'feedback' then
-    if p_category not in ('suggestion','bug','partnership','other')
-      or char_length(btrim(coalesce(p_message,''))) < 10
-      or char_length(p_message) > 3000
-      or char_length(coalesce(p_name,'')) > 80
-      or char_length(v_email) > 254
-      or (v_email <> '' and v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
-    end if;
-
-    insert into private.krovex_site_feedback (category, name, email, message)
-    values (
-      p_category,
-      nullif(btrim(coalesce(p_name,'')), ''),
-      nullif(v_email, ''),
-      btrim(p_message)
-    )
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'feedback_saved',
-      'event_id', v_event_id::text
-    );
-  end if;
-
-  return jsonb_build_object('ok', false, 'code', 'invalid_type');
-end;
-$function$;
-)) then
-      return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
-    end if;
-
-    insert into private.krovex_site_feedback (category, name, email, message)
-    values (
-      p_category,
-      nullif(btrim(coalesce(p_name,'')), ''),
-      nullif(v_email, ''),
-      btrim(p_message)
-    )
-    returning id into v_event_id;
-
-    return jsonb_build_object(
-      'ok', true,
-      'code', 'feedback_saved',
-      'event_id', v_event_id::text
-    );
+    return jsonb_build_object('ok', true, 'code', 'feedback_saved', 'event_id', v_event_id::text);
   end if;
 
   return jsonb_build_object('ok', false, 'code', 'invalid_type');
