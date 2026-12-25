@@ -42,5 +42,15 @@ $("login-form").addEventListener("submit",async e=>{
   token=data.access_token;$("password").value="";$("login-panel").classList.add("hidden");$("inbox-panel").classList.remove("hidden");await loadInbox();
  }catch(err){status("login-status",err.message,true);}
 });
+$("result-form").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("result-form").querySelector('button[type="submit"]');button.disabled=true;status("result-status","در حال انتشار نتیجه…");
+ try{
+  const drawn=$("campaign-date").value;
+  const payload={campaign_title:$("campaign-title").value.trim(),prize_label:$("campaign-prize").value.trim(),winner_display_name:$("campaign-winner").value.trim(),drawn_at:new Date(drawn+"T12:00:00Z").toISOString(),result_note:$("campaign-note").value.trim()||null,published:true,published_at:new Date().toISOString()};
+  const r=await fetch(API+"/rest/v1/krovex_campaign_results",{method:"POST",headers:{...headers(),prefer:"return=minimal"},body:JSON.stringify(payload),cache:"no-store"});
+  if(!r.ok)throw new Error(r.status===401||r.status===403?"مجوز انتشار ندارید.":"نتیجه منتشر نشد.");
+  $("result-form").reset();status("result-status","نتیجه با موفقیت در وب‌سایت عمومی منتشر شد.");
+ }catch(err){status("result-status",err.message,true);}finally{button.disabled=false;}
+});
 $("logout").addEventListener("click",async()=>{try{if(token)await fetch(API+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,authorization:"Bearer "+token}});}catch{}token=null;$("inbox").replaceChildren();$("inbox-panel").classList.add("hidden");$("login-panel").classList.remove("hidden");status("login-status","از حساب خارج شدید.");});
 })();
