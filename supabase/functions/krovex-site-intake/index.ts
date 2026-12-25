@@ -157,17 +157,22 @@ Deno.serve(async (req: Request) => {
     }
     if (!result?.ok) return reply({ error: "اطلاعات واردشده معتبر نیست." }, 400, origin);
 
-    // Database persistence is authoritative. Email delivery is best-effort and
-    // must never turn a successfully stored submission into a reported failure.
-    await notifyOwner({
-      eventId: crypto.randomUUID(),
-      type,
-      email,
-      name,
-      message,
-      category,
-      submittedAt: new Date().toISOString(),
-    });
+    // Database persistence is authoritative. The event ID comes from the
+    // persisted row, so retries of the same event reuse a stable identifier.
+    // Email delivery is best-effort and never reverses a successful insert.
+    if (typeof result.event_id === "string" && /^[0-9a-f-]{36}$/i.test(result.event_id)) {
+      await notifyOwner({
+        eventId: result.event_id,
+        type,
+        email,
+        name,
+        message,
+        category,
+        submittedAt: new Date().toISOString(),
+      });
+    } else {
+      console.error("KROVEX email notification skipped: persisted event ID missing.");
+    }
 
     const messageText = type === "waitlist"
       ? "ایمیل شما برای اطلاع‌رسانی زمان انتشار ثبت شد."
