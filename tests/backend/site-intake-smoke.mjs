@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 
 const endpoint = 'https://idptmiyntxcleikqtswp.supabase.co/functions/v1/krovex-site-intake';
 const origin = 'https://moienvx27-hash.github.io';
-const publicKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkcHRtaXludHhjbGVpa3F0c3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDE3ODUsImV4cCI6MjExMzA3Nzc4NX0.RoErIX_MjHPJOKJHJcgdx_gxpMs-Hhu7eKGkv5iuWaw';
+const publicKey = 'sb_publishable_rJavpeh3GhCHeCSIkeJDVg_swXynLhd';
 
-// The honeypot path exercises the deployed function's origin, API-key,
+// Use the same publishable key as the public website. The honeypot path exercises origin, API-key,
 // environment, JSON parsing and CORS checks without writing any user data.
 const accepted = await fetch(endpoint, {
   method: 'POST',
