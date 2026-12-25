@@ -6,7 +6,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+HTML = (ROOT / "messenger/index.html").read_text(encoding="utf-8")
+SITE_HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+SITE_JS = (ROOT / "site.js").read_text(encoding="utf-8")
 APP = (ROOT / "app.js").read_text(encoding="utf-8")
 BOOT = (ROOT / "boot.js").read_text(encoding="utf-8")
 CSS = ROOT / "styles.css"
@@ -72,6 +74,12 @@ if p.csp:
 check(p.referrer == "strict-origin-when-cross-origin", "Referrer policy is present")
 check(not re.search(r"service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY", HTML + APP + BOOT, re.I), "No server-side Supabase secret is present in public assets")
 check("sb_publishable_" in APP, "Browser client uses a publishable key")
+check('id="waitlist-form"' in SITE_HTML and 'id="feedback-form"' in SITE_HTML, "Official website includes both working request forms")
+check('id="authView"' not in SITE_HTML and 'id="password"' not in SITE_HTML, "Official website is not a messenger login screen")
+check('<script src="./site.js" defer></script>' in SITE_HTML, "Official website loads its external form client")
+check("/functions/v1/krovex-site-intake" in SITE_JS, "Waitlist and feedback submit to the deployed intake endpoint")
+check("service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY" not in SITE_HTML + SITE_JS, "No server-side Supabase secret is exposed in official website assets")
+check('id="giveaways"' in SITE_HTML and 'id="privacy"' in SITE_HTML, "Official website includes giveaway status and privacy information")
 check("createSignedUrl" in APP and "krovex-chat-files" in APP, "File downloads use signed URLs from the private chat bucket")
 check("50*1024*1024" in APP, "Client upload cap matches the current 50 MiB bucket limit")
 check("function escapeHtml" in APP, "User-controlled message text is HTML-escaped before rendering")
