@@ -1,72 +1,63 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 
-const supabaseMock = readFileSync(new URL('./supabase-mock.mjs', import.meta.url), 'utf8');
+const INTAKE = 'https://idptmiyntxcleikqtswp.supabase.co/functions/v1/krovex-site-intake';
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    window.__KROVEX_MOCK_SEED__ = {
-      currentUser: { id: 'browser-user-1', email: 'browser@example.test' },
-      profiles: [
-        { id: 'browser-user-1', username: 'browsertester', full_name: 'Browser Tester' }
-      ],
-      conversations: [],
-      conversation_members: [],
-      messages: []
-    };
-  });
-
-  await page.route('https://esm.sh/**', route => route.fulfill({
-    status: 200,
-    contentType: 'text/javascript; charset=utf-8',
-    body: supabaseMock
+  await page.route('https://idptmiyntxcleikqtswp.supabase.co/rest/v1/krovex_campaign_results**', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: '[]'
   }));
 });
 
-test('renders Persian login screen and signup mode', async ({ page }) => {
+test('official KROVEX site renders as an introduction website, not a messenger login', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-
   await page.goto('/');
-  await expect(page.locator('#authView')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'KROVEX' })).toBeVisible();
-  await expect(page.locator('#email')).toBeVisible();
-  await expect(page.locator('#password')).toBeVisible();
-
-  await page.locator('#signupBtn').click();
-  await expect(page.locator('#fullName')).toBeVisible();
-  await expect(page.locator('#username')).toBeVisible();
-  await expect(page.locator('#loginBtn')).toHaveText('ثبت‌نام');
-
-  await page.locator('#signupBtn').click();
-  await expect(page.locator('#fullName')).toBeHidden();
-  await expect(page.locator('#username')).toBeHidden();
+  await expect(page.getByRole('heading', { name: /KROVEX.*کرووکس/ })).toBeVisible();
+  await expect(page.locator('#waitlist-form')).toBeVisible();
+  await expect(page.locator('#feedback-form')).toBeVisible();
+  await expect(page.locator('#authView')).toHaveCount(0);
+  await expect(page.locator('#password')).toHaveCount(0);
+  await expect(page.locator('#about')).toBeVisible();
+  await expect(page.locator('#guide')).toBeVisible();
+  await expect(page.locator('#giveaways')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
 
-test('mock login opens messenger and sign-out clears the visible session', async ({ page }) => {
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
-
+test('waitlist form submits to the real backend endpoint and shows success', async ({ page }) => {
+  let submitted;
+  await page.route(INTAKE, async route => {
+    submitted = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ ok: true, message: 'ایمیل شما برای اطلاع‌رسانی زمان انتشار ثبت شد.' })
+    });
+  });
   await page.goto('/');
-  await page.locator('#email').fill('browser@example.test');
-  await page.locator('#password').fill('MockPassword123!');
-  await page.locator('#loginBtn').click();
+  await page.locator('#waitlist-email').fill('tester@example.test');
+  await page.locator('#waitlist-form input[name="consent"]').check();
+  await page.locator('#waitlist-form button[type="submit"]').click();
+  await expect(page.locator('#waitlist-status')).toContainText('ثبت شد');
+  expect(submitted).toMatchObject({ type: 'waitlist', email: 'tester@example.test', consent: true });
+});
 
-  await expect(page.locator('#appView')).toBeVisible();
-  await expect(page.locator('#authView')).toBeHidden();
-  await expect(page.locator('#myName')).toHaveText('Browser Tester');
-
-  // The sidebar is intentionally a closed drawer until the user opens it.
-  await page.locator('#drawerToggle').click();
-  await expect(page.locator('#chatDrawer')).toHaveClass(/drawer-open/);
-  await page.locator('#logoutBtn').click();
-  await expect(page.locator('#authView')).toBeVisible();
-  await expect(page.locator('#appView')).toBeHidden();
-  await expect(page.locator('#messageInput')).toBeDisabled();
-  await expect(page.locator('#sendBtn')).toBeDisabled();
-  await expect(page.locator('#fileBtn')).toBeDisabled();
-  await expect(page.locator('#chatTitle')).toHaveText('گفتگویی انتخاب نشده');
-  await expect(page.locator('#feed')).toBeEmpty();
-  expect(pageErrors).toEqual([]);
+test('feedback form submits message, category and optional reply email', async ({ page }) => {
+  let submitted;
+  await page.route(INTAKE, async route => {
+    submitted = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ ok: true, message: 'پیام شما با موفقیت ثبت شد.' })
+    });
+  });
+  await page.goto('/');
+  await page.locator('#feedback-name').fill('Browser Tester');
+  await page.locator('#feedback-email').fill('tester@example.test');
+  await page.locator('#feedback-category').selectOption('suggestion');
+  await page.locator('#feedback-message').fill('این یک پیشنهاد آزمایشی برای بررسی عملکرد فرم است.');
+  await page.locator('#feedback-form button[type="submit"]').click();
+  await expect(page.locator('#feedback-status')).toContainText('ثبت شد');
+  expect(submitted).toMatchObject({
+    type: 'feedback', name: 'Browser Tester', email: 'tester@example.test',
+    category: 'suggestion', message: 'این یک پیشنهاد آزمایشی برای بررسی عملکرد فرم است.'
+  });
 });
