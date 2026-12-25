@@ -81,7 +81,7 @@ check('id="authView"' not in SITE_HTML and 'id="password"' not in SITE_HTML, "Of
 check('<script src="./site.js" defer></script>' in SITE_HTML, "Official website loads its external form client")
 check("/functions/v1/krovex-site-intake" in SITE_JS, "Waitlist and feedback submit to the deployed intake endpoint")
 check("service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY" not in SITE_HTML + SITE_JS, "No server-side Supabase secret is exposed in official website assets")
-check('id="giveaways"' in SITE_HTML and 'id="privacy"' in SITE_HTML, "Official website includes giveaway status and privacy information")
+check('id="news"' in SITE_HTML and 'id="privacy"' in SITE_HTML and "اطلاعیه‌های رسمی" in SITE_HTML, "Official website includes official announcements and privacy information")
 check('id="result-form"' in ADMIN_HTML and "/rest/v1/krovex_campaign_results" in ADMIN_JS, "Admin panel can publish verified campaign results")
 check("admin_list_krovex_site_requests" in ADMIN_JS and "admin_update_krovex_site_request" in ADMIN_JS, "Admin inbox reads and updates requests through protected RPCs")
 check("localStorage" not in ADMIN_JS and "sessionStorage" not in ADMIN_JS, "Admin session token is not persisted in browser storage")
