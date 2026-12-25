@@ -25,6 +25,18 @@
  </section>
  <section class="panel hidden" id="inbox-panel">
   <div class="topline"><div><h1>صندوق درخواست‌های KROVEX</h1><p class="muted">درخواست‌ها و ایمیل‌های ثبت‌نام، فقط برای مدیر مجاز نمایش داده می‌شوند.</p></div><button class="btn" id="logout">خروج امن</button></div>
+  <section class="item">
+   <h3>انتشار نتیجه رویداد Premium</h3>
+   <p class="meta">فقط نتیجه رویداد رسمی و بررسی‌شده را ثبت کنید. اطلاعات خصوصی برنده را وارد نکنید.</p>
+   <form id="result-form" class="form">
+    <label for="campaign-title">عنوان رویداد</label><input id="campaign-title" maxlength="120" required>
+    <label for="campaign-prize">جایزه</label><input id="campaign-prize" maxlength="120" required>
+    <label for="campaign-winner">نام نمایشی برنده</label><input id="campaign-winner" maxlength="80" required>
+    <label for="campaign-date">تاریخ قرعه‌کشی</label><input id="campaign-date" type="date" required>
+    <label for="campaign-note">توضیح عمومی (اختیاری)</label><input id="campaign-note" maxlength="500">
+    <button class="btn" type="submit">انتشار نتیجه عمومی</button><p class="status" id="result-status" role="status"></p>
+   </form>
+  </section>
   <p class="status" id="inbox-status" role="status"></p><div id="inbox"></div>
  </section>
 </main>
