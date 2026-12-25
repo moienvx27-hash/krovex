@@ -8,7 +8,7 @@ const publicKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 // environment, JSON parsing and CORS checks without writing any user data.
 const accepted = await fetch(endpoint, {
   method: 'POST',
-  headers: { origin, apikey: publicKey, 'content-type': 'application/json' },
+  headers: { origin, apikey: publicKey, authorization: 'Bearer ' + publicKey, 'content-type': 'application/json' },
   body: JSON.stringify({ type: 'feedback', website: 'automated-smoke-test' })
 });
 assert.equal(accepted.status, 200, 'valid website origin should reach the intake function');
@@ -18,7 +18,7 @@ assert.equal(acceptedBody.ok, true);
 
 const rejected = await fetch(endpoint, {
   method: 'POST',
-  headers: { origin: 'https://example.invalid', apikey: publicKey, 'content-type': 'application/json' },
+  headers: { origin: 'https://example.invalid', apikey: publicKey, authorization: 'Bearer ' + publicKey, 'content-type': 'application/json' },
   body: JSON.stringify({ type: 'feedback', website: 'automated-smoke-test' })
 });
 assert.equal(rejected.status, 403, 'unapproved origins must be rejected');
