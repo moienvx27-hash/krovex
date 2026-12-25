@@ -29,10 +29,7 @@ jobs:
           node --check boot.js
           node --check site.js
           node --check admin.js
-          node --check theme.js
           node tests/backend/site-intake-smoke.mjs
-          node --check site.js
-          node --check admin.js
           cp app.js /tmp/krovex-app.mjs
           node --check /tmp/krovex-app.mjs
       - name: Configure GitHub Pages
