@@ -19,7 +19,7 @@ test('official KROVEX site renders as an introduction website, not a messenger l
   await expect(page.locator('#password')).toHaveCount(0);
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#guide')).toBeVisible();
-  await expect(page.locator('#giveaways')).toBeVisible();
+  await expect(page.locator('#news')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
 
@@ -60,4 +60,18 @@ test('feedback form submits message, category and optional reply email', async (
     type: 'feedback', name: 'Browser Tester', email: 'tester@example.test',
     category: 'suggestion', message: 'این یک پیشنهاد آزمایشی برای بررسی عملکرد فرم است.'
   });
+});
+
+test('theme selector switches and remembers all KROVEX themes', async ({ page }) => {
+  await page.goto('/');
+  const picker = page.locator('#site-theme');
+  await expect(picker).toHaveValue('burgundy');
+  await picker.selectOption('red-white');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'red-white');
+  await page.reload();
+  await expect(picker).toHaveValue('red-white');
+  await picker.selectOption('marble-gold');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'marble-gold');
+  await picker.selectOption('burgundy');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'burgundy');
 });

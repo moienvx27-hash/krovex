@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="burgundy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -307,13 +307,237 @@ body::after{
 .footer{border-top:1px solid rgba(218,194,145,.24)}
 @media(prefers-reduced-motion:reduce){body::before,body::after{transform:none}}
 
+
+/* KROVEX BURGUNDY MARBLE — checkerboard stone, gold veins, plum hero */
+:root{
+ --wine:#4b1732;--wine-deep:#210d20;--plum:#35143a;--plum2:#51204c;
+ --gold-vein:#d8b66e;--gold-glow:#f0d99b;--marble:#100d12;
+}
+html{background:#100d12}
+body{
+ background:
+  radial-gradient(ellipse at 18% 12%,#6a234733,transparent 34%),
+  radial-gradient(ellipse at 86% 76%,#38204a44,transparent 38%),
+  linear-gradient(135deg,#100d12,#171019 52%,#0d0b10);
+ color:#f4ecdf;
+}
+body:before{
+ z-index:0;opacity:.5;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 74px,#d8b66e12 75px,#d8b66e12 76px,transparent 77px 150px),
+  repeating-linear-gradient(90deg,transparent 0 74px,#d8b66e12 75px,#d8b66e12 76px,transparent 77px 150px),
+  repeating-conic-gradient(from 0deg at 50% 50%,#ffffff05 0 25%,#00000012 0 50%) 0 0/150px 150px,
+  linear-gradient(118deg,transparent 0 18%,#d8b66e00 18.3%,#d8b66e55 18.45%,#fff0 18.7% 42%,#c9a45a22 42.2%,transparent 42.5%),
+  linear-gradient(153deg,transparent 0 58%,#d8b66e00 58.2%,#d8b66e45 58.35%,transparent 58.65%),
+  radial-gradient(ellipse at 13% 18%,transparent 0 28%,#d1ad6430 28.15%,transparent 28.4%),
+  radial-gradient(ellipse at 88% 75%,transparent 0 34%,#d1ad6424 34.15%,transparent 34.4%),
+  linear-gradient(145deg,#090909,#211521 52%,#090909);
+ background-size:150px 150px,150px 150px,150px 150px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+}
+.top{background:rgba(15,9,16,.94);border-bottom:1px solid #d8b66e66}
+.brand{color:#f5e8d0}
+.mark{background:linear-gradient(145deg,#e6ca88,#7d3b59 48%,#35143a);border:1px solid #f0d99b;color:#fff4df;box-shadow:0 0 0 5px #d8b66e20,0 12px 32px #0008}
+.links{color:#e0d1c5}
+.links a:hover{color:#f0d99b}
+.btn{background:linear-gradient(135deg,#71304f,#421b43 58%,#2b1538);border:1px solid #d8b66e;color:#fff0d6;box-shadow:0 10px 28px #210d203d,inset 0 1px #ffffff20}
+.btn.ghost{background:#ffffff08;border-color:#c8a86a;color:#f2dfbd}
+.hero{
+ background:
+  radial-gradient(ellipse at 78% 18%,#8c345b66,transparent 38%),
+  radial-gradient(ellipse at 15% 88%,#5a326a55,transparent 40%),
+  linear-gradient(125deg,#160b18 0%,#3b1735 53%,#180d20 100%);
+}
+.hero:after{opacity:.42;background:repeating-linear-gradient(135deg,transparent 0 92px,#d8b66e15 93px,#d8b66e05 95px,transparent 97px 190px),linear-gradient(110deg,transparent 35%,#fff1 50%,transparent 66%)}
+.hero h1{background:linear-gradient(100deg,#fff8eb 12%,#e8c982 58%,#e9b9cf 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p,.fine{color:#e0cfd2}
+.mock{
+ background:linear-gradient(145deg,#542344,#24132d 58%,#130e18);
+ border:1px solid #d8b66e99;
+ box-shadow:0 38px 110px #000b,0 0 0 1px #f0d99b20;
+}
+.mockbody{background:#201725}
+.mockside{background:#2c1b2b}
+.mocklogo{background:linear-gradient(145deg,#e1c27d,#69314f);color:#241326}
+.mockitem{background:#574056}.mockitem.active{background:#c9a66c}
+.mockchat{background:#201725}.mocktitle{color:#f0dfc8;border-color:#63465a}
+.bubble{background:#34263a;color:#f0e5dc;box-shadow:none}
+.bubble.mine{background:#5b2c4c;color:#fff0df}
+.composer{background:#17111c;border-color:#65485a;color:#cbb9c7}
+.mockfoot{color:#d8b66e}
+.section{background:transparent!important}
+.section h2,.card h3,.step h3{color:#f4e8d9}
+.lead,.card p,.step p,.faq p{color:#d0c0c6}
+.kicker{color:#e8c982;background:#4b173222;border-color:#d8b66e55}
+.card,.step,.faq details{
+ background:linear-gradient(145deg,#241a27,#151018);
+ border-color:#6b4b5c;color:#f4e8d9;
+ box-shadow:0 14px 38px #0007;
+}
+.card:before{background:linear-gradient(90deg,transparent,#e0bd78,#9b5878,transparent)}
+.ico{background:linear-gradient(145deg,#4b293f,#30213b);color:#f0d08a}
+.status{background:#4b2936;color:#f2d89e;border:1px solid #9a6b60}
+.status.ready{background:#2e2932;color:#e6c982;border-color:#8e7653}
+.darkpanel{
+ background:radial-gradient(ellipse at 90% 0%,#d8b66e28,transparent 42%),linear-gradient(145deg,#54203f,#35143a 56%,#1d1025);
+ border:1px solid #d8b66e99;box-shadow:0 28px 75px #0009;
+}
+.darkpanel h2{color:#fff0dc}.darkpanel p{color:#e0cbd5}
+.list li{color:#f0e1dc;border-color:#ffffff20}
+.cta{
+ background:radial-gradient(circle at 10% 0%,#d8b66e35,transparent 40%),linear-gradient(120deg,#4b1732,#35143a 58%,#160d1d);
+ border:1px solid #d8b66e;box-shadow:0 28px 80px #0009;
+}
+.cta h2{color:#fff0df}.cta p{color:#e0cbd5}
+.ad-banner{
+ background:
+  repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 18px),
+  radial-gradient(circle at 8% 0%,#e3c37a45,transparent 34%),
+  linear-gradient(115deg,#200e22,#572344 62%,#31173b);
+ border:1px solid #d8b66e;color:#fff0df;
+}
+.ad-banner strong{color:#f4dca6}.ad-banner p{color:#e7d5dc}
+.ad-banner .btn{background:linear-gradient(135deg,#e2c47d,#a97a4b);color:#271528;border-color:#f0d99b}
+.contact-card{
+ background:linear-gradient(145deg,#271b2a,#17111d);
+ border-color:#705267;color:#f3e7df;
+ box-shadow:0 16px 42px #0008;
+}
+.contact-card strong{color:#fff0df}.contact-card small{color:#cdbdc9}
+.contact-card a{background:#4b263f;border-color:#b18b5c;color:#f3dba1}
+.contact-icon{background:linear-gradient(145deg,#57314c,#31213b);color:#f0d08a}
+.contact-card:has(a[href*="rubika.ir"]){
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+  repeating-conic-gradient(#ffffff08 0 25%,#00000012 0 50%) 0 0/28px 28px,
+  linear-gradient(135deg,#54203f,#311637 70%,#1b1024);
+ border:1px solid #dfbd75;
+ box-shadow:0 18px 48px #0009,0 0 24px #d8b66e12;
+}
+.contact-card:has(a[href*="rubika.ir"]):before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.7;
+ background:linear-gradient(128deg,transparent 0 22%,#e6c98200 22.2%,#e6c98266 22.35%,transparent 22.65% 62%,#d8b66e00 62.2%,#d8b66e55 62.35%,transparent 62.7%);
+}
+.contact-card:has(a[href*="rubika.ir"]) .contact-icon{background:linear-gradient(145deg,#e2c47d,#8c4a69);color:#28132b}
+.site-form{background:linear-gradient(145deg,#2c1a2c,#17101c);border-color:#b18b5c;box-shadow:0 28px 80px #0009,inset 0 1px #ffffff10}
+.site-form label{color:#f0dfc4}
+.site-form input:not([type=checkbox]),.site-form select,.site-form textarea{background:#100c14;border-color:#705267;color:#fff0df}
+.site-form input:focus,.site-form select:focus,.site-form textarea:focus{border-color:#e8c982;box-shadow:0 0 0 3px #d8b66e25}
+.site-form .consent{color:#d9cbd1}
+.form-status{color:#f0d28d}
+.contact-note,.note{color:#d0c0c6}
+.faq details[open]{background:linear-gradient(145deg,#342038,#1b1220);border-color:#d8b66e}
+.faq summary:after{color:#e8c982}
+.footer{background:linear-gradient(120deg,#0d0911,#241127);border-top:1px solid #a17b4c}
+.footer .brand{color:#f5e5c4}
+.footer:before{background:linear-gradient(90deg,transparent,#d8b66e99,transparent)}
+::selection{background:#d8b66e;color:#211126}
+@media(max-width:600px){
+ body:before{opacity:.35;background-size:110px 110px,110px 110px,110px 110px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%}
+ .contact-card:has(a[href*="rubika.ir"]){box-shadow:0 12px 34px #0008}
+}
+@media(prefers-reduced-motion:reduce){.contact-card:hover{transform:none}}
+
+
+/* Accessible KROVEX brand theme selector */
+html[data-theme="burgundy"]{color-scheme:dark}
+.diamond-mark{display:block;width:29px;height:29px;color:#fff4d8;filter:drop-shadow(0 2px 5px #0005)}
+.version-tag{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #d8b66e99;border-radius:999px;background:linear-gradient(120deg,#4b1732aa,#35143aaa);color:#f0d99b;font:800 9px/1.2 Arial,sans-serif;letter-spacing:.35px;white-space:nowrap;direction:ltr}
+@media(max-width:650px){.version-tag{padding:4px 6px;font-size:7px;letter-spacing:0}}
+.header-actions{display:flex;align-items:center;gap:9px;flex:none}
+.theme-label{font-size:10px;font-weight:800;color:#e8c982;white-space:nowrap}
+.theme-select{min-height:42px;max-width:145px;padding:8px 10px;border:1px solid #d8b66e88;border-radius:12px;background:#211326;color:#f8e9d1;font:700 11px Tahoma,"Segoe UI",sans-serif}
+.theme-select:focus-visible{outline:2px solid #f0d99b;outline-offset:3px}
+@media(max-width:650px){.header-actions{gap:6px}.theme-label{display:none}.theme-select{width:112px;min-height:39px;padding:6px;font-size:10px}.header-actions>.btn{padding:9px 10px;font-size:10px;white-space:nowrap}.nav{gap:8px}.diamond-mark{width:27px;height:27px}}
+/* Theme 2: clean red and white */
+html[data-theme="red-white"]{color-scheme:light}
+html[data-theme="red-white"] body{background:#fff;color:#2b2023}
+html[data-theme="red-white"] .top{background:rgba(255,255,255,.96);border-bottom:1px solid #f0d5d9}
+html[data-theme="red-white"] .brand{color:#8f172b}
+html[data-theme="red-white"] .mark{background:linear-gradient(145deg,#fff,#f8e8eb);border:1px solid #b51e37;box-shadow:0 6px 20px #9f1d3220}
+html[data-theme="red-white"] .diamond-mark{color:#a51630}
+html[data-theme="red-white"] .links{color:#6e3a43}
+html[data-theme="red-white"] .links a:hover{color:#c21f3a}
+html[data-theme="red-white"] .theme-label{color:#9e1d34}
+html[data-theme="red-white"] .theme-select{background:#fff;color:#77172a;border-color:#c83a50}
+html[data-theme="red-white"] .btn{background:linear-gradient(135deg,#c92743,#94152d);border-color:#a71932;color:#fff;box-shadow:0 8px 22px #b51e3726}
+html[data-theme="red-white"] .btn.ghost{background:#fff;color:#9e1d34;border-color:#c83a50}
+html[data-theme="red-white"] .hero{background:radial-gradient(ellipse at 80% 16%,#f8cbd3,transparent 42%),linear-gradient(125deg,#fff 0%,#fff5f6 55%,#fbe7eb 100%);color:#4b1824}
+html[data-theme="red-white"] .hero:after{opacity:.35;background:repeating-linear-gradient(135deg,transparent 0 92px,#a91b3512 93px,#a91b3505 95px,transparent 97px 190px)}
+html[data-theme="red-white"] .hero h1{background:linear-gradient(100deg,#79172c,#c12a43 58%,#e05b70 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="red-white"] .hero p,html[data-theme="red-white"] .fine{color:#6b4650}
+html[data-theme="red-white"] .mock{background:linear-gradient(145deg,#fff,#fbecef);border-color:#c13a50;box-shadow:0 30px 80px #8f172b22}
+html[data-theme="red-white"] .mockbody{background:#fff}
+html[data-theme="red-white"] .mockside{background:#f9e9ec}
+html[data-theme="red-white"] .mocklogo{background:linear-gradient(145deg,#c92743,#8d1730);color:#fff}
+html[data-theme="red-white"] .mockitem{background:#efcbd2}
+html[data-theme="red-white"] .mockitem.active{background:#c92743}
+html[data-theme="red-white"] .mockchat{background:#fff}
+html[data-theme="red-white"] .mocktitle{color:#741b2d;border-color:#f0d5d9}
+html[data-theme="red-white"] .bubble{background:#f8edf0;color:#48252d}
+html[data-theme="red-white"] .bubble.mine{background:#f5dbe1;color:#6d1729}
+html[data-theme="red-white"] .composer{background:#fff;border-color:#edcbd2;color:#8b6670}
+html[data-theme="red-white"] .section h2,html[data-theme="red-white"] .card h3,html[data-theme="red-white"] .step h3{color:#641c2c}
+html[data-theme="red-white"] .kicker{color:#b51e37}
+html[data-theme="red-white"] .lead,html[data-theme="red-white"] .card p,html[data-theme="red-white"] .step p,html[data-theme="red-white"] .faq p{color:#765d63}
+html[data-theme="red-white"] .card,html[data-theme="red-white"] .step,html[data-theme="red-white"] .faq details,html[data-theme="red-white"] .contact-card{background:#fff;border-color:#f0d5d9;color:#3e252b;box-shadow:0 12px 32px #7e203012}
+html[data-theme="red-white"] .ico,html[data-theme="red-white"] .contact-icon{background:#fae8ec;color:#ad1b35}
+html[data-theme="red-white"] .status{background:#fff2d8;color:#8e5c1e;border-color:#ecd2a2}
+html[data-theme="red-white"] .darkpanel,html[data-theme="red-white"] .cta{background:radial-gradient(ellipse at 90% 0%,#f7d3da,transparent 42%),linear-gradient(135deg,#8f172b,#c52b45 65%,#74162b);border:1px solid #b51e37;color:#fff}
+html[data-theme="red-white"] .darkpanel h2,html[data-theme="red-white"] .cta h2{color:#fff}
+html[data-theme="red-white"] .darkpanel p,html[data-theme="red-white"] .cta p,html[data-theme="red-white"] .list li{color:#ffecef}
+html[data-theme="red-white"] .ad-banner{background:linear-gradient(120deg,#fff5f6,#f8dfe4 60%,#fff);border:1px solid #c83a50;color:#5a1d2b}
+html[data-theme="red-white"] .ad-banner strong{color:#8f172b}
+html[data-theme="red-white"] .ad-banner p{color:#76505a}
+html[data-theme="red-white"] .ad-banner .btn{background:#a71932;color:#fff}
+html[data-theme="red-white"] .site-form{background:#fff;border-color:#edcbd2;box-shadow:0 18px 48px #7e203014}
+html[data-theme="red-white"] .site-form label{color:#5d2732}
+html[data-theme="red-white"] .site-form input:not([type=checkbox]),html[data-theme="red-white"] .site-form select,html[data-theme="red-white"] .site-form textarea{background:#fffafa;border-color:#e7c2ca;color:#3e252b}
+html[data-theme="red-white"] .site-form input:focus,html[data-theme="red-white"] .site-form select:focus,html[data-theme="red-white"] .site-form textarea:focus{border-color:#c92743;box-shadow:0 0 0 3px #c9274320}
+html[data-theme="red-white"] .form-status{color:#8f172b}
+html[data-theme="red-white"] .contact-card strong{color:#641c2c}
+html[data-theme="red-white"] .contact-card small{color:#765d63}
+html[data-theme="red-white"] .contact-card a{background:#fff1f4;border-color:#c83a50;color:#9e1d34}
+html[data-theme="red-white"] .footer{background:linear-gradient(120deg,#fff,#f9e9ec);color:#765d63;border-top:1px solid #f0d5d9}
+html[data-theme="red-white"] .footer .brand{color:#8f172b}
+html[data-theme="red-white"] .footer .mark{background:#fff;border-color:#b51e37}
+html[data-theme="red-white"] .footer .diamond-mark{color:#a51630}
+html[data-theme="red-white"] .footer:before{background:linear-gradient(90deg,transparent,#c83a50,transparent)}
+/* Theme 3: the previous graphite marble and gold look */
+html[data-theme="marble-gold"]{color-scheme:dark}
+html[data-theme="marble-gold"] body{background:radial-gradient(ellipse at 18% 12%,#6a5a3333,transparent 34%),radial-gradient(ellipse at 86% 76%,#382d2344,transparent 38%),linear-gradient(135deg,#0d0d0d,#171614 52%,#090909);color:#eee4d0}
+html[data-theme="marble-gold"] .top{background:rgba(10,10,10,.96);border-bottom:1px solid #d8b66e66}
+html[data-theme="marble-gold"] .brand{color:#f4e6c4}
+html[data-theme="marble-gold"] .mark{background:linear-gradient(145deg,#e3c47d,#8c6932 58%,#332719);border-color:#f0d99e}
+html[data-theme="marble-gold"] .diamond-mark{color:#fff0c8}
+html[data-theme="marble-gold"] .links{color:#d8c8a9}
+html[data-theme="marble-gold"] .theme-label{color:#e8c982}
+html[data-theme="marble-gold"] .theme-select{background:#211b13;color:#f4e6c4;border-color:#b18b5c}
+html[data-theme="marble-gold"] .hero{background:radial-gradient(ellipse at 78% 20%,#b18b4b22,transparent 42%),linear-gradient(120deg,#080909,#171614 56%,#090909);color:#f4e6c4}
+html[data-theme="marble-gold"] .hero h1{background:linear-gradient(100deg,#fff8eb 12%,#e8c982 58%,#f4e6c4 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme="marble-gold"] .hero p,html[data-theme="marble-gold"] .fine{color:#c9c0ad}
+html[data-theme="marble-gold"] .btn{background:linear-gradient(135deg,#7a6031,#40301c);border-color:#d8b66e;color:#fff0d6}
+html[data-theme="marble-gold"] .section h2,html[data-theme="marble-gold"] .card h3,html[data-theme="marble-gold"] .step h3{color:#f4e8d9}
+html[data-theme="marble-gold"] .kicker{color:#e8c982}
+html[data-theme="marble-gold"] .card,html[data-theme="marble-gold"] .step,html[data-theme="marble-gold"] .faq details,html[data-theme="marble-gold"] .contact-card{background:linear-gradient(145deg,#241f17,#15120e);border-color:#79623b;color:#f4e8d9}
+html[data-theme="marble-gold"] .lead,html[data-theme="marble-gold"] .card p,html[data-theme="marble-gold"] .step p,html[data-theme="marble-gold"] .faq p{color:#c8bda8}
+html[data-theme="marble-gold"] .darkpanel,html[data-theme="marble-gold"] .cta{background:radial-gradient(ellipse at 90% 0%,#d8b66e28,transparent 42%),linear-gradient(145deg,#342817,#17120d);border:1px solid #d8b66e}
+html[data-theme="marble-gold"] .ad-banner{background:linear-gradient(115deg,#100e0b,#302516 62%,#17120e);border:1px solid #b18b5c;color:#f4e6c4}
+html[data-theme="marble-gold"] .ad-banner strong{color:#f4dca6}
+html[data-theme="marble-gold"] .site-form{background:linear-gradient(145deg,#241f17,#15120e);border-color:#b18b5c}
+html[data-theme="marble-gold"] .site-form label{color:#f0dfc4}
+html[data-theme="marble-gold"] .site-form input:not([type=checkbox]),html[data-theme="marble-gold"] .site-form select,html[data-theme="marble-gold"] .site-form textarea{background:#100c09;border-color:#705b37;color:#fff0df}
+html[data-theme="marble-gold"] .footer{background:linear-gradient(120deg,#0d0b08,#241b10);border-top:1px solid #a17b4c;color:#d0c0a3}
+html[data-theme="marble-gold"] .footer .brand{color:#f4e6c4}
+html[data-theme="marble-gold"] .footer .mark{border-color:#d8bd7c}
+@media(prefers-reduced-motion:reduce){.theme-select{scroll-behavior:auto}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
-<a class="brand" href="#home"><span class="mark">K</span><span>KROVEX</span></a>
+<a class="brand" href="#home"><span class="mark"><svg class="diamond-mark" viewBox="0 0 48 48" role="img" aria-label="KROVEX diamond logo" focusable="false"><path d="M24 3 43 16.5 24 45 5 16.5 24 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 16.5h38M15 16.5 24 45l9-28.5M24 3l-9 13.5M24 3l9 13.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".72"/><path d="M19 13v22m0-11 12-11m-12 11 12 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>KROVEX</span><span class="version-tag" dir="ltr">KROVEX_MESSENGER_1.0</span></a>
 <nav class="links"><a href="#features">امکانات</a><a href="#about">سازنده</a><a href="#guide">راهنما</a><a href="#waitlist">ثبت‌نام</a><a href="#feedback">پیشنهادات</a><a href="#news">اخبار</a></nav>
-<a class="btn" href="#waitlist">دریافت خبر انتشار</a>
+<div class="header-actions"><label class="theme-label" for="site-theme">پوسته</label><select id="site-theme" class="theme-select" aria-label="انتخاب پوسته سایت"><option value="burgundy">زرشکی و بنفش</option><option value="red-white">قرمز و سفید</option><option value="marble-gold">مرمر و طلایی</option></select><a class="btn" href="#waitlist">دریافت خبر انتشار</a></div>
 </div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-grid">
@@ -445,6 +669,7 @@ body::after{
  </div>
 </section>
 </main>
-<footer class="footer"><div class="wrap footrow"><a class="brand" href="#home"><span class="mark">K</span><span>KROVEX</span></a><div class="footlinks"><a href="#features">امکانات</a><a href="#about">سازنده</a><a href="#guide">راهنما</a><a href="#privacy">حریم خصوصی</a><a href="#contact">ارتباط</a></div><small>© KROVEX • وب‌سایت معرفی فارسی • پروژه در حال توسعه</small></div></footer>
+<footer class="footer"><div class="wrap footrow"><a class="brand" href="#home"><span class="mark"><svg class="diamond-mark" viewBox="0 0 48 48" role="img" aria-label="KROVEX diamond logo" focusable="false"><path d="M24 3 43 16.5 24 45 5 16.5 24 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 16.5h38M15 16.5 24 45l9-28.5M24 3l-9 13.5M24 3l9 13.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".72"/><path d="M19 13v22m0-11 12-11m-12 11 12 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>KROVEX</span></a><div class="footlinks"><a href="#features">امکانات</a><a href="#about">سازنده</a><a href="#guide">راهنما</a><a href="#privacy">حریم خصوصی</a><a href="#contact">ارتباط</a></div><small>© KROVEX • وب‌سایت معرفی فارسی • پروژه در حال توسعه</small></div></footer>
+<script src="./theme.js" defer></script>
 <script src="./site.js" defer></script>
 </body></html>
