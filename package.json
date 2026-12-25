@@ -1,0 +1,11 @@
+{
+  "name": "krovex-web",
+  "private": true,
+  "scripts": {
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  },
+  "type": "module"
+}
