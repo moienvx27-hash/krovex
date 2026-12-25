@@ -30,7 +30,7 @@ test('M4 — retry after lost response reuses client ID and converges with Realt
     body: supabaseMock
   }));
 
-  await page.goto('/');
+  await page.goto('/messenger/');
   await page.locator('#email').fill('test@example.test');
   await page.locator('#password').fill('MockPassword123!');
   await page.locator('#loginBtn').click();
