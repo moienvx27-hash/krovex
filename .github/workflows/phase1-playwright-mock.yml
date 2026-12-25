@@ -8,8 +8,10 @@ on:
   pull_request:
     branches:
       - main
+      - launch/web-monday
     paths:
       - 'index.html'
+      - 'site.js'
       - 'app.js'
       - 'boot.js'
       - 'styles.css'
