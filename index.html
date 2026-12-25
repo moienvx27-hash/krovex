@@ -307,6 +307,136 @@ body::after{
 .footer{border-top:1px solid rgba(218,194,145,.24)}
 @media(prefers-reduced-motion:reduce){body::before,body::after{transform:none}}
 
+
+/* KROVEX BURGUNDY MARBLE — checkerboard stone, gold veins, plum hero */
+:root{
+ --wine:#4b1732;--wine-deep:#210d20;--plum:#35143a;--plum2:#51204c;
+ --gold-vein:#d8b66e;--gold-glow:#f0d99b;--marble:#100d12;
+}
+html{background:#100d12}
+body{
+ background:
+  radial-gradient(ellipse at 18% 12%,#6a234733,transparent 34%),
+  radial-gradient(ellipse at 86% 76%,#38204a44,transparent 38%),
+  linear-gradient(135deg,#100d12,#171019 52%,#0d0b10);
+ color:#f4ecdf;
+}
+body:before{
+ z-index:0;opacity:.5;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 74px,#d8b66e12 75px,#d8b66e12 76px,transparent 77px 150px),
+  repeating-linear-gradient(90deg,transparent 0 74px,#d8b66e12 75px,#d8b66e12 76px,transparent 77px 150px),
+  repeating-conic-gradient(from 0deg at 50% 50%,#ffffff05 0 25%,#00000012 0 50%) 0 0/150px 150px,
+  linear-gradient(118deg,transparent 0 18%,#d8b66e00 18.3%,#d8b66e55 18.45%,#fff0 18.7% 42%,#c9a45a22 42.2%,transparent 42.5%),
+  linear-gradient(153deg,transparent 0 58%,#d8b66e00 58.2%,#d8b66e45 58.35%,transparent 58.65%),
+  radial-gradient(ellipse at 13% 18%,transparent 0 28%,#d1ad6430 28.15%,transparent 28.4%),
+  radial-gradient(ellipse at 88% 75%,transparent 0 34%,#d1ad6424 34.15%,transparent 34.4%),
+  linear-gradient(145deg,#090909,#211521 52%,#090909);
+ background-size:150px 150px,150px 150px,150px 150px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+}
+.top{background:rgba(15,9,16,.94);border-bottom:1px solid #d8b66e66}
+.brand{color:#f5e8d0}
+.mark{background:linear-gradient(145deg,#e6ca88,#7d3b59 48%,#35143a);border:1px solid #f0d99b;color:#fff4df;box-shadow:0 0 0 5px #d8b66e20,0 12px 32px #0008}
+.links{color:#e0d1c5}
+.links a:hover{color:#f0d99b}
+.btn{background:linear-gradient(135deg,#71304f,#421b43 58%,#2b1538);border:1px solid #d8b66e;color:#fff0d6;box-shadow:0 10px 28px #210d203d,inset 0 1px #ffffff20}
+.btn.ghost{background:#ffffff08;border-color:#c8a86a;color:#f2dfbd}
+.hero{
+ background:
+  radial-gradient(ellipse at 78% 18%,#8c345b66,transparent 38%),
+  radial-gradient(ellipse at 15% 88%,#5a326a55,transparent 40%),
+  linear-gradient(125deg,#160b18 0%,#3b1735 53%,#180d20 100%);
+}
+.hero:after{opacity:.42;background:repeating-linear-gradient(135deg,transparent 0 92px,#d8b66e15 93px,#d8b66e05 95px,transparent 97px 190px),linear-gradient(110deg,transparent 35%,#fff1 50%,transparent 66%)}
+.hero h1{background:linear-gradient(100deg,#fff8eb 12%,#e8c982 58%,#e9b9cf 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p,.fine{color:#e0cfd2}
+.mock{
+ background:linear-gradient(145deg,#542344,#24132d 58%,#130e18);
+ border:1px solid #d8b66e99;
+ box-shadow:0 38px 110px #000b,0 0 0 1px #f0d99b20;
+}
+.mockbody{background:#201725}
+.mockside{background:#2c1b2b}
+.mocklogo{background:linear-gradient(145deg,#e1c27d,#69314f);color:#241326}
+.mockitem{background:#574056}.mockitem.active{background:#c9a66c}
+.mockchat{background:#201725}.mocktitle{color:#f0dfc8;border-color:#63465a}
+.bubble{background:#34263a;color:#f0e5dc;box-shadow:none}
+.bubble.mine{background:#5b2c4c;color:#fff0df}
+.composer{background:#17111c;border-color:#65485a;color:#cbb9c7}
+.mockfoot{color:#d8b66e}
+.section{background:transparent!important}
+.section h2,.card h3,.step h3{color:#f4e8d9}
+.lead,.card p,.step p,.faq p{color:#d0c0c6}
+.kicker{color:#e8c982;background:#4b173222;border-color:#d8b66e55}
+.card,.step,.faq details{
+ background:linear-gradient(145deg,#241a27,#151018);
+ border-color:#6b4b5c;color:#f4e8d9;
+ box-shadow:0 14px 38px #0007;
+}
+.card:before{background:linear-gradient(90deg,transparent,#e0bd78,#9b5878,transparent)}
+.ico{background:linear-gradient(145deg,#4b293f,#30213b);color:#f0d08a}
+.status{background:#4b2936;color:#f2d89e;border:1px solid #9a6b60}
+.status.ready{background:#2e2932;color:#e6c982;border-color:#8e7653}
+.darkpanel{
+ background:radial-gradient(ellipse at 90% 0%,#d8b66e28,transparent 42%),linear-gradient(145deg,#54203f,#35143a 56%,#1d1025);
+ border:1px solid #d8b66e99;box-shadow:0 28px 75px #0009;
+}
+.darkpanel h2{color:#fff0dc}.darkpanel p{color:#e0cbd5}
+.list li{color:#f0e1dc;border-color:#ffffff20}
+.cta{
+ background:radial-gradient(circle at 10% 0%,#d8b66e35,transparent 40%),linear-gradient(120deg,#4b1732,#35143a 58%,#160d1d);
+ border:1px solid #d8b66e;box-shadow:0 28px 80px #0009;
+}
+.cta h2{color:#fff0df}.cta p{color:#e0cbd5}
+.ad-banner{
+ background:
+  repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 18px),
+  radial-gradient(circle at 8% 0%,#e3c37a45,transparent 34%),
+  linear-gradient(115deg,#200e22,#572344 62%,#31173b);
+ border:1px solid #d8b66e;color:#fff0df;
+}
+.ad-banner strong{color:#f4dca6}.ad-banner p{color:#e7d5dc}
+.ad-banner .btn{background:linear-gradient(135deg,#e2c47d,#a97a4b);color:#271528;border-color:#f0d99b}
+.contact-card{
+ background:linear-gradient(145deg,#271b2a,#17111d);
+ border-color:#705267;color:#f3e7df;
+ box-shadow:0 16px 42px #0008;
+}
+.contact-card strong{color:#fff0df}.contact-card small{color:#cdbdc9}
+.contact-card a{background:#4b263f;border-color:#b18b5c;color:#f3dba1}
+.contact-icon{background:linear-gradient(145deg,#57314c,#31213b);color:#f0d08a}
+.contact-card:has(a[href*="rubika.ir"]){
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+  repeating-conic-gradient(#ffffff08 0 25%,#00000012 0 50%) 0 0/28px 28px,
+  linear-gradient(135deg,#54203f,#311637 70%,#1b1024);
+ border:1px solid #dfbd75;
+ box-shadow:0 18px 48px #0009,0 0 24px #d8b66e12;
+}
+.contact-card:has(a[href*="rubika.ir"]):before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.7;
+ background:linear-gradient(128deg,transparent 0 22%,#e6c98200 22.2%,#e6c98266 22.35%,transparent 22.65% 62%,#d8b66e00 62.2%,#d8b66e55 62.35%,transparent 62.7%);
+}
+.contact-card:has(a[href*="rubika.ir"]) .contact-icon{background:linear-gradient(145deg,#e2c47d,#8c4a69);color:#28132b}
+.site-form{background:linear-gradient(145deg,#2c1a2c,#17101c);border-color:#b18b5c;box-shadow:0 28px 80px #0009,inset 0 1px #ffffff10}
+.site-form label{color:#f0dfc4}
+.site-form input:not([type=checkbox]),.site-form select,.site-form textarea{background:#100c14;border-color:#705267;color:#fff0df}
+.site-form input:focus,.site-form select:focus,.site-form textarea:focus{border-color:#e8c982;box-shadow:0 0 0 3px #d8b66e25}
+.site-form .consent{color:#d9cbd1}
+.form-status{color:#f0d28d}
+.contact-note,.note{color:#d0c0c6}
+.faq details[open]{background:linear-gradient(145deg,#342038,#1b1220);border-color:#d8b66e}
+.faq summary:after{color:#e8c982}
+.footer{background:linear-gradient(120deg,#0d0911,#241127);border-top:1px solid #a17b4c}
+.footer .brand{color:#f5e5c4}
+.footer:before{background:linear-gradient(90deg,transparent,#d8b66e99,transparent)}
+::selection{background:#d8b66e;color:#211126}
+@media(max-width:600px){
+ body:before{opacity:.35;background-size:110px 110px,110px 110px,110px 110px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%}
+ .contact-card:has(a[href*="rubika.ir"]){box-shadow:0 12px 34px #0008}
+}
+@media(prefers-reduced-motion:reduce){.contact-card:hover{transform:none}}
+
 </style>
 </head>
 <body>
