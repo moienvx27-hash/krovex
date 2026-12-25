@@ -1,4 +1,4 @@
--- Correct regex escaping while preserving stable persisted-row event IDs.
+-- Use a portable, non-escaped email pattern and preserve stable request IDs.
 create or replace function public.submit_krovex_site_request(
   p_type text, p_email text, p_consent boolean, p_category text,
   p_name text, p_message text, p_ip_hash text
@@ -38,7 +38,7 @@ begin
     if p_consent is distinct from true
       or char_length(v_email) < 5
       or char_length(v_email) > 254
-      or v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_{|}~-' || chr(96) || ']+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}$') then
+      or v_email !~* '^[^ @]+@[^ @]+[.][^ @]+$' then
       return jsonb_build_object('ok', false, 'code', 'invalid_waitlist');
     end if;
 
@@ -54,7 +54,7 @@ begin
       or char_length(p_message) > 3000
       or char_length(coalesce(p_name,'')) > 80
       or char_length(v_email) > 254
-      or (v_email <> '' and v_email !~* ('^[A-Z0-9.!#$%&''*+/=?^_{|}~-' || chr(96) || ']+@[A-Z0-9.-]+' || chr(92) || '[A-Z]{2,}$')) then
+      or (v_email <> '' and v_email !~* '^[^ @]+@[^ @]+[.][^ @]+$') then
       return jsonb_build_object('ok', false, 'code', 'invalid_feedback');
     end if;
 
