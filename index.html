@@ -251,6 +251,10 @@ body{font-feature-settings:"kern";text-rendering:optimizeLegibility}
  .mock,.mock:hover,.card,.step,.contact-card{transform:none!important}
  .links a:after,.step:before{transition:none!important}
 }
+
+/* Keep the document vertically scrollable without exposing the black canvas at the sides. */
+html,body{width:100%;max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
+body{min-width:0}
 </style>
 </head>
 <body>
