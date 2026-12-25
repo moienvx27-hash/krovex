@@ -175,12 +175,88 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .results-grid .card h3{color:#f0e7d4}.results-grid .card p{color:#c5bba8}
 @media(max-width:600px){.site-form{padding:21px 17px}.form-grid,.results-grid{grid-template-columns:1fr}.site-form .btn{width:100%}}
 body:before{z-index:0}body>*{position:relative;z-index:1}.top{z-index:10}
+
+/* MODERN EXPERIENCE 2026 — premium editorial system */
+:root{--gold:#e8c982;--gold-soft:#b99555;--surface:#141311;--surface-2:#1b1915;--ink:#f4efe5;--muted:#c9c0ae;--line:#5b4a30;--accent:#d8b66e;--ease:cubic-bezier(.2,.75,.25,1)}
+html{scroll-padding-top:110px}
+body{font-feature-settings:"kern";text-rendering:optimizeLegibility}
+.top{border-bottom:1px solid #d6b66a40;box-shadow:0 12px 36px #0005}
+.nav{gap:22px}
+.links a{position:relative;padding:8px 0}
+.links a:after{content:"";position:absolute;right:0;bottom:1px;width:0;height:1px;background:var(--gold);transition:width .25s var(--ease)}
+.links a:hover:after,.links a:focus-visible:after{width:100%}
+.hero{min-height:690px;position:relative;isolation:isolate}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.38;background:radial-gradient(ellipse at 70% 50%,transparent 0 24%,#d8b66e18 24.15%,transparent 24.5%),linear-gradient(110deg,transparent 35%,#fff1 50%,transparent 66%)}
+.hero-grid{min-height:690px;gap:clamp(28px,5vw,76px)}
+.hero-copy{max-width:650px}
+.hero h1{max-width:680px;letter-spacing:-1.6px}
+.hero .eyebrow{box-shadow:inset 0 0 0 1px #e8c98220,0 8px 28px #0003}
+.hero p{max-width:570px}
+.mock{transform:perspective(1100px) rotateY(-5deg) rotateX(1deg);transition:transform .65s var(--ease),box-shadow .65s var(--ease)}
+.mock:hover{transform:perspective(1100px) rotateY(-1deg) translateY(-7px);box-shadow:0 45px 115px #000c,0 0 0 1px #e8c98230}
+.section{scroll-margin-top:100px}
+.section .kicker{border:1px solid #b9955544;background:#b9955510}
+.section h2{line-height:1.45}
+.lead{line-height:2.2}
+.grid{gap:20px}
+.card{min-height:190px;display:flex;flex-direction:column;align-items:flex-start}
+.card p{flex:1}
+.card .status{margin-top:16px}
+.card:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,#d8b66e88,transparent);opacity:0;transition:opacity .25s}
+.card:hover:after{opacity:1}
+.step{position:relative;overflow:hidden}
+.step:before{content:"";position:absolute;top:0;right:0;width:3px;height:0;background:linear-gradient(var(--gold),transparent);transition:height .3s var(--ease)}
+.step:hover:before{height:100%}
+.site-form{backdrop-filter:blur(16px);background:linear-gradient(145deg,#211e18ee,#10100fee);box-shadow:0 28px 80px #0008,inset 0 1px #ffffff0a}
+.site-form input:not([type=checkbox]),.site-form select,.site-form textarea{transition:border-color .2s,box-shadow .2s,background .2s}
+.site-form input:hover,.site-form select:hover,.site-form textarea:hover{border-color:#9c7d47}
+.site-form .btn{min-height:52px}
+.contact-card{transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+.contact-card:hover{transform:translateY(-4px);border-color:#c4a265;box-shadow:0 24px 55px #0008}
+.faq details{transition:border-color .2s,background .2s}
+.faq details[open]{border-color:#b99555;background:linear-gradient(145deg,#211e18,#11100e)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"＋";color:var(--gold);font-size:19px;line-height:1}
+.faq details[open] summary:after{content:"−"}
+.cta{isolation:isolate}
+.footer{position:relative}
+.footer:before{content:"";display:block;width:min(1160px,90%);height:1px;margin:-49px auto 42px;background:linear-gradient(90deg,transparent,#b9955588,transparent)}
+@media(max-width:850px){
+ .nav{height:auto;min-height:70px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:10px 0}
+ .links{grid-column:1/-1;display:flex;gap:22px;overflow-x:auto;white-space:nowrap;max-width:100%;padding:3px 2px 8px;scrollbar-width:none}
+ .links::-webkit-scrollbar{display:none}
+ .hero{min-height:0}
+ .hero-grid{min-height:0;padding-top:62px;padding-bottom:70px}
+ .mock{transform:none}
+ .mock:hover{transform:translateY(-4px)}
+ .section{padding:82px 0}
+}
+@media(max-width:520px){
+ html{scroll-padding-top:126px}
+ .nav>.btn{min-height:40px;padding:9px 13px;font-size:10px}
+ .links{gap:19px;font-size:12px}
+ .hero-grid{padding-top:48px;padding-bottom:54px}
+ .hero h1{font-size:clamp(36px,10vw,46px);line-height:1.42}
+ .hero p{font-size:14px;line-height:2.15}
+ .mock{padding:10px;border-radius:22px}
+ .mockbody{grid-template-columns:30% 70%;min-height:245px}
+ .mockside{padding:14px 9px}
+ .mockchat{padding:14px 10px;gap:11px}
+ .section{padding:68px 0}
+ .card{min-height:0}
+ .site-form{border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .mock,.mock:hover,.card,.step,.contact-card{transform:none!important}
+ .links a:after,.step:before{transition:none!important}
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
 <a class="brand" href="#home"><span class="mark">K</span><span>KROVEX</span></a>
-<nav class="links"><a href="#features">امکانات</a><a href="#about">سازنده</a><a href="#guide">راهنما</a><a href="#waitlist">ثبت‌نام</a><a href="#feedback">پیشنهادات</a><a href="#giveaways">جوایز</a></nav>
+<nav class="links"><a href="#features">امکانات</a><a href="#about">سازنده</a><a href="#guide">راهنما</a><a href="#waitlist">ثبت‌نام</a><a href="#feedback">پیشنهادات</a><a href="#news">اخبار</a></nav>
 <a class="btn" href="#waitlist">دریافت خبر انتشار</a>
 </div></header>
 <main id="home">
@@ -249,14 +325,21 @@ body:before{z-index:0}body>*{position:relative;z-index:1}.top{z-index:10}
   </form>
  </div>
 </section>
-<section class="section" id="giveaways">
- <div class="wrap center">
-  <div class="kicker">KROVEX Premium</div><h2>هدایا و نتایج رویدادهای رسمی</h2>
-  <p class="lead">پس از آماده‌شدن طرح Premium و انتشار شرایط رسمی، رویدادهای هدیه و نتایج تأییدشده در همین بخش نمایش داده می‌شوند. در حال حاضر قرعه‌کشی فعالی وجود ندارد.</p>
-  <div id="campaign-results" class="grid results-grid"><article class="card"><div class="ico">◇</div><h3>هنوز نتیجه‌ای منتشر نشده</h3><p>نتایج فقط پس از تأیید و انتشار رسمی نمایش داده می‌شوند.</p></article></div>
-  <p class="contact-note">برای شفافیت، نتایج عمومی بدون نمایش ایمیل، شماره تماس یا اطلاعات خصوصی برندگان منتشر می‌شوند. قوانین هر رویداد باید پیش از شروع در همین وب‌سایت درج شود.</p>
- </div>
-</section>
+<section class="section" id="news">
+  <div class="wrap center">
+   <div class="kicker">اتاق خبر KROVEX</div>
+   <h2>تازه‌ترین خبرها و اطلاعیه‌های رسمی</h2>
+   <p class="lead">خبرهای محصول، یادداشت‌های انتشار و اطلاعیه‌های تأییدشده کرووکس از همین بخش منتشر می‌شوند.</p>
+   <div id="campaign-results" class="grid results-grid">
+    <article class="card">
+     <div class="ico">✦</div>
+     <h3>هنوز اطلاعیه‌ای منتشر نشده</h3>
+     <p>به‌محض انتشار خبر رسمی، جزئیات آن در این بخش قرار می‌گیرد.</p>
+    </article>
+   </div>
+   <p class="contact-note">فقط اطلاعیه‌های رسمی و تأییدشده در این بخش نمایش داده می‌شوند.</p>
+  </div>
+ </section>
 <section class="section" id="privacy">
  <div class="wrap">
   <div class="center"><div class="kicker">شفافیت و حریم خصوصی</div><h2>سیاست حریم خصوصی وب‌سایت</h2></div>
