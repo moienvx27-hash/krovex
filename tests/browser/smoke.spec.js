@@ -61,3 +61,35 @@ test('feedback form submits message, category and optional reply email', async (
     category: 'suggestion', message: 'این یک پیشنهاد آزمایشی برای بررسی عملکرد فرم است.'
   });
 });
+
+
+test('waitlist consent is required before any request is sent', async ({ page }) => {
+  let requestCount = 0;
+  await page.route(INTAKE, async route => {
+    requestCount += 1;
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ ok: true, message: 'درخواست ثبت شد.' })
+    });
+  });
+  await page.goto('/');
+  await page.locator('#waitlist-email').fill('tester@example.test');
+  await page.locator('#waitlist-form button[type="submit"]').click();
+  await expect(page.locator('#waitlist-form input[name="consent"]')).toBeFocused();
+  expect(requestCount).toBe(0);
+});
+
+test('feedback API errors are shown and the submit button is restored', async ({ page }) => {
+  await page.route(INTAKE, route => route.fulfill({
+    status: 429, contentType: 'application/json',
+    body: JSON.stringify({ error: 'تعداد درخواست‌ها زیاد است. ۱۵ دقیقه دیگر دوباره تلاش کنید.' })
+  }));
+  await page.goto('/');
+  const button = page.locator('#feedback-form button[type="submit"]');
+  const originalLabel = await button.textContent();
+  await page.locator('#feedback-message').fill('این متن برای آزمایش خطای موقت سرویس است.');
+  await button.click();
+  await expect(page.locator('#feedback-status')).toContainText('تعداد درخواست‌ها زیاد است');
+  await expect(button).toBeEnabled();
+  await expect(button).toHaveText(originalLabel);
+});

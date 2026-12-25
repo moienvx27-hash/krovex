@@ -8,8 +8,10 @@ on:
   pull_request:
     branches:
       - main
+      - launch/web-monday
     paths:
       - 'index.html'
+      - 'site.js'
       - 'app.js'
       - 'boot.js'
       - 'styles.css'
@@ -41,7 +43,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run mock browser suite
-        run: npm run test:browser
+        run: npx playwright test tests/browser/smoke.spec.js
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
