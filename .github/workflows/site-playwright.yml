@@ -35,6 +35,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate site scripts and static security checks
+        run: |
+          python3 tests/phase1_static_audit.py
+          node --check site.js
+          node --check admin.js
       - name: Install pinned test dependency
         run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
       - name: Install Chromium
