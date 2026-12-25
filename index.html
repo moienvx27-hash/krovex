@@ -255,6 +255,58 @@ body{font-feature-settings:"kern";text-rendering:optimizeLegibility}
 /* Keep the document vertically scrollable without exposing the black canvas at the sides. */
 html,body{width:100%;max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 body{min-width:0}
+
+/* KROVEX marble atmosphere: restrained graphite stone, gold veins, and soft logo light */
+html{background:#080b0e}
+body{
+  position:relative;
+  isolation:isolate;
+  background:transparent;
+  color:#e8ecec;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 16% 18%,rgba(198,166,103,.17),transparent 30%),
+    radial-gradient(ellipse at 84% 12%,rgba(120,167,184,.14),transparent 34%),
+    radial-gradient(ellipse at 55% 78%,rgba(210,184,132,.10),transparent 38%),
+    linear-gradient(118deg,transparent 0 23%,rgba(225,202,157,.15) 23.12%,rgba(255,255,255,.025) 23.32%,transparent 23.65% 58%,rgba(205,179,128,.12) 58.16%,transparent 58.42%),
+    linear-gradient(24deg,transparent 0 38%,rgba(255,255,255,.07) 38.12%,transparent 38.35% 74%,rgba(209,184,138,.10) 74.12%,transparent 74.34%),
+    repeating-linear-gradient(163deg,rgba(255,255,255,.018) 0 1px,transparent 1px 19px),
+    radial-gradient(ellipse at center,#1a2024 0%,#0d1216 56%,#070a0d 100%);
+  opacity:.96;
+}
+body::after{
+  content:"KROVEX";
+  position:fixed;
+  z-index:-1;
+  pointer-events:none;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-18deg);
+  color:rgba(222,194,139,.045);
+  font-family:Arial,sans-serif;
+  font-size:clamp(64px,17vw,190px);
+  font-weight:900;
+  letter-spacing:.18em;
+  white-space:nowrap;
+  text-shadow:0 0 45px rgba(227,196,132,.10);
+}
+.section{background:transparent}
+.section h2{color:#f0eee8}
+.kicker{color:#d8bd83}
+.lead,.contact-note,.note{color:#b4c0bf}
+.card,.step,.faq details,.contact-card{
+  background:rgba(248,250,249,.97);
+  border-color:rgba(218,194,145,.24);
+}
+.footer{border-top:1px solid rgba(218,194,145,.24)}
+@media(prefers-reduced-motion:reduce){body::before,body::after{transform:none}}
+
 </style>
 </head>
 <body>
