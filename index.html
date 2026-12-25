@@ -441,6 +441,8 @@ body:before{
 /* Accessible KROVEX brand theme selector */
 html[data-theme="burgundy"]{color-scheme:dark}
 .diamond-mark{display:block;width:29px;height:29px;color:#fff4d8;filter:drop-shadow(0 2px 5px #0005)}
+.version-tag{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #d8b66e99;border-radius:999px;background:linear-gradient(120deg,#4b1732aa,#35143aaa);color:#f0d99b;font:800 9px/1.2 Arial,sans-serif;letter-spacing:.35px;white-space:nowrap;direction:ltr}
+@media(max-width:650px){.version-tag{padding:4px 6px;font-size:7px;letter-spacing:0}}
 .header-actions{display:flex;align-items:center;gap:9px;flex:none}
 .theme-label{font-size:10px;font-weight:800;color:#e8c982;white-space:nowrap}
 .theme-select{min-height:42px;max-width:145px;padding:8px 10px;border:1px solid #d8b66e88;border-radius:12px;background:#211326;color:#f8e9d1;font:700 11px Tahoma,"Segoe UI",sans-serif}
@@ -533,7 +535,7 @@ html[data-theme="marble-gold"] .footer .mark{border-color:#d8bd7c}
 </head>
 <body>
 <header class="top"><div class="wrap nav">
-<a class="brand" href="#home"><span class="mark"><svg class="diamond-mark" viewBox="0 0 48 48" role="img" aria-label="KROVEX diamond logo" focusable="false"><path d="M24 3 43 16.5 24 45 5 16.5 24 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 16.5h38M15 16.5 24 45l9-28.5M24 3l-9 13.5M24 3l9 13.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".72"/><path d="M19 13v22m0-11 12-11m-12 11 12 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>KROVEX</span></a>
+<a class="brand" href="#home"><span class="mark"><svg class="diamond-mark" viewBox="0 0 48 48" role="img" aria-label="KROVEX diamond logo" focusable="false"><path d="M24 3 43 16.5 24 45 5 16.5 24 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 16.5h38M15 16.5 24 45l9-28.5M24 3l-9 13.5M24 3l9 13.5" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".72"/><path d="M19 13v22m0-11 12-11m-12 11 12 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>KROVEX</span><span class="version-tag" dir="ltr">KROVEX_MESSENGER_1.0</span></a>
 <nav class="links"><a href="#features">امکانات</a><a href="#about">سازنده</a><a href="#guide">راهنما</a><a href="#waitlist">ثبت‌نام</a><a href="#feedback">پیشنهادات</a><a href="#news">اخبار</a></nav>
 <div class="header-actions"><label class="theme-label" for="site-theme">پوسته</label><select id="site-theme" class="theme-select" aria-label="انتخاب پوسته سایت"><option value="burgundy">زرشکی و بنفش</option><option value="red-white">قرمز و سفید</option><option value="marble-gold">مرمر و طلایی</option></select><a class="btn" href="#waitlist">دریافت خبر انتشار</a></div>
 </div></header>
