@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /messenger/
+
+Sitemap: https://moienvx27-hash.github.io/krovex/sitemap.xml
