@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const API = "https://idptmiyntxcleikqtswp.supabase.co";
-  const PUBLIC_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlkcHRtaXludHhjbGVpa3F0c3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDE3ODUsImV4cCI6MjExMzA3Nzc4NX0.RoErIX_MjHPJOKJHJcgdx_gxpMs-Hhu7eKGkv5iuWaw";
+  const PUBLIC_KEY = "sb_publishable_rJavpeh3GhCHeCSIkeJDVg_swXynLhd";
   const endpoint = API + "/functions/v1/krovex-site-intake";
   const setStatus = (id, text, error = false) => {
     const node = document.getElementById(id);
