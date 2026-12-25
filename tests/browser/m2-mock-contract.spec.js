@@ -29,7 +29,7 @@ async function openSeededConversation(page, messages) {
     body: supabaseMock
   }));
 
-  await page.goto('/');
+  await page.goto('/messenger/');
   await page.locator('#email').fill('test@example.test');
   await page.locator('#password').fill('MockPassword123!');
   await page.locator('#loginBtn').click();
