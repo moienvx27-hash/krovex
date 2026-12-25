@@ -158,7 +158,7 @@ Deno.serve(async (req: Request) => {
     if (!result?.ok) return reply({ error: "اطلاعات واردشده معتبر نیست." }, 400, origin);
 
     // Database persistence is authoritative. The event ID comes from the
-    // persisted row, so retries of the same event reuse a stable identifier.
+    // persisted row, so repeated delivery of that same row has a stable ID.
     // Email delivery is best-effort and never reverses a successful insert.
     if (typeof result.event_id === "string" && /^[0-9a-f-]{36}$/i.test(result.event_id)) {
       await notifyOwner({
