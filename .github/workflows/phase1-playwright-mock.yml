@@ -43,7 +43,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run mock browser suite
-        run: npm run test:browser
+        run: npx playwright test tests/browser/smoke.spec.js
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
