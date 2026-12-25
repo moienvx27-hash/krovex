@@ -2,7 +2,7 @@ name: Deploy KROVEX website
 
 on:
   push:
-    branches: [main]
+    branches: [main, launch/web-monday]
   workflow_dispatch:
 
 permissions:
