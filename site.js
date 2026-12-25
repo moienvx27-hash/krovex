@@ -25,7 +25,7 @@
     try {
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "content-type": "application/json", "apikey": PUBLIC_KEY },
+        headers: { "content-type": "application/json", "apikey": PUBLIC_KEY, "authorization": "Bearer " + PUBLIC_KEY },
         body: JSON.stringify(payload),
         mode: "cors",
         credentials: "omit",
