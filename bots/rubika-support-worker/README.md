@@ -1,25 +1,46 @@
-# KROVEX Rubika Support Bot (Draft)
+# KROVEX Rubika Support Bot
 
-This is a draft Cloudflare Worker for a simple Rubika support bot.
+Cloudflare Worker source for a minimal Rubika support bot.
 
-## What it does
-- Replies to /start and /help.
-- Forwards a user's message to the configured admin.
-- Lets the admin reply with: `/reply USER_CHAT_ID reply text`.
-- Does not use a database.
+## Features
+- Responds to `/start` and `/help`.
+- Forwards incoming text messages to the configured admin.
+- Supports admin replies with `/reply CHAT_ID reply text`.
+- Labels messages beginning with `پیشنهاد:` or `گزارش مشکل:`.
+- Uses no database; the originating chat ID is included in the admin notification.
 
-## Cloudflare secrets
-Create these as Worker secrets (never put their values in GitHub):
-- `RUBIKA_TOKEN`: the bot token.
-- `ADMIN_CHAT_ID`: the admin's Rubika private chat ID.
-- `WEBHOOK_PATH_SECRET`: a long random secret for the webhook path.
+## Required Cloudflare Worker secrets
 
-## Webhook path
-Configure the Rubika bot webhook to:
+Create all three as Worker secrets. Never commit their values to GitHub.
+
+- `RUBIKA_TOKEN`: token issued for the Rubika bot.
+- `ADMIN_CHAT_ID`: private chat ID of the admin in Rubika (not a username).
+- `WEBHOOK_PATH_SECRET`: a long random secret used in the setup and webhook paths.
+
+## Setup
+
+1. Deploy `worker.js` as a Cloudflare Worker.
+2. Add the three secrets above.
+3. Open this URL once in a browser, replacing the placeholders:
+
+   `https://YOUR-WORKER.workers.dev/setup/YOUR_WEBHOOK_PATH_SECRET`
+
+4. A successful response should show `"ok": true` and both endpoint types:
+   `ReceiveUpdate` and `ReceiveInlineMessage`.
+5. Open the bot in Rubika and send `/start`.
+
+The setup URL calls Rubika's `updateBotEndpoints` method to register both webhook event types. The worker receives events at:
 
 `https://YOUR-WORKER.workers.dev/webhook/YOUR_WEBHOOK_PATH_SECRET`
 
-Replace both placeholders with the actual Worker hostname and the secret value.
+## Admin workflow
 
-## Important status
-This branch contains source code only. It has not been deployed to Cloudflare, connected to a Rubika bot, or tested against a live Rubika account. The exact incoming update fields and webhook registration method must be verified with a controlled test before production use.
+When a message arrives, the bot forwards it to `ADMIN_CHAT_ID` and includes the user's chat ID. Reply in the admin conversation:
+
+`/reply CHAT_ID متن پاسخ`
+
+For categorization, users can start a message with `پیشنهاد:` or `گزارش مشکل:`.
+
+## Verification status
+
+This branch contains source code only. It has **not** been deployed to Cloudflare and has **not** been tested against a live Rubika bot. After deployment, verify the setup response and test a user message plus an admin reply before treating the bot as operational.
