@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">نشان همتاک</title><desc id="d">نشان هندسی معاصر از چهار محور پیونددهنده و گل‌واره ایرانی.</desc>
+<circle cx="64" cy="64" r="56" fill="#0B3C32" stroke="#E8CB88" stroke-width="3"/><circle cx="64" cy="64" r="47" fill="none" stroke="#73CDB1" stroke-width="1.5" stroke-dasharray="2 5"/>
+<g fill="none" stroke="#E8CB88" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(45 64 64)"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(90 64 64)"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(135 64 64)"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(180 64 64)"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(225 64 64)"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(270 64 64)"/>
+<path d="M64 17 C77 30 77 43 64 51 C51 43 51 30 64 17Z" transform="rotate(315 64 64)"/>
+<path d="M64 35V93 M35 64H93 M43.5 43.5 84.5 84.5 M84.5 43.5 43.5 84.5" stroke-width="1.6" opacity=".8"/></g>
+<circle cx="64" cy="64" r="12" fill="#E8CB88"/><circle cx="64" cy="64" r="5" fill="#0B3C32"/></svg>
