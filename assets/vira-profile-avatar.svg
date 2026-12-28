@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#082723"/>
+<path d="M256 56 376 144 456 256 376 368 256 456 136 368 56 256 136 144Z" fill="none" stroke="#D9BD7A" stroke-width="12"/>
+<path d="M256 104 332 256 256 408 180 256Z" fill="#0B6A5B" stroke="#F0D9A3" stroke-width="8"/>
+<path d="M104 256H408M256 104V408" stroke="#82D8BF" stroke-width="8" opacity=".8"/>
+<circle cx="256" cy="256" r="36" fill="#E8CB88"/><circle cx="256" cy="256" r="13" fill="#082723"/>
+<text x="256" y="492" fill="#F0D9A3" font-family="Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="8">VIRA</text>
+</svg>
