@@ -370,7 +370,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kx-teal);outlin
 
 .chat-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 
-/* HAMTAK messenger theme — Persian heritage: jade, limestone and restrained gold */
+/* VIRA Messenger theme — Persian heritage: jade, limestone and restrained gold */
 :root{color-scheme:light;--bg:#efe7d5;--panel:#fffaf0;--line:#d8c9a9;--text:#21372e;--muted:#6e786d;--kx-primary:#176b57;--kx-primary-strong:#0e5142;--kx-primary-soft:rgba(23,107,87,.12);--kx-primary-glow:rgba(23,107,87,.20);--kx-teal:#55b99b;--kx-gold:#c5a15e;--kx-surface:#fffaf0;--kx-surface-raised:#f4ecd9;--kx-border:rgba(144,116,65,.24);--kx-muted:#6e786d;--kx-success:#247c5c}
 html,body{background:#efe7d5;color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif}
 body{background:radial-gradient(ellipse at 12% 10%,rgba(197,161,94,.12),transparent 30%),radial-gradient(ellipse at 90% 92%,rgba(36,124,92,.10),transparent 26%),linear-gradient(135deg,#f7f0e2,#e9dfca)}
@@ -379,7 +379,7 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
 .sidebar{background:linear-gradient(180deg,#123f34,#0d332c 62%,#082822);border-left:1px solid #c7a56788;box-shadow:-16px 0 52px rgba(20,35,25,.22)}
 .brand{background:linear-gradient(110deg,rgba(197,161,94,.16),rgba(83,185,155,.07));border-bottom:1px solid rgba(226,202,151,.24)}
 .brand strong{color:#f4e6c3;letter-spacing:1.2px;font-size:20px}.brand small{color:#b6d7c7;letter-spacing:.3px;font-size:10px}
-.mark{background:linear-gradient(145deg,#174f42,#092b26);border:1px solid #dfc17d;box-shadow:0 0 0 4px rgba(214,182,111,.10),0 8px 22px rgba(0,0,0,.2)}.hamtak-emblem{display:block;width:100%;height:100%;object-fit:contain;padding:4px}
+.mark{background:linear-gradient(145deg,#174f42,#092b26);border:1px solid #dfc17d;box-shadow:0 0 0 4px rgba(214,182,111,.10),0 8px 22px rgba(0,0,0,.2)}.vira-emblem{display:block;width:100%;height:100%;object-fit:contain;padding:4px}
 .authwrap{background:radial-gradient(ellipse at 50% 8%,rgba(197,161,94,.16),transparent 38%),linear-gradient(145deg,#f7f0e2,#e8dec8)}
 .auth{position:relative;overflow:hidden;background:linear-gradient(155deg,#fffdf6,#f5ecd9);border:1px solid #d6c39b;border-radius:28px;box-shadow:0 25px 70px rgba(53,45,27,.16)}
 .auth:before{content:"";position:absolute;pointer-events:none;width:230px;height:230px;left:50%;top:-150px;transform:translateX(-50%);border:1px solid rgba(184,143,69,.36);border-radius:50%;box-shadow:0 0 0 14px rgba(184,143,69,.05),0 0 0 29px rgba(184,143,69,.035)}
