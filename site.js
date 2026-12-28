@@ -23,14 +23,22 @@
       website: String(data.get("website") || "")
     };
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "content-type": "application/json", "apikey": PUBLIC_KEY, "authorization": "Bearer " + PUBLIC_KEY },
-        body: JSON.stringify(payload),
-        mode: "cors",
-        credentials: "omit",
-        cache: "no-store"
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json", "apikey": PUBLIC_KEY, "authorization": "Bearer " + PUBLIC_KEY },
+          body: JSON.stringify(payload),
+          mode: "cors",
+          credentials: "omit",
+          cache: "no-store",
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
       const result = await res.json().catch(() => ({}));
       if (!res.ok || result.ok !== true) throw new Error(result.error || "ارسال انجام نشد.");
       setStatus(statusId, result.message || "درخواست ثبت شد.");
@@ -58,7 +66,18 @@
     if (!host) return;
     try {
       const url = API + "/rest/v1/krovex_campaign_results?select=campaign_title,prize_label,winner_display_name,result_note,drawn_at&published=eq.true&order=published_at.desc&limit=12";
-      const res = await fetch(url, { headers: { apikey: PUBLIC_KEY, authorization: "Bearer " + PUBLIC_KEY }, cache: "no-store" });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      let res;
+      try {
+        res = await fetch(url, {
+          headers: { apikey: PUBLIC_KEY, authorization: "Bearer " + PUBLIC_KEY },
+          cache: "default",
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
       if (!res.ok) throw new Error("results unavailable");
       const rows = await res.json();
       if (!Array.isArray(rows) || rows.length === 0) return;
@@ -78,5 +97,18 @@
       setStatus("campaign-results-status", "نتایج در حال حاضر بارگذاری نشدند.", true);
     }
   }
-  loadResults();
+  // Campaign results are below the fold; fetch them only when the visitor approaches that section.
+  // This keeps the initial page render independent from the Supabase REST round-trip.
+  const resultsSection = document.getElementById("campaign-results");
+  if (resultsSection && "IntersectionObserver" in window) {
+    const resultsObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        resultsObserver.disconnect();
+        loadResults();
+      }
+    }, { rootMargin: "240px 0px" });
+    resultsObserver.observe(resultsSection);
+  } else {
+    loadResults();
+  }
 })();
