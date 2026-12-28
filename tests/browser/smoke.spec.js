@@ -8,11 +8,11 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
-test('official KROVEX site renders as an introduction website, not a messenger login', async ({ page }) => {
+test('official VIRA site renders as an introduction website, not a messenger login', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /KROVEX.*کرووکس/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /VIRA.*ویرا/ })).toBeVisible();
   await expect(page.locator('#waitlist-form')).toBeVisible();
   await expect(page.locator('#feedback-form')).toBeVisible();
   await expect(page.locator('#authView')).toHaveCount(0);
@@ -62,7 +62,7 @@ test('feedback form submits message, category and optional reply email', async (
   });
 });
 
-test('theme selector switches and remembers all KROVEX themes', async ({ page }) => {
+test('theme selector switches and remembers all VIRA themes', async ({ page }) => {
   await page.goto('/');
   const picker = page.locator('#site-theme');
   await expect(picker).toHaveValue('burgundy');

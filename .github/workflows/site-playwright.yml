@@ -1,4 +1,4 @@
-name: KROVEX official website browser tests
+name: VIRA official website browser tests
 
 on:
   push:
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: krovex-site-browser-${{ github.ref }}
+  group: vira-site-browser-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: krovex-site-browser-diagnostics
+          name: vira-site-browser-diagnostics
           path: |
             test-results/
             playwright-report/

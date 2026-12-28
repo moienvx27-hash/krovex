@@ -1,8 +1,8 @@
-name: Deploy KROVEX website
+name: Deploy VIRA website
 
 on:
   push:
-    branches: [launch/web-monday]
+    branches: [launch/web-monday, main]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate KROVEX page, security policy, and client scripts
+      - name: Validate VIRA page, security policy, and client scripts
         run: |
           python3 tests/phase1_static_audit.py
           node --check boot.js

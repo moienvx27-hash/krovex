@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://esm.sh https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://idptmiyntxcleikqtswp.supabase.co wss://idptmiyntxcleikqtswp.supabase.co; img-src 'self' data: blob: https://idptmiyntxcleikqtswp.supabase.co; media-src 'self' blob: https://idptmiyntxcleikqtswp.supabase.co; font-src 'self' data:; upgrade-insecure-requests">
-<meta name="theme-color" content="#111321"><title>KROVEX | پیام‌رسان</title>
+<meta name="theme-color" content="#111321"><title>VIRA | پیام‌رسان</title>
 <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
-<div id="authView" class="authwrap"><section class="auth"><div class="mark">K</div><h1>KROVEX</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="email" autocomplete="email" placeholder="ایمیل" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit">ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
+<div id="authView" class="authwrap"><section class="auth"><div class="mark">V</div><h1>VIRA</h1><p>ارتباطاتت، یک قدم جلوتر.<br>برای ورود یا ساخت حساب کاربری اطلاعاتت را وارد کن.</p><form id="authForm"><input id="email" type="email" autocomplete="email" placeholder="ایمیل" required><input id="fullName" class="hidden" type="text" autocomplete="name" placeholder="نام نمایشی"><input id="username" class="hidden" type="text" autocomplete="username" placeholder="نام کاربری انگلیسی (۳ تا ۲۴ نویسه)"><input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="رمز عبور (حداقل ۱۰ نویسه)" required><div class="actions"><button class="btn primary" id="loginBtn" type="submit">ورود</button><button class="btn" id="signupBtn" type="button">ساخت حساب</button></div><div id="authStatus" class="status" role="status"></div></form></section></div>
 
 <div id="appView" class="shell hidden">
   <aside id="chatDrawer" class="sidebar" aria-label="فهرست گفتگوها">
-    <div class="brand"><div class="mark">K</div><div><strong>KROVEX</strong><small>CHAT • CONNECT • SHARE</small></div></div>
+    <div class="brand"><div class="mark">V</div><div><strong>VIRA</strong><small>CHAT • CONNECT • SHARE</small></div></div>
     <div class="profile"><span id="myName">حساب کاربری</span><span id="onlineState">● آنلاین</span></div>
     <div class="conversation-tools">
       <label class="conversation-search"><span class="search-glyph" aria-hidden="true">⌕</span><input id="searchBox" type="search" placeholder="جست‌وجوی گفتگوها…" aria-label="جست‌وجوی گفتگوها"></label>
@@ -43,13 +43,13 @@
       <header class="chathead">
         <button id="drawerToggle" class="iconbtn" type="button" aria-label="باز کردن فهرست گفتگوها">☰</button>
         <div class="avatar" id="chatAvatar">K</div>
-        <div><b id="chatTitle">به KROVEX خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div>
+        <div><b id="chatTitle">به VIRA خوش آمدی</b><small id="chatSub">گفتگوی امن و سریع</small></div>
       </header>
       <div id="pinnedStrip" class="pinned-strip" hidden>
         <div class="pinned-icon" aria-hidden="true">⌖</div>
         <div class="pinned-copy"><b>پیام سنجاق‌شده</b><span id="pinnedPreview"></span></div>
       </div>
-      <section id="feed" class="feed"><div class="welcome"><div class="mark">K</div><b>به KROVEX خوش آمدی</b><div>از فهرست گفتگوها یک مخاطب انتخاب کن یا گفتگوی تازه‌ای بساز.</div></div></section>
+      <section id="feed" class="feed"><div class="welcome"><div class="mark">V</div><b>به VIRA خوش آمدی</b><div>از فهرست گفتگوها یک مخاطب انتخاب کن یا گفتگوی تازه‌ای بساز.</div></div></section>
       <button id="jumpLatest" class="jump-latest" type="button" aria-label="رفتن به آخرین پیام" hidden>⌄ <span id="jumpCount" class="jump-count">0</span></button>
       <form id="composer" class="composer">
         <input id="messageInput" maxlength="20000" placeholder="پیامت را بنویس…" autocomplete="off" disabled>
@@ -61,13 +61,13 @@
     </section>
 
     <section id="workspaceView" class="workspace-panel" hidden>
-      <div class="workspace-head"><div><h2 id="workspaceTitle">برنامه‌ها</h2><p id="workspaceSubtitle">فضای ابزارها و قابلیت‌های KROVEX</p></div><button id="workspaceBack" class="btn" type="button">بازگشت به گفتگو</button></div>
+      <div class="workspace-head"><div><h2 id="workspaceTitle">برنامه‌ها</h2><p id="workspaceSubtitle">فضای ابزارها و قابلیت‌های VIRA</p></div><button id="workspaceBack" class="btn" type="button">بازگشت به گفتگو</button></div>
       <div id="programsPanel">
-        <div class="workspace-card"><h3>برنامه‌های KROVEX</h3><div class="workspace-empty">برنامه‌ها پس از اتصال سرویس‌های مربوط در این بخش نمایش داده می‌شوند.</div></div>
+        <div class="workspace-card"><h3>برنامه‌های VIRA</h3><div class="workspace-empty">برنامه‌ها پس از اتصال سرویس‌های مربوط در این بخش نمایش داده می‌شوند.</div></div>
         <div class="workspace-card"><h3>ابزارهای کاربردی</h3><div class="workspace-empty">قابلیت‌های آماده‌سازی‌شده به‌صورت مرحله‌ای اینجا در دسترس قرار می‌گیرند.</div></div>
       </div>
       <div id="windowPanel" hidden>
-        <div class="workspace-card"><h3>پنجره</h3><div class="workspace-empty">بخش پنجره برای دسترسی سریع به امکانات و میان‌برهای KROVEX آماده می‌شود.</div></div>
+        <div class="workspace-card"><h3>پنجره</h3><div class="workspace-empty">بخش پنجره برای دسترسی سریع به امکانات و میان‌برهای VIRA آماده می‌شود.</div></div>
       </div>
       <div id="settingsPanel" hidden>
         <div class="profile-hero"><div class="profile-avatar" id="profileAvatar">K</div><div class="profile-name" id="profileName">حساب کاربری</div><div class="profile-handle" id="profileHandle"></div></div>
@@ -81,7 +81,7 @@
           <div class="workspace-row"><span class="workspace-icon">▣</span><span><b>پوشه‌های گفتگو</b><small>مرتب‌سازی گفتگوها</small></span></div>
           <div class="workspace-row"><span class="workspace-icon">▤</span><span><b>دستگاه‌ها</b><small>نشست‌های متصل</small></span></div>
         </div>
-        <div class="workspace-empty">KROVEX Web • نسخه آزمایشی</div>
+        <div class="workspace-empty">VIRA Web • نسخه آزمایشی</div>
       </div>
     </section>
   </main>
