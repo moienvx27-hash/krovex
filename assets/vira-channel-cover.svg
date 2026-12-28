@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#04171c"/><stop offset=".58" stop-color="#0b3c34"/><stop offset="1" stop-color="#102c31"/></linearGradient><radialGradient id="glow"><stop stop-color="#d9bd7a" stop-opacity=".24"/><stop offset="1" stop-color="#d9bd7a" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/><circle cx="900" cy="310" r="420" fill="url(#glow)"/>
+<g transform="translate(770 85) scale(2.4)"><rect x="4" y="4" width="120" height="120" rx="32" fill="#082723" stroke="#D9BD7A" stroke-width="2.5"/><path d="M64 17 91 37 108 64 91 91 64 111 37 91 20 64 37 37Z" fill="none" stroke="#D9BD7A" stroke-width="2.5"/><path d="M64 29 82 64 64 99 46 64Z" fill="#0B6A5B" stroke="#F0D9A3" stroke-width="2"/><path d="M29 64H99M64 29V99" stroke="#82D8BF" stroke-width="1.6"/><circle cx="64" cy="64" r="8" fill="#E8CB88"/></g>
+<text x="105" y="275" fill="#F3E4C0" font-family="Arial,sans-serif" font-size="100" font-weight="800" letter-spacing="10">VIRA</text>
+<text x="110" y="350" fill="#B8D7CB" font-family="Arial,sans-serif" font-size="38">VIRA Studio</text>
+<text x="110" y="420" fill="#E6D6B0" font-family="Arial,sans-serif" font-size="27">استودیو ویرا • سازنده VIRA Messenger</text>
+<path d="M110 475H640" stroke="#D9BD7A" stroke-width="3" opacity=".8"/>
+<text x="110" y="530" fill="#9FC5B8" font-family="Arial,sans-serif" font-size="22" letter-spacing="3">ROOTED IN IRAN · BUILT FOR THE FUTURE</text>
+</svg>
