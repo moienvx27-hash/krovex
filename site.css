@@ -654,3 +654,23 @@ html[data-theme="marble-gold"] .footer{background:linear-gradient(120deg,#0a0907
   .mark{width:34px;height:34px;flex:0 0 34px}
   .links{font-size:12px;gap:17px}
 }
+
+
+/* VIRA performance: reduce expensive paint/compositing work on phones. */
+@media(max-width:850px){
+  body:before{position:absolute}
+  body:after{display:none}
+  .top,.card,.step,.faq details,.contact-card,.site-form,.mock,.btn.ghost{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  .hero:before{animation:none!important;filter:none!important;opacity:.28}
+  .card:hover,.step:hover,.faq details:hover,.mock:hover,.btn:hover{transform:none}
+  .card,.step,.faq details,.contact-card,.site-form,.mock,.btn{
+    transition:none!important;
+  }
+}
+@media(max-width:520px){
+  .hero:after{background-image:none!important}
+  .section:nth-of-type(even){background:rgba(235,241,255,.82)}
+}
