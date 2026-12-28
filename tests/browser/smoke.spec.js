@@ -75,3 +75,17 @@ test('theme selector switches and remembers all VIRA themes', async ({ page }) =
   await picker.selectOption('burgundy');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'burgundy');
 });
+
+
+test('campaign results do not delay the initial page and load near the section', async ({ page }) => {
+  let requests = 0;
+  await page.route('https://idptmiyntxcleikqtswp.supabase.co/rest/v1/krovex_campaign_results**', route => {
+    requests += 1;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /VIRA.*ویرا/ })).toBeVisible();
+  expect(requests).toBe(0);
+  await page.locator('#campaign-results').scrollIntoViewIfNeeded();
+  await expect.poll(() => requests).toBe(1);
+});
