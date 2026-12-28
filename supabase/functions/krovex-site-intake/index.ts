@@ -94,7 +94,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const suppliedKey = req.headers.get("apikey") || "";
-  if (!suppliedKey) return reply({ error: "درخواست مجاز نیست." }, 401, origin);
+  const expectedPublicKey = publishableKey || anonKey || "";
+  if (!suppliedKey || suppliedKey !== expectedPublicKey) {
+    return reply({ error: "درخواست مجاز نیست." }, 401, origin);
+  }
 
   let body: Record<string, unknown>;
   try {
@@ -161,7 +164,8 @@ Deno.serve(async (req: Request) => {
     // persisted row, so repeated delivery of that same row has a stable ID.
     // Email delivery is best-effort and never reverses a successful insert.
     if (typeof result.event_id === "string" && /^[0-9a-f-]{36}$/i.test(result.event_id)) {
-      await notifyOwner({
+      // Keep the visitor response fast; email is a best-effort background task.
+      EdgeRuntime.waitUntil(notifyOwner({
         eventId: result.event_id,
         type,
         email,
@@ -169,7 +173,7 @@ Deno.serve(async (req: Request) => {
         message,
         category,
         submittedAt: new Date().toISOString(),
-      });
+      }));
     } else {
       console.error("KROVEX email notification skipped: persisted event ID missing.");
     }
