@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">VIRA emblem</title><desc id="d">A contemporary Persian-inspired geometric emblem for VIRA Studio.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D9BD7A"/><stop offset=".48" stop-color="#A77B42"/><stop offset=".5" stop-color="#0B6A5B"/><stop offset="1" stop-color="#073B38"/></linearGradient></defs>
+<rect x="4" y="4" width="120" height="120" rx="32" fill="#082723" stroke="#D9BD7A" stroke-width="2.5"/>
+<path d="M64 17 91 37 108 64 91 91 64 111 37 91 20 64 37 37Z" fill="none" stroke="#D9BD7A" stroke-width="2.5"/>
+<path d="M64 29 82 64 64 99 46 64Z" fill="url(#g)" stroke="#F0D9A3" stroke-width="2"/>
+<path d="M29 64H99M64 29V99" stroke="#82D8BF" stroke-width="2" opacity=".8"/>
+<circle cx="64" cy="64" r="8" fill="#E8CB88"/><circle cx="64" cy="64" r="3" fill="#082723"/>
+</svg>
