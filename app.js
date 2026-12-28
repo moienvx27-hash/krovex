@@ -37,7 +37,7 @@ function setWorkspaceTab(tab){
   $('programsPanel').hidden=tab!=='programs';
   $('windowPanel').hidden=tab!=='window';
   $('settingsPanel').hidden=tab!=='settings';
-  const labels={programs:['برنامه‌ها','ابزارها و قابلیت‌های همتاک'],window:['پنجره','دسترسی سریع به امکانات'],settings:['تنظیمات','حساب کاربری و تنظیمات پیام‌رسان']};
+  const labels={programs:['برنامه‌ها','ابزارها و قابلیت‌های ویرا مسنجر'],window:['پنجره','دسترسی سریع به امکانات'],settings:['تنظیمات','حساب کاربری و تنظیمات پیام‌رسان']};
   if(!chatVisible){
     say('workspaceTitle',labels[tab][0]);say('workspaceSubtitle',labels[tab][1]);closeDrawer();
   }else if(window.matchMedia('(max-width: 899px)').matches)openDrawer();
