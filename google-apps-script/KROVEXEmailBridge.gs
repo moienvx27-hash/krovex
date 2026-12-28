@@ -1,5 +1,5 @@
 /**
- * KROVEX website email notifications.
+ * VIRA website email notifications.
  *
  * Deploy as a Google Apps Script Web App:
  *   Execute as: Me
@@ -69,8 +69,8 @@ function doPost(e) {
     }
 
     const subject = type === "waitlist"
-      ? "ثبت‌نام جدید در فهرست انتظار KROVEX"
-      : "پیشنهاد یا پیام جدید در وب‌سایت KROVEX";
+      ? "ثبت‌نام جدید در فهرست انتظار ویرا"
+      : "پیشنهاد یا پیام جدید در وب‌سایت ویرا";
 
     const rows = [
       "نوع درخواست: " + (type === "waitlist" ? "ثبت‌نام اطلاع‌رسانی" : "پیشنهاد / بازخورد"),
@@ -97,7 +97,7 @@ function doPost(e) {
       subject: subject,
       body: body,
       htmlBody: html,
-      name: "KROVEX Website"
+      name: "VIRA Website"
     });
 
     // Cache only after MailApp accepts the message, preventing duplicate retries.
