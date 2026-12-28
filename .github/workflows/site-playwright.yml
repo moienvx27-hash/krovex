@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - site/official-launch
+      - 'fix/**'
   pull_request:
     branches:
       - main
