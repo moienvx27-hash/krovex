@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "messenger/index.html").read_text(encoding="utf-8")
 SITE_HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 SITE_JS = (ROOT / "site.js").read_text(encoding="utf-8")
+SITE_CSS = ROOT / "site.css"
 ADMIN_HTML = (ROOT / "admin.html").read_text(encoding="utf-8")
 ADMIN_JS = (ROOT / "admin.js").read_text(encoding="utf-8")
 APP = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -81,6 +82,7 @@ PUBLIC_HTML_TEXT = re.sub(r'href="[^"]*"|src="[^"]*"|content="[^"]*"|<style[\s\S
 check("KROVEX" not in PUBLIC_HTML_TEXT and "کرووکس" not in PUBLIC_HTML_TEXT, "Public website uses VIRA branding without visible legacy brand text")
 check('id="authView"' not in SITE_HTML and 'id="password"' not in SITE_HTML, "Official website is not a messenger login screen")
 check('<script src="./site.js" defer></script>' in SITE_HTML, "Official website loads its external form client")
+check(SITE_CSS.is_file() and '<link rel="stylesheet" href="./site.css">' in SITE_HTML, "Official website styles are in a cacheable external stylesheet")
 check("/functions/v1/krovex-site-intake" in SITE_JS, "Waitlist and feedback submit to the deployed intake endpoint")
 check("service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY" not in SITE_HTML + SITE_JS, "No server-side Supabase secret is exposed in official website assets")
 check('id="news"' in SITE_HTML and 'id="privacy"' in SITE_HTML and "اطلاعیه‌های رسمی" in SITE_HTML, "Official website includes official announcements and privacy information")
