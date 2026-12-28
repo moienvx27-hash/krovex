@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free static security and integrity checks for the KROVEX Pages client."""
+"""Dependency-free static security and integrity checks for the VIRA Pages client."""
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -77,6 +77,7 @@ check(p.referrer == "strict-origin-when-cross-origin", "Referrer policy is prese
 check(not re.search(r"service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY", HTML + APP + BOOT, re.I), "No server-side Supabase secret is present in public assets")
 check("sb_publishable_" in APP, "Browser client uses a publishable key")
 check('id="waitlist-form"' in SITE_HTML and 'id="feedback-form"' in SITE_HTML, "Official website includes both working request forms")
+check("KROVEX" not in SITE_HTML and "کرووکس" not in SITE_HTML, "Public website uses VIRA branding without visible legacy brand text")
 check('id="authView"' not in SITE_HTML and 'id="password"' not in SITE_HTML, "Official website is not a messenger login screen")
 check('<script src="./site.js" defer></script>' in SITE_HTML, "Official website loads its external form client")
 check("/functions/v1/krovex-site-intake" in SITE_JS, "Waitlist and feedback submit to the deployed intake endpoint")
@@ -98,4 +99,4 @@ if failures:
     for item in failures:
         print(" -", item)
     sys.exit(1)
-print("\nAll KROVEX Phase 1 static checks passed.")
+print("\nAll VIRA Phase 1 static checks passed.")
