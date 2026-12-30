@@ -89,3 +89,69 @@ test('campaign results do not delay the initial page and load near the section',
   await page.locator('#campaign-results').scrollIntoViewIfNeeded();
   await expect.poll(() => requests).toBe(1);
 });
+
+test('mobile layout has no page-wide horizontal overflow and keeps header controls usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /VIRA.*ویرا/ })).toBeVisible();
+
+  const dimensions = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const offenders = [...document.body.querySelectorAll('*')].map(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        id: element.id || null,
+        className: typeof element.className === 'string' ? element.className : null,
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth
+      };
+    }).filter(item => item.width > viewport + 2 || item.right > viewport + 2 || item.left < -2)
+      .sort((a, b) => b.width - a.width).slice(0, 12);
+    return {
+      viewport,
+      document: document.documentElement.scrollWidth,
+      bodyBox: Math.round(document.body.getBoundingClientRect().width),
+      bodyScroll: document.body.scrollWidth,
+      offenders
+    };
+  });
+  console.log('Mobile layout diagnostics:', JSON.stringify(dimensions));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.bodyBox).toBeLessThanOrEqual(dimensions.viewport);
+
+  const themePicker = page.locator('#site-theme');
+  await expect(themePicker).toBeVisible();
+  await themePicker.selectOption('red-white');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'red-white');
+
+  const nav = page.locator('nav.links');
+  await expect(nav).toBeVisible();
+  await expect(nav.locator('a[href="#feedback"]')).toBeAttached();
+  await nav.locator('a[href="#feedback"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#feedback')).toBeVisible();
+});
+
+test('waitlist keeps entered data and restores the button when the backend rejects submission', async ({ page }) => {
+  let requests = 0;
+  await page.route(INTAKE, async route => {
+    requests += 1;
+    await route.fulfill({
+      status: 429, contentType: 'application/json',
+      body: JSON.stringify({ ok: false, error: 'لطفاً کمی بعد دوباره تلاش کنید.' })
+    });
+  });
+  await page.goto('/');
+  const email = page.locator('#waitlist-email');
+  const button = page.locator('#waitlist-form button[type="submit"]');
+  await email.fill('tester@example.test');
+  await page.locator('#waitlist-form input[name="consent"]').check();
+  await button.click();
+  await expect(page.locator('#waitlist-status')).toContainText('دوباره تلاش کنید');
+  await expect(button).toBeEnabled();
+  await expect(email).toHaveValue('tester@example.test');
+  expect(requests).toBe(1);
+});
