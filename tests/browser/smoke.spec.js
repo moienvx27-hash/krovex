@@ -134,3 +134,24 @@ test('mobile layout has no page-wide horizontal overflow and keeps header contro
   await nav.locator('a[href="#feedback"]').scrollIntoViewIfNeeded();
   await expect(page.locator('#feedback')).toBeVisible();
 });
+
+test('waitlist keeps entered data and restores the button when the backend rejects submission', async ({ page }) => {
+  let requests = 0;
+  await page.route(INTAKE, async route => {
+    requests += 1;
+    await route.fulfill({
+      status: 429, contentType: 'application/json',
+      body: JSON.stringify({ ok: false, error: 'لطفاً کمی بعد دوباره تلاش کنید.' })
+    });
+  });
+  await page.goto('/');
+  const email = page.locator('#waitlist-email');
+  const button = page.locator('#waitlist-form button[type="submit"]');
+  await email.fill('tester@example.test');
+  await page.locator('#waitlist-form input[name="consent"]').check();
+  await button.click();
+  await expect(page.locator('#waitlist-status')).toContainText('دوباره تلاش کنید');
+  await expect(button).toBeEnabled();
+  await expect(email).toHaveValue('tester@example.test');
+  expect(requests).toBe(1);
+});
