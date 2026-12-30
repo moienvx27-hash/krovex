@@ -555,3 +555,17 @@ html[data-theme="marble-gold"] .footer .mark{border-color:#d8bd7c}
   .mark{width:34px;height:34px;flex:0 0 34px}
   .links{font-size:12px;gap:17px}
 }
+
+/* Mobile rendering fallback: avoid fixed background and glass blur on small screens. */
+@media(max-width:850px){
+  body:before{position:absolute}
+  body:after{display:none}
+  .top,.site-form{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  .card:hover,.step:hover,.faq details:hover,.mock:hover,.btn:hover{transform:none}
+  .card,.step,.faq details,.contact-card,.site-form,.mock,.btn{
+    transition:none!important;
+  }
+}
