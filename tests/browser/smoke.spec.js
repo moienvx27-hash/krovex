@@ -89,3 +89,29 @@ test('campaign results do not delay the initial page and load near the section',
   await page.locator('#campaign-results').scrollIntoViewIfNeeded();
   await expect.poll(() => requests).toBe(1);
 });
+
+test('security lab encrypts and decrypts locally with AES-GCM and rejects tampering', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/security-lab.html');
+  await expect(page.getByRole('heading', { name: 'امنیت، با استاندارد و شواهد' })).toBeVisible();
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /connect-src 'none'/);
+  await page.locator('#create-key').click();
+  await expect(page.locator('#encrypt')).toBeEnabled();
+  await page.locator('#plain-text').fill('پیام آزمایشی VIRA');
+  await page.locator('#encrypt').click();
+  const cipher = page.locator('#cipher-output');
+  await expect(cipher).not.toBeEmpty();
+  const envelope = JSON.parse(await cipher.inputValue());
+  expect(envelope).toMatchObject({ version: 1, algorithm: 'AES-256-GCM' });
+  expect(envelope.iv).toBeTruthy();
+  await page.locator('#decrypt').click();
+  await expect(page.locator('#decrypted-output')).toHaveValue('پیام آزمایشی VIRA');
+
+  envelope.ciphertext = envelope.ciphertext.slice(0, -4) + 'AAAA';
+  await cipher.fill(JSON.stringify(envelope));
+  await page.locator('#decrypt').click();
+  await expect(page.locator('#decrypted-output')).toHaveValue('');
+  await expect(page.locator('#demo-status')).toContainText('رمزگشایی ناموفق');
+  expect(pageErrors).toEqual([]);
+});
