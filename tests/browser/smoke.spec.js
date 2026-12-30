@@ -89,3 +89,28 @@ test('campaign results do not delay the initial page and load near the section',
   await page.locator('#campaign-results').scrollIntoViewIfNeeded();
   await expect.poll(() => requests).toBe(1);
 });
+
+test('mobile layout has no page-wide horizontal overflow and keeps header controls usable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /VIRA.*ویرا/ })).toBeVisible();
+
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport);
+
+  const themePicker = page.locator('#site-theme');
+  await expect(themePicker).toBeVisible();
+  await themePicker.selectOption('red-white');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'red-white');
+
+  const nav = page.locator('nav.links');
+  await expect(nav).toBeVisible();
+  await expect(nav.locator('a[href="#feedback"]')).toBeAttached();
+  await nav.locator('a[href="#feedback"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('#feedback')).toBeVisible();
+});
