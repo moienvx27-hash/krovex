@@ -109,7 +109,7 @@ test('security lab encrypts and decrypts locally with AES-GCM and rejects tamper
   await expect(page.locator('#decrypted-output')).toHaveValue('پیام آزمایشی VIRA');
 
   envelope.ciphertext = envelope.ciphertext.slice(0, -4) + 'AAAA';
-  await cipher.fill(JSON.stringify(envelope));
+  await cipher.evaluate((element, value) => { element.value = value; element.dispatchEvent(new Event('input', { bubbles: true })); }, JSON.stringify(envelope));
   await page.locator('#decrypt').click();
   await expect(page.locator('#decrypted-output')).toHaveValue('');
   await expect(page.locator('#demo-status')).toContainText('رمزگشایی ناموفق');
