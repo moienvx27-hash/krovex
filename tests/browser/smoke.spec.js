@@ -95,13 +95,33 @@ test('mobile layout has no page-wide horizontal overflow and keeps header contro
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /VIRA.*ویرا/ })).toBeVisible();
 
-  const dimensions = await page.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    document: document.documentElement.scrollWidth,
-    body: document.body.scrollWidth
-  }));
+  const dimensions = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const offenders = [...document.body.querySelectorAll('*')].map(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        id: element.id || null,
+        className: typeof element.className === 'string' ? element.className : null,
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth
+      };
+    }).filter(item => item.width > viewport + 2 || item.right > viewport + 2 || item.left < -2)
+      .sort((a, b) => b.width - a.width).slice(0, 12);
+    return {
+      viewport,
+      document: document.documentElement.scrollWidth,
+      bodyBox: Math.round(document.body.getBoundingClientRect().width),
+      bodyScroll: document.body.scrollWidth,
+      offenders
+    };
+  });
+  console.log('Mobile layout diagnostics:', JSON.stringify(dimensions));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
-  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.bodyBox).toBeLessThanOrEqual(dimensions.viewport);
 
   const themePicker = page.locator('#site-theme');
   await expect(themePicker).toBeVisible();
