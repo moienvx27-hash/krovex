@@ -13,3 +13,6 @@ package.json
 playwright.config.js
 README.md
 styles.css
+**/.git
+**/.wrangler
+**/node_modules
