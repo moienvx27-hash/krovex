@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; font-src 'self'; upgrade-insecure-requests">
+<meta name="theme-color" content="#06191e">
+<meta name="description" content="آزمایشگاه رمزنگاری VIRA؛ نمونه محلی AES-256-GCM و نقشه راه امنیت پیام‌رسان.">
+<meta name="robots" content="noindex,nofollow">
+<title>آزمایشگاه امنیت VIRA | رمزنگاری آزمایشی</title>
+<link rel="stylesheet" href="./security-lab.css">
+<script src="./security-lab.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="brand" href="./index.html"><span class="mark">V</span><span>VIRA</span></a><a class="back" href="./index.html">بازگشت به وب‌سایت</a></div></header>
+<main class="wrap">
+<section class="hero">
+ <p class="eyebrow">VIRA SECURITY LAB · EXPERIMENTAL</p>
+ <h1>امنیت، با استاندارد و شواهد</h1>
+ <p class="intro">آزمایشگاه رمزنگاری VIRA برای نمایش مفاهیم رمزنگاری سمت مرورگر و ثبت مسیر فنی امنیت پیام‌رسان ساخته شده است.</p>
+ <div class="notice"><strong>مهم:</strong> این صفحه نسخه آزمایشی است؛ رمزنگاری این ابزار به پیام‌رسان متصل نیست و برای نگهداری اطلاعات حساس یا استفاده عملیاتی طراحی نشده است.</div>
+</section>
+<section class="panel" aria-labelledby="demo-title">
+ <div class="section-head"><span class="step">01</span><div><h2 id="demo-title">آزمایش رمزنگاری محلی</h2><p>متن در همین مرورگر با AES-256-GCM رمز می‌شود. هیچ درخواست شبکه‌ای از این صفحه ارسال نمی‌شود.</p></div></div>
+ <div class="statusline"><span class="dot" id="key-dot"></span><span id="key-status" role="status" aria-live="polite">کلید موقت هنوز ساخته نشده است.</span></div>
+ <div class="actions"><button class="primary" id="create-key" type="button">ساخت کلید موقت ۲۵۶ بیتی</button><button class="secondary" id="clear-key" type="button" disabled>حذف کلید از حافظه</button></div>
+ <label for="plain-text">متن آزمایشی</label>
+ <textarea id="plain-text" rows="5" maxlength="10000" placeholder="یک متن غیرحساس برای آزمایش بنویس..." autocomplete="off"></textarea>
+ <div class="actions"><button class="primary" id="encrypt" type="button" disabled>رمزنگاری متن</button></div>
+ <label for="cipher-output">بسته رمز‌شده (JSON)</label>
+ <textarea id="cipher-output" rows="7" readonly spellcheck="false" placeholder="خروجی رمزنگاری اینجا نمایش داده می‌شود."></textarea>
+ <div class="actions"><button class="secondary" id="decrypt" type="button" disabled>رمزگشایی در همین نشست</button></div>
+ <label for="decrypted-output">نتیجه رمزگشایی</label>
+ <textarea id="decrypted-output" rows="4" readonly placeholder="نتیجه پس از رمزگشایی نمایش داده می‌شود."></textarea>
+ <p class="feedback" id="demo-status" role="status" aria-live="polite"></p>
+ <p class="small">با تازه‌سازی یا بستن صفحه، کلید موقت از حافظه برنامه پاک می‌شود و دیگر امکان رمزگشایی خروجی قبلی با این نشست وجود ندارد. این رفتار عمداً برای نمایش کلید غیرماندگار انتخاب شده است.</p>
+</section>
+<section class="panel">
+ <div class="section-head"><span class="step">02</span><div><h2>معماری هدف برای پیام‌رسان VIRA</h2><p>این موارد نقشه طراحی‌اند، نه قابلیت‌های فعال یا تأییدشده محصول.</p></div></div>
+ <div class="architecture">
+  <article><h3>رمزنگاری پیام‌ها</h3><p>استفاده از پروتکل شناخته‌شده و بازبینی‌شده برای گفتگوی دونفره؛ نه طراحی الگوریتم اختصاصی و آزمایش‌نشده.</p><span class="tag planned">در مرحله طراحی</span></article>
+  <article><h3>آمادگی پساکوانتومی</h3><p>ارزیابی مهاجرت به ML-KEM استانداردشده و تبادل کلید ترکیبی در بسترهای پشتیبانی‌شده، همراه با آزمون سازگاری.</p><span class="tag planned">نیازمند پژوهش و آزمون</span></article>
+  <article><h3>گروه‌ها و کانال‌ها</h3><p>بررسی پروتکل استاندارد مدیریت کلید گروهی مانند MLS و تعیین دقیق مدل دسترسی مدیران و اعضا.</p><span class="tag planned">در مرحله طراحی</span></article>
+  <article><h3>مدیریت کلید و دستگاه</h3><p>کلیدهای مجزا برای هر کاربرد، ذخیره امن در دستگاه، چرخش کلید، بازیابی کنترل‌شده و فرایند ابطال دستگاه گم‌شده.</p><span class="tag planned">نیازمند طراحی</span></article>
+  <article><h3>تأیید هویت و شفافیت</h3><p>تأیید اثرانگشت کلیدها، هشدار تغییر کلید مخاطب و طراحی سازوکار شفافیت کلید برای کاهش حملات میانی.</p><span class="tag planned">نیازمند پژوهش</span></article>
+  <article><h3>فایل و فراداده</h3><p>رمزنگاری فایل پیش از بارگذاری، جداسازی کلید از داده، حداقل‌سازی فراداده و محدودسازی دسترسی سرویس‌ها.</p><span class="tag planned">نیازمند طراحی</span></article>
+ </div>
+</section>
+<section class="panel">
+ <div class="section-head"><span class="step">03</span><div><h2>اصول غیرقابل‌مذاکره</h2><p>پیش از اعلام هر قابلیت امنیتی به‌عنوان آماده، باید شواهد فنی آن موجود باشد.</p></div></div>
+ <ul class="checks">
+  <li>استفاده از کتابخانه‌ها و پروتکل‌های معتبر؛ ممنوعیت رمزنگاری دست‌ساز.</li>
+  <li>مدل تهدید مکتوب و مشخص‌کردن اینکه چه کسی در برابر چه چیزی محافظت می‌شود.</li>
+  <li>کلیدها و داده‌ها جدا نگهداری شوند؛ هیچ کلید محرمانه‌ای داخل کد یا مخزن Git قرار نگیرد.</li>
+  <li>آزمون مستقل، بررسی پیاده‌سازی، مدیریت خطا و برنامه چرخش و ابطال کلید.</li>
+  <li>عدم ادعای «امنیت مطلق» یا «رمزنگاری سرتاسری» تا زمان پیاده‌سازی و راستی‌آزمایی واقعی.</li>
+ </ul>
+</section>
+<footer><span>VIRA Security Lab · نسخه آزمایشی</span><a href="./index.html">صفحه اصلی VIRA</a></footer>
+</main>
+</body></html>
