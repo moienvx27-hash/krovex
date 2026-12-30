@@ -646,3 +646,55 @@ html[data-theme="burgundy"] body{
     linear-gradient(135deg,#100d12,#1b111b 52%,#0d0b10);
   background-attachment:scroll;
 }
+
+
+/* VIRA speed + signature background refresh: static paint, no fixed layers or blur. */
+html,body{background-color:#100d12}
+body:before,body:after{display:none!important;content:none!important}
+.top,.site-form{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.top{background:rgba(20,12,22,.97);box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.site-form{box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.card,.step,.faq details,.contact-card{box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.card,.step,.faq details,.contact-card,.btn,.mock{transition:transform .16s ease,border-color .16s ease,background-color .16s ease!important}
+html[data-theme="burgundy"] body{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(112,42,76,.22),transparent 46%),
+    linear-gradient(180deg,#160e17 0%,#100d13 44%,#0b0d10 100%);
+  background-attachment:scroll;
+}
+html[data-theme="burgundy"] .section:nth-of-type(even){
+  background:linear-gradient(180deg,rgba(75,31,57,.22),rgba(22,15,24,.08))!important;
+}
+html[data-theme="burgundy"] .hero{
+  background:linear-gradient(118deg,#170d18 0%,#35172f 52%,#17121d 100%);
+}
+html[data-theme="burgundy"] .card,
+html[data-theme="burgundy"] .step,
+html[data-theme="burgundy"] .faq details{
+  background:linear-gradient(145deg,#241a25,#17131b);
+  border-color:#594252;
+}
+html[data-theme="red-white"] body{
+  background:linear-gradient(180deg,#fffafa 0%,#fff 48%,#fff5f6 100%);
+}
+html[data-theme="red-white"] .section:nth-of-type(even){
+  background:linear-gradient(180deg,#fff2f4,#fffafa)!important;
+}
+html[data-theme="marble-gold"] body{
+  background:linear-gradient(145deg,#11100e 0%,#1b1813 48%,#0c0c0b 100%);
+}
+html[data-theme="marble-gold"] .section:nth-of-type(even){
+  background:linear-gradient(180deg,rgba(92,72,39,.14),rgba(15,14,12,.06))!important;
+}
+/* Keep the compact menu frame scoped to compact layouts only. */
+@media(min-width:1101px){
+  .links{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .links a{min-height:0;padding:8px 0;border:0;border-radius:0;background:transparent}
+}
+@media(max-width:850px){
+  .top{background:rgba(20,12,22,.98)}
+  .site-form{box-shadow:0 8px 22px rgba(0,0,0,.16)}
+}
+@media(prefers-reduced-motion:reduce){
+  .card,.step,.faq details,.contact-card,.btn,.mock{transition:none!important}
+}
